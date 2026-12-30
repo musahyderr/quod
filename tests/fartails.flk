@@ -1,0 +1,74 @@
+# Solutions beyond the search's reach: the pieces of an unbounded real unknown reach about e^40 (2.35e17); the tails
+# beyond are part of the domain. When a tail cannot be ruled out, nothing that needs every solution may be answered.
+# Found by ChatGPT's review (S02): x^2 = 10^40 was reported as "no solution", proved.
+
+# ft1: the review's case. Expect a refusal, never "no solution".
+question ft1
+var x in R
+given x^2 = 10^40
+find v = value x^2
+answer v
+end
+
+# ft2: both solutions lie in the tails (+-10^18). Expect a refusal, never 0.
+question ft2
+var x in R
+given x^2 = 10^36
+find n = count x
+answer n
+end
+
+# ft3: one solution near 1, two in the tails. Expect a refusal, never 1.
+question ft3
+var x in R
+given (x - 1)*(x^2 - 10^36) = 0
+find v = value x^2
+answer v
+end
+
+# ft4: the same count. Expect a refusal, never 1.
+question ft4
+var x in R
+given (x - 1)*(x^2 - 10^36) = 0
+find n = count x
+answer n
+end
+
+# ft5: a half-line, solution in the tail. Expect a refusal, never "no solution".
+question ft5
+var x in (0, inf)
+given x^3 = 10^60
+find v = value x
+answer v
+end
+
+# ft6, ft7, ft9: controls inside the reach, still answered. Expect 2, 10^30, 2.
+question ft6
+var x in R
+given x^2 = 4
+find n = count x
+answer n
+end
+
+question ft7
+var x in R
+given x^2 = 10^30
+find v = value x^2
+answer v
+end
+
+# ft8: inside the reach, but a root at 10^15 cannot be told from its neighbours: it was dropped as a "pole" (count 1).
+# Expect a refusal, never 1 (the true count is 2).
+question ft8
+var x in R
+given (x - 1)*(x - 10^15) = 0
+find n = count x
+answer n
+end
+
+question ft9
+var x in R
+given (x - 1)*(x - 10^6) = 0
+find n = count x
+answer n
+end

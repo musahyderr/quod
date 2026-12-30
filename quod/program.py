@@ -906,6 +906,9 @@ def run_find(solver, kind, body, mk):
     if kind == 'value':
         vals = solver.values(body)
         if not vals:
+            if getattr(solver, 'tail_open', False):
+                # nothing in the part searched, and a tail beyond it not ruled out: never "no solution" (x^2 = 10^40)
+                raise Inconclusive('no solution up to about 2.4e17; one may lie beyond, where the search does not reach')
             raise Refuted('the conditions have no solution')
         return merge(vals, mk)
     if kind == 'solutions':

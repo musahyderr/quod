@@ -509,6 +509,45 @@ class Solver:
                     return False
         return True
 
+    def tail_suspect(self, base):
+        """A tail that could not be ruled out: is there a sign of a solution in it? Each equation is evaluated at
+        points that double from the tail's start to 1e300; a change of sign between two of them is one. A point
+        whose sign is undecided is passed over (a value that only tends to 0, as with exp(-x^2), is one). Only for
+        one real unknown with equations; a double root and two roots less than a factor 2 apart are missed, and
+        several unknowns are not sampled: there the answer stays TESTED, as the tail check says."""
+        if len(self.reals) != 1:
+            return False
+        v = self.reals[0]
+        eqs = [g for g in self.givens if g[0] == 'cmp' and len(g[1]) == 1 and g[1][0] in ('=', '==')]
+        ev = self.ev()
+        for tail in v.tails:
+            if math.isinf(tail.hi) and not math.isinf(tail.lo):
+                start, sign = tail.lo, 1.0
+            elif math.isinf(tail.lo) and not math.isinf(tail.hi):
+                start, sign = -tail.hi, -1.0
+            else:
+                continue  # a tail beside an open end: small, not sampled
+            for g in eqs:
+                p, before = max(abs(start), 1.0), None
+                while p < 1e300:
+                    ev.tick()
+                    env = dict(base, **{v.name: I(sign * p)})
+                    try:
+                        d = ev.ev(('bin', '-', g[2][0], g[2][1]), env)
+                        d = d if isinstance(d, I) else I.of(creal(d))
+                    except NOWHERE:
+                        p *= 2.0
+                        continue  # no value here, so no solution here
+                    except (Inexact, Inconclusive, FlkError, TypeError, ValueError, OverflowError, ZeroDivisionError):
+                        return True
+                    if not (d.lo > 0 or d.hi < 0):
+                        p *= 2.0
+                        continue
+                    if before is not None and (d.lo > 0) != before:
+                        return True
+                    before, p = d.lo > 0, p * 2.0
+        return False
+
     # ------------------------------------------------------------ integers
     def int_assignments(self):
         if not self.ints:
@@ -704,7 +743,13 @@ class Solver:
     def leaves(self, base, target=None, tol=1e-9, ttol=1e-10, budget=BUDGET):
         self.specialize(base)
         ev = self.ev()
-        self.check_tails(base)
+        if not self.check_tails(base):
+            # values and solutions need every solution, and one may lie in a tail (beyond about e^40 = 2.4e17), which
+            # the pieces do not search: x^2 = 10^36 had 0 solutions (TESTED). The tail check alone fails for most
+            # polynomials (x^3 - x is inf - inf there), so the tail is sampled for a sign of a solution.
+            self.tail_open = True
+            if self.tail_suspect(base):
+                raise Inconclusive('a solution may lie beyond about 2.4e17, where the search does not reach')
         self.unique_boxes = set()
         early = target is not None and _cost(target) < 25  # an integral is only worth evaluating on final boxes
         stack, out, n = list(self.roots()), [], 0
@@ -1334,14 +1379,14 @@ class Solver:
             if e is not None:
                 return e
         ev = self.ev()
-        stack, left, strict, n = [[]], [], False, 0
+        stack, left, strict, n, capped = [[]], [], False, 0, False
         for k, q in zip(names, simple):  # cut at the simple point first, so that a pole there is seen as one
             x, c = env[k], float(q)
             stack = [b + [part] for b in stack for part in ([I(x.lo, c), I(c, x.hi)] if x.lo < c < x.hi else [x])]
         while stack:
             n += 1
             if n > 4000:
-                left = left or [stack[-1]]
+                left, capped = left or [stack[-1]], True
                 break
             ev.tick()
             box = stack.pop()
@@ -1363,7 +1408,10 @@ class Solver:
                 close = min(close, self.error_at(env, pt))
         if not left or strict:
             return None  # excluded, or it lies on the boundary of a strict condition (TESTED)
-        far = min(self.error_at(env, pt) for pt in corners([env[k] for k in names]))
+        # far: at the cluster's two ends only. Its midpoint can lie closer to a root than every box left over (with
+        # (x - 1)*(x - 10^15) = 0 it did), and then a root looked like a pole and was dropped (count 1, TESTED)
+        hull = [env[k] for k in names]
+        far = min(self.error_at(env, pt) for pt in ([x.lo for x in hull], [x.hi for x in hull]))
         if close > 1e-2 and close >= 0.9 * far:
             return None  # far from met, and not better met nearer to it: a pole or a jump, not a root (TESTED)
         raise Inconclusive('cannot confirm or exclude a solution near %s' % self.near(env))

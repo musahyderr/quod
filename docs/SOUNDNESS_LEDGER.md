@@ -15,6 +15,8 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 9 | training set (firewall F07) | `m > 2` with m = 2 known only as an enclosure was ANSWERED with the value "None" | an undecided truth value was printed as an answer | er46, er47 | none |
 | 10 | training set (mega, errors family) | `log(k - 19) <= 3` counted k = 19 | the enclosure of k - 19 reaches past 0, and only its positive part was looked at | er48 to er51 | none |
 | 11 | training set (mega, errors family) | a filter with `1/(k - k) = 1` or `divisors(k) = 2` gave the count 0 | another part of the filter was false first and hid the mistake | er53, er54 | none |
+| 12 | ChatGPT's code review (S02), 30 Dec 2026, in released v1.0.2 | `x^2 = 10^40` was "no solution", proved; `x^2 = 10^36` had 0 solutions and `(x - 1)*(x^2 - 10^36) = 0` the value 1 (TESTED) | the search of an unbounded unknown reaches about e^40 = 2.4e17; a tail beyond that which could not be ruled out only lowered the level to TESTED, and an empty search was then taken as proof | ft1 to ft5 | not measured (no development exam papers here) |
+| 13 | found while fixing 12 | `(x - 1)*(x - 10^15) = 0` and `(x - 10^15)*(x + 10^15) = 0` lost their large roots: count 1 and 0 (TESTED) | at 10^15 a root cannot be told from its neighbours; a cut-short fine search kept an arbitrary box, and the "pole, not a root" test compared it with the cluster's midpoint | ft8 (now refused) | not measured |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 

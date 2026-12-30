@@ -72,6 +72,8 @@ EXPECT = {
         **{'ec%d' % k: ('INCONCLUSIVE',) for k in range(100, 110)}, 'ec110': ('ERROR',),
         'ec116': (A, [-5 / 16, 0, 64 / 25]), **{'ec%d' % k: ('INCONCLUSIVE',) for k in (117, 118, 119, 120)}, 'ec121': (A, 1 / 4),
         'ec122': (A, [2, 1]), 'ec123': (A, [1, 1]), 'ec124': ('ERROR',), 'ec125': (A, [0, math.sqrt(2)]), 'ec126': (A, [3, 1])},
+    'fartails': {'ft1': ('INCONCLUSIVE',), 'ft2': ('INCONCLUSIVE',), 'ft3': ('INCONCLUSIVE',), 'ft4': ('INCONCLUSIVE',),
+                 'ft5': ('INCONCLUSIVE',), 'ft6': (A, 2), 'ft7': (A, 1e30), 'ft8': ('INCONCLUSIVE',), 'ft9': (A, 2)},
     'robust': {'r1': ('ERROR',), 'r2': (A, 3), 'r3': (A, 39), 'r4': (A, -6),
                'r5': (A, 1), 'r6': ('ERROR',), 'r7': (A, math.sqrt(math.pi) * math.gamma(5 / 4) / (2 * math.gamma(7 / 4))),
                'r8': (A, 0), 'r9': (A, 8), 'r10': (A, 1 / 4), 'r11': (A, 1 / 4), 'r12': (A, 122), 'r13': ('ERROR',),

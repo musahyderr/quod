@@ -243,6 +243,15 @@ def _jumps(e):
     return isinstance(e, (tuple, list)) and any(_jumps(q) for q in e)
 
 
+def _exact_power(a, b):
+    """a^b for two point intervals holding whole numbers, small enough to compute exactly (at most 4096 bits)."""
+    if not (a.lo == a.hi and b.lo == b.hi and math.isfinite(a.lo) and math.isfinite(b.lo)
+            and a.lo.is_integer() and b.lo.is_integer()):
+        return False
+    n, base = int(b.lo), int(a.lo)
+    return (n >= 0 or base != 0) and abs(n) <= 4096 and abs(base).bit_length() * abs(n) <= 4096
+
+
 class Ev:
     rough = unsure = False  # did sp_smooth meet a point, or a range, where a derivative may not exist?
 
@@ -443,6 +452,10 @@ class Ev:
             if a.lo == a.hi and b.lo == b.hi and op in ('+', '-', '*', '/') and math.isfinite(a.lo) and math.isfinite(b.lo) \
                     and (a.lo.is_integer() and b.lo.is_integer()) and (op != '/' or b.lo != 0):
                 # two whole numbers held exactly (loop indices, decided floors): keep the result exact
+                return self.earith(op, Fraction(int(a.lo)), Fraction(int(b.lo)))
+            if op == '^' and _exact_power(a, b):
+                # 10^15 as an interval is about 7.5 wide (2n ulps each side), so a root there could not be told from
+                # its neighbours ((x - 1)*(x - 10^15) = 0 counted 1 root); a power of whole numbers is kept exact
                 return self.earith(op, Fraction(int(a.lo)), Fraction(int(b.lo)))
             return self.iarith(op, a, b, b)
         la, lb = isinstance(a, list), isinstance(b, list)
