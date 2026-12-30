@@ -1,0 +1,89 @@
+question S2
+answer series(1/k^4, k, 1)
+end
+
+question S4
+answer series(1/(k^2 - 1/4), k, 1)
+end
+
+question S6
+answer series(1/fact(k), k, 0)
+end
+
+question S8
+answer series((-1)^(k + 1)/k, k, 1)
+end
+
+question S10
+answer series(1/(k*2^k), k, 1)
+end
+
+question S12
+answer series(1/k, k, 1)
+end
+
+question S14
+answer series(ln(1 + 1/k), k, 1)
+end
+
+question L1
+answer limit(x^100/exp(x), x, inf)
+end
+
+question L3
+answer limit(ln(ln(x))/ln(x), x, inf)
+end
+
+question L5
+answer limit(x^x, x, 0, 1)
+end
+
+question L7
+answer limit(exp(-1/x)/x^5, x, 0, 1)
+end
+
+question L9
+a := 6
+b := 2
+answer limit((a^x - b^x)/x, x, 0)
+end
+
+question L11
+answer limit(exp(1/x), x, 0, -1)
+end
+
+question L13
+answer limit(sqrt(x^2 + x) - sqrt(x^2 - x), x, inf)
+end
+
+question L15
+answer limit(1/ln(1 + x) - 1/x, x, 0)
+end
+
+question I2
+answer integral(ln(abs(2cos(x/2))), x, 0, pi)
+end
+
+question I4
+answer integral(x*ln(x), x, 0, 1)
+end
+
+question I6
+answer integral(ln(x)/(1 - x), x, 0, 1)
+end
+
+question I8
+answer integral(1/(x*ln(x)^2), x, 0, 1/2)
+end
+
+question I10
+answer integral(1/sqrt(abs(x)), x, -1, 1)
+end
+
+question I12
+answer integral(x^(-0.99), x, 0, 1)
+end
+
+question I14
+answer integral(1/x, x, -1, 1)
+end

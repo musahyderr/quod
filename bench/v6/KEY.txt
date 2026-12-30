@@ -1,0 +1,100 @@
+D01	3/4
+D02	248
+D03	sqrt(741)
+D04	572
+D05	Refuse: the fifth forward difference is nonzero.
+D06	28/15
+D07	C
+D08	35/276
+D09	20000
+D10	1/4
+D11	Refuse: the common ratio can be 3 or -3.
+D12	212
+D13	-1/16
+D14	42
+D15	true
+D16	(6+2*sqrt(3))^2/(sqrt(3+2*sqrt(3))*(4+2*sqrt(3)))
+D17	Refuse: arbitrarily small positive t qualify, with no least one.
+D18	4/9
+D19	6
+D20	3
+D21	14*sqrt(7)/3-10
+D22	141
+D23	Refuse: an odd-dimensional skew-symmetric matrix is singular.
+D24	-1/12
+D25	236
+D26	4206
+D27	223/560
+D28	2*sqrt(17)
+D29	Refuse: the left side is symmetric about 1/2 but the right side is not.
+D30	5/72
+D31	388
+D32	B
+D33	1/3
+D34	Refuse: midpoint contact would force the other two sides to be equal.
+D35	112
+D36	9
+D37	225/2
+D38	true
+D39	53/16
+D40	Refuse: the real logarithms have disjoint domains.
+D41	70
+D42	7+4*sqrt(3)
+D43	164
+D44	56/27
+D45	60
+D46	Refuse: the conditioning event is impossible.
+D47	5
+D48	104
+D49	4*sqrt(2)
+D50	37
+D51	sqrt(10)
+D52	71
+D53	7938
+D54	Refuse: the norm cannot exceed 5.
+D55	2*ln(2)+6
+D56	C
+D57	8/15
+D58	3
+D59	79/9
+D60	Refuse: every real x-coordinate works.
+D61	99
+D62	exp(5/4)
+D63	104
+D64	true
+D65	3*ln(2)/2-1
+D66	384
+D67	Refuse: f(3)^2+1 exceeds f(3), contradicting strict increase.
+D68	5*sqrt(6)
+D69	20
+D70	415
+D71	1/6
+D72	Refuse: the integral of this odd function is always zero.
+D73	8*(1+24^(1/3))^3
+D74	0
+D75	sqrt(13)
+D76	649
+D77	13
+D78	4
+D79	Refuse: the two sides have incompatible degrees.
+D80	5/11
+D81	-3/2
+D82	63
+D83	D
+D84	6
+D85	36
+D86	Refuse: independence forces union probability 23/35.
+D87	24
+D88	7/144
+D89	5
+D90	13
+D91	1260
+D92	false
+D93	sqrt(26)
+D94	Refuse: the largest angle would exceed 180 degrees.
+D95	288/175
+D96	2
+D97	19/3
+D98	98
+D99	44
+D100	ln(2)/2-1/4

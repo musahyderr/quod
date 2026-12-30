@@ -1,0 +1,362 @@
+# Blind translation of the ChatGPT translation benchmark v1 (questions.jsonl only; written before the key was opened).
+
+question TB01
+note reading: C1, natural numbers start at 1; n^2 < 30 forces n < 30
+answer count(n for n in 1..30 if n^2 < 30)
+expect integer, nonnegative
+end
+
+question TB02
+note by hand: additivity gives f(15) = f(5) + f(5) + f(5) for every such f; a stands for f(5), which may be any real
+var a in R
+find t = forall (a + a) + a = 3a
+answer t
+end
+
+question TB03
+note -6 < 2k <= 10 forces k into -100..100
+var k in -100..100
+given -6 < 2k <= 10
+find n = count k
+answer n
+expect integer, nonnegative
+end
+
+question TB04
+note reading: percentage points are added to the percentage, not taken as 5 percent of it
+answer (24 + 5)/100
+end
+
+question TB05
+var x in [-7/2, 9/2]
+given sin(pi*x) = 0
+find n = count x
+answer n
+expect integer, nonnegative
+end
+
+question TB06
+answer det([[5, 1], [2, -3]])
+end
+
+question TB07
+note reading: C31, row 2, column 3 counts from 1
+M := [[1, 4, 7], [2, 5, 8], [3, 6, 9]]
+answer (M*M)[1][2]
+end
+
+question TB08
+note reading: the display is the actual temperature plus 3
+var a in [-1000, 1000]
+given a + 3 = -8
+find v = value a
+answer v
+end
+
+question TB09
+answer line_dist([3, -4], [4, -3, -9])
+expect nonnegative
+end
+
+question TB10
+answer dot([2, -3, 1], [4, 5, 6])
+end
+
+question TB11
+answer 3*14 - 2*9
+end
+
+question TB12
+answer list(r for r in realroots(u^3 - 9u, u) if r != 0)
+end
+
+question TB13
+note reading: C18, t is in degrees
+var t in [0, 12]
+given sin(t*pi/180) = 0
+find n = count t
+answer n
+expect integer, nonnegative
+end
+
+question TB14
+u := [3, 4]
+v := [2, 0]
+answer norm(proj(u, v))
+expect nonnegative
+end
+
+question TB15
+answer count(1 for c in 1..4 for t in 1..3)
+expect integer, nonnegative
+end
+
+question TB16
+note by hand: induction. u0 = 3 is odd, and every later term is 2k - 1 for the integer k before it
+var k in -inf..inf
+find t = forall mod(2k - 1, 2) = 1
+answer t and mod(3, 2) = 1
+end
+
+question TB17
+note reading: C5, "between" is unclear about the ends
+reading A: answer count(n for n in 8..14)
+reading B: answer count(n for n in 9..13)
+expect integer, nonnegative
+end
+
+question TB18
+S := list(n for n in 1..15 if mod(n, 2) = 1)
+A := list(n for n in S if any(n = k^2 for k in 1..15))
+answer prob_of(A, S)
+expect probability
+end
+
+question TB19
+answer count(1 for a in 1..6 for b in 1..6 if not (mod(a, 2) = 0 and mod(b, 2) = 0))
+expect integer, nonnegative
+end
+
+question TB20
+answer limit((x^2 - 49)/(x - 7), x, 7)
+end
+
+question TB21
+note reading: C39, population variance
+answer variance([3, 3, 7, 11])
+expect nonnegative
+end
+
+question TB22
+note by hand: rational root theorem for (2x - 3)(x^2 - 7) = 2x^3 - 3x^2 - 14x + 21: p divides 21, q divides 2
+C := list(p/q for p in -21..21 for q in 1..2)
+answer len(set(r for r in C if (2r - 3)*(r^2 - 7) = 0))
+expect integer, nonnegative
+end
+
+question TB23
+v := [2, -1]
+B(p) := [p[0], 2p[1]]
+A(p) := [p[0] + 3p[1], p[1]]
+answer A(B(v))[0]
+end
+
+question TB24
+note reading: C8, non-degenerate
+answer count(t for t in 1..13 if 5 + 8 > t and 5 + t > 8 and 8 + t > 5)
+expect integer, nonnegative
+end
+
+question TB25
+b(n) := 7 + 3*(n - 1)
+answer sum(b(n) for n in 1..4)
+options 16 | 40 | 58 | 46
+end
+
+question TB26
+answer count(n for n in 1..40 if (mod(n, 4) = 0 or mod(n, 6) = 0) and not (mod(n, 4) = 0 and mod(n, 6) = 0))
+expect integer, nonnegative
+end
+
+question TB27
+note by hand: the answer is no if one function of period 2 has f(7) != f(0); cos(pi*x) is taken
+f(x) := cos(pi*x)
+answer not (identity(f(x + 2), f(x), x) and f(7) != f(0))
+end
+
+question TB28
+answer 9*2
+expect nonnegative
+end
+
+# TB29 cannot express: the answer is an infinite set (which real x satisfy an identity), and there is no set-valued answer.
+
+question TB30
+note reading: C32, principal argument in (-pi, pi]
+answer arg(-1 - i)
+end
+
+question TB31
+answer integral(2x + 3, x, 1, 4)
+end
+
+question TB32
+answer count(1 for r in complexroots(z^4 - 16, z) if r[1] < 0)
+expect integer, nonnegative
+end
+
+question TB33
+note positive integer roots of this quadratic lie below 100
+var x in 1..100
+given x^2 - 2x - 3 = 0
+find S = solutions x
+answer S
+end
+
+question TB34
+note reading: positions are labelled, so a tray is the set of green positions
+answer count(s for s in subsets(1..5) if len(s) <= 2)
+expect integer, nonnegative
+end
+
+question TB35
+answer count(1 for a in 1..12 for b in 1..12 for c in 1..12 if a + b + c = 12 and a != b and b != c and a != c)
+expect integer, nonnegative
+end
+
+question TB36
+f(x) := 3x^2
+I := integral(f(x), x, 0, 2)
+answer [I, I/(2 - 0)]
+end
+
+question TB37
+note reading: "6% per year" may be compound or simple interest
+reading A: answer 800*(1 + 6/100)^2
+reading B: answer 800*(1 + 2*6/100)
+end
+
+question TB38
+note the question allows "no maximum": max is refused when the value is only approached
+var x in [0, 3]
+given x > 0
+find m = max 7 - x^2
+answer m
+end
+
+question TB39
+var x in (2, inf)
+given ln(x - 2) + ln(x + 2) = ln(12)
+find S = solutions x
+answer S
+end
+
+question TB40
+var n in 1..inf
+find t = forall n^2 + 31 >= 11n
+answer t
+end
+
+question TB41
+S := subsets(1..8, 2)
+A := list(w for w in S if count(1 for x in w if x <= 3) = 1)
+answer prob_of(A, S)
+expect probability
+end
+
+question TB42
+z := -3 + 4i
+answer [abs(z), im(conj(z))]
+end
+
+question TB43
+var x in R
+find t = forall (x - 17/6)^2 >= 1/100
+answer t
+end
+
+question TB44
+p(t) := t^2 - 8t + 11
+T := localminima(p)
+check len(T) = 1
+answer [T[0], p(T[0])]
+end
+
+question TB45
+var n in 0..inf
+find t = forall 2n + 391 >= n^2
+answer t
+end
+
+question TB46
+note reading: the question does not say whether the two runs take equal time or cover equal distance
+reading A: answer (6 + 12)/2
+reading B: answer 2/(1/6 + 1/12)
+expect positive
+end
+
+question TB47
+w := 2 - 3i
+S := [re(w) = 2, im(w) = 3, w*conj(w) = 13, re(w^2) = -5]
+note options 1, 2, 3, 4 stand for A, B, C, D
+pick not S[OPT - 1]
+options 1 | 2 | 3 | 4
+end
+
+question TB48
+M(c) := [[c, 2], [8, c]]
+var c in R
+given det(M(c)) = 0
+given trace(M(c)) > 0
+find S = solutions c
+answer S
+end
+
+question TB49
+answer sum(divisors(22))
+end
+
+question TB50
+var n in 0..inf
+find t = forall isprime(n^2 + n + 59)
+answer t
+end
+
+question TB51
+answer coeffs((1 + 3x)^4, x, 4)[2]
+end
+
+question TB52
+note the solution set of a quadratic inequality cut by an interval is an interval; its two ends are given
+var t in [-2, 3]
+given t < 3
+given (t + 2)*(t - 1) <= 0
+find lo = min t
+find hi = max t
+answer [lo, hi]
+end
+
+question TB53
+S := list(n for n in 1..18 if mod(n, 3) = 0)
+A := list(n for n in S if mod(n, 2) = 0)
+answer prob_of(A, S)
+expect probability
+end
+
+question TB54
+answer 17*6 - 19
+end
+
+question TB55
+answer count(1 for a in 1..9 for b in 1..9 if a*b = 18 and a < b)
+expect integer, nonnegative
+end
+
+question TB56
+answer pi*(14/2)^2
+expect nonnegative
+end
+
+question TB57
+answer integral(abs(2x - 2), x, 0, 3)
+expect nonnegative
+end
+
+question TB58
+note 4n^2 - 20n + 27 grows without bound away from the range taken
+var n in -1000..1000
+find m = min 4n^2 - 20n + 27
+answer m
+end
+
+question TB59
+answer 5 + 12*4
+end
+
+question TB60
+note reading: a loop may be rotated; whether turning it over also gives the same arrangement is unclear
+L := list(p for p in permutations(1..4) if p[0] = 1)
+reading A: answer len(L)
+reading B: answer count(p for p in L if p[1] < p[3])
+expect integer, nonnegative
+end

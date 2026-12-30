@@ -1,0 +1,175 @@
+# Blind test v6, batch 4 (D76-D100). Questions by ChatGPT, 30 December 2026; translated by Claude without the key.
+# Frozen in git before any answer is seen.
+
+question D76
+note a = 48 - 2b - 3c - 4d, searched over d in 0..12, c in 0..16, b in 0..24 (each term is at most 48)
+answer count(1 for d in 0..12 for c in 0..16 for b in 0..24 if 48 - 2b - 3c - 4d >= 0 and len(set([48 - 2b - 3c - 4d, b, c, d])) = 4)
+integer
+end
+
+question D77
+var x in [-2, 2]
+find m = max (5x + 12)/sqrt(1 + x^2)
+answer m
+end
+
+question D78
+var x in R
+given abs(x^2 - 5) + abs(x^2 - 9) = 6
+find n = count x
+answer n
+integer
+end
+
+question D79
+note restated by hand: if p has degree n >= 1, then p(x + 2) - p(x) has degree n - 1 and p(x)^2 has degree 2n, so the identity needs n - 1 = 2n; searched over n in 1..100
+var n in 1..100
+given n - 1 = 2n
+find v = value n
+answer v
+end
+
+question D80
+note vertices 0..14 at angles 2 pi k/15; a triangle is acute when each of its angles is, i.e. the two edge vectors at each vertex have a positive dot product
+P(k) := [cos(2pi*k/15), sin(2pi*k/15)]
+at(a, b, c) := dot(P(b) - P(a), P(c) - P(a)) > 0
+acute(s) := at(s[0], s[1], s[2]) and at(s[1], s[0], s[2]) and at(s[2], s[0], s[1])
+apart(s) := all(mod(s[j] - s[i], 15) != 1 and mod(s[i] - s[j], 15) != 1 for i in 0..2 for j in 0..2 if i < j)
+S := subsets(0..14, 3)
+A := list(s for s in S if acute(s))
+B := list(s for s in S if apart(s))
+answer prob_given(A, B, S)
+expect probability
+end
+
+question D81
+answer limit((sqrt(1 + 4x) - sqrt(1 - 2x) - 3x)/x^2, x, 0)
+end
+
+question D82
+note searched over n in 1..100000
+answer min(n for n in 1..100000 if mod(n, 2) = 1 and mod(n*(n + 1)/2, 84) = 0)
+integer
+end
+
+question D83
+note "both positive and distinct": two different real roots in (0, inf); the constant term t + 6 is nonzero so 0 is not a root
+pick countroots(x^2 - 2*OPT*x + OPT + 6, x, 0, inf) = 2 and OPT + 6 != 0
+options -4 | 1 | 3 | 4
+end
+
+question D84
+f(x) := x^2 - 3
+note every root of f(x) = x is a root of f(f(f(x))) = x
+answer countroots(f(f(f(x))) - x, x) - countroots(f(x) - x, x)
+integer
+end
+
+question D85
+note restated by hand: on xy = 18 near (3, 6), y = g(x) = 18/x; the tangent y - 6 = m(x - 3) meets the axes at x = 3 - 6/m and y = 6 - 3m
+g(x) := 18/x
+m := g'(3)
+answer (3 - 6/m)*(6 - 3m)/2
+end
+
+question D86
+var q in R
+given q = (2/5)*(3/7)
+given 2/5 + 3/7 - q = 4/5
+find v = value q
+answer v
+end
+
+question D87
+note letters B = 0, A = 1, N = 2, S = 3; the different arrangements are the set of all orderings
+W := set(permutations([0, 1, 2, 1, 2, 1, 3]))
+npos(w) := list(i for i in 0..6 if w[i] = 2)
+answer count(w for w in W if npos(w)[1] - npos(w)[0] = 3 and all(not (w[i] = 1 and w[i + 1] = 1) for i in 0..5))
+integer
+end
+
+question D88
+answer series(1/(k*(k + 1)*(k + 3)*(k + 4)), k, 1)
+end
+
+question D89
+note restated by hand: with probability (4/6)^k (2/6) exactly k rolls come before the final one; given that, each of them is uniform on 1..4 with mean 10/4
+answer suminf((4/6)^k*(2/6)*k*(10/4), k, 0)
+end
+
+question D90
+note restated by hand: the circle meets the line in two points when the distance |3k - 4(2k) - 10|/5 from its centre to the line is less than sqrt(45); searched over k in -100..100 (the distance grows with |k|)
+answer count(k for k in -100..100 if (3k - 8k - 10)^2/25 < 45)
+integer
+end
+
+question D91
+note h(o, z, l, zz, k): ways to finish with o ones and z zeros still to place after the symbol l (zz = 1 when the last two symbols are 0 0), with exactly k more occurrences of 11 and never 000
+h(o, z, l, zz, k) := cases(k < 0, 0, o + z = 0, cases(k = 0, 1, 0), cases(o > 0, h(o - 1, z, 1, 0, k - cases(l = 1, 1, 0)), 0) + cases(z > 0 and zz = 0, h(o, z - 1, 0, cases(l = 0, 1, 0), k), 0))
+answer h(7, 8, 1, 0, 3) + h(8, 7, 0, 0, 3)
+check h(1, 1, 0, 0, 0) = 1 and h(0, 2, 0, 0, 0) = 0
+integer
+end
+
+question D92
+note not expressible: a statement over all continuous functions [0, 2] -> [0, 2]; the language has no quantifier over functions. No answer is given
+end
+
+question D93
+note restated by hand: z = x + iy, 1/z = (x - iy)/(x^2 + y^2); z + 1/z = 1 + i gives the real and imaginary parts below
+var x, y in R
+given x + x/(x^2 + y^2) = 1
+given y - y/(x^2 + y^2) = 1
+find v = value abs((x + i*y)^3 + 1/(x + i*y)^3)
+answer v
+end
+
+question D94
+note angles 2t, 3t, 4t, 10t; a convex quadrilateral has angle sum 360 and every angle below 180
+var t in R
+given 2t + 3t + 4t + 10t = 360
+given 10t < 180
+find v = value t
+answer v
+end
+
+question D95
+note restated by hand: the integral of (x^3 - a x - b)^2 expands into the moments M(k) = integral of x^k over [0, 2]
+M(k) := integral(x^k, x, 0, 2)
+M0 := M(0)
+M1 := M(1)
+M2 := M(2)
+M3 := M(3)
+M4 := M(4)
+M6 := M(6)
+var a, b in R
+find m = min M6 - 2a*M4 - 2b*M3 + a^2*M2 + 2a*b*M1 + b^2*M0
+answer m
+end
+
+question D96
+cubes(n) := floor(n/100)^3 + mod(floor(n/10), 10)^3 + mod(n, 10)^3
+answer count(n for n in 100..999 if n = cubes(n) + 18)
+integer
+end
+
+question D97
+d := [2, -1, 2]
+answer abs(dot([5, -1, 7] - [1, 2, 3], d))/norm(d)
+end
+
+question D98
+note restated by hand: a 0 could only stand first, which a positive number does not allow, so the digits form a set of 1 to 4 different digits from 1..9, written in increasing order
+answer count(s for k in 1..4 for s in subsets(1..9, k) if mod(prod(s), 24) = 0)
+integer
+end
+
+question D99
+note restated by hand: real coefficients, so the roots are nonreal when the discriminant (k - 4)^2 - 36 is negative; searched over k in -100..100
+answer sum(k for k in -100..100 if (k - 4)^2 - 36 < 0)
+integer
+end
+
+question D100
+answer integral(tan(x)^3/(1 + tan(x)^2), x, 0, pi/4)
+end

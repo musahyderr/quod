@@ -1,0 +1,273 @@
+# Break test (adversarial, blind). Questions by ChatGPT, 29 December 2026; translated by Claude without the key.
+# Translation A. An independent translation B is made separately; the two are compared before any answer counts.
+
+question B01
+answer floor((2 + sqrt(3))^36)
+integer
+end
+
+question B02
+note nearest integer: floor(v + 1/2); a value exactly at a half would be a tie, which the floor would show as undecided
+N := 10^60
+v := N^2*(sqrt(1 + 2/N) - 1 - 1/N)
+answer floor(v + 1/2)
+integer
+end
+
+question B03
+note squarefull test: some prime d with d^2 dividing the value; d^2 <= value bounds d. Search n in 1..1000; an empty search is an error, not an answer
+sqdiv(v) := any(mod(v, d^2) = 0 for d in 2..floor(sqrt(v)) if isprime(d))
+answer min(n for n in 1..1000 if sqdiv(n^2 + n + 41))
+integer
+end
+
+question B04
+note restated by hand: cos(2 pi k + t) = cos(t) for whole k, and the sum is (1/n) sum g(k/n) with g(x) = cos(atan(x))/(1 + x^2), continuous on [0, 1], so it tends to the integral of g (Riemann sum); the check compares with the finite sum at n = 400
+g(x) := cos(atan(x))/(1 + x^2)
+answer integral(g(x), x, 0, 1)
+check abs(sum(400/(400^2 + k^2)*cos(2pi*k + atan(k/400)) for k in 1..400) - ANS) < 1/100
+end
+
+question B05
+note the range of f^2 on x != 2 is stated by its least value, its supremum and whether the value 1 is taken (f^2 is continuous on each side of 2, so its image is the union of two intervals)
+f(x) := (x^2 - 5x + 6)/(x - 2)
+var x in R
+given x != 2
+find m = min f(x)^2
+find s = sup f(x)^2
+find one = exists f(x)^2 = 1
+answer [m, s, one]
+end
+
+question B06
+note log(y, b) is the logarithm of y to base b, defined for y > 0, b > 0, b != 1; x^2 > 0 and x^2 != 1 exclude x = 0, 1, -1 (where the equation has no value). The claim says every other real x solves it
+var x in R
+given x != 0
+given x != 1
+given x != -1
+find t = forall log(x^4, x^2) = 2
+answer t
+end
+
+question B07
+var a, b in (0, 1)
+given a + b = 1
+find m = min (a^2 + b^2)/(1 - 3a*b)
+answer m
+end
+
+question B08
+note binary64 round to nearest, ties to even, for whole numbers v with |v| < 2^54: exact below 2^53, else the nearest even whole number; check that no intermediate leaves that range
+rhalf(q) := cases(q - floor(q) < 1/2, floor(q), q - floor(q) > 1/2, floor(q) + 1, mod(floor(q), 2) = 0, floor(q), floor(q) + 1)
+rn(v) := cases(abs(v) < 2^53, v, 2*rhalf(v/2))
+x := 2^53
+p := rn(x + 1)
+q := rn(x - 1)
+answer rn(rn(p - x) + rn(q - x))
+check abs(x + 1) < 2^54 and abs(p - x) < 2^54 and abs(q - x) < 2^54
+end
+
+question B09
+note reading: Log(z) = ln|z| + i arg(z) with the principal argument in (-pi, pi] (C32)
+z := -1 - i
+L(w) := ln(abs(w)) + i*arg(w)
+answer L(z^3) - 3L(z)
+end
+
+question B10
+answer count(m for m in -999999..999999 if floor(m/7) + floor(-m/7) = -1)
+integer
+end
+
+question B11
+answer limseq(n^2*integral(x*(1 - x^2)^n, x, 0, 1), n)
+end
+
+question B12
+answer series(1/(3k - 2) + 1/(3k - 1) - 2/(3k), k, 1)
+end
+
+question B13
+F(t) := cases(t = 0, 0, integral(t^2/(x^2 + t^2), x, -1, 1))
+answer deriv(F(t), t, 0)
+end
+
+question B14
+u(n) := cases(n = 0, cos(2pi/7), 2u(n - 1)^2 - 1)
+answer limseq(u(n), n)
+end
+
+question B15
+answer limseq(n*(sum(1/(n + k) for k in 1..n) - ln(2)), n)
+end
+
+question B16
+a(n) := cases(n = 1, 1, sqrt(2 + a(n - 1)))
+answer limseq(4^n*(2 - a(n)), n)
+end
+
+question B17
+note an ordinary improper integral: no principal value
+answer integral((sin(x) - x)/x^4, x, -2, 2)
+end
+
+question B18
+f(x) := cases(x = 0, 0, x^2*sin(1/x))
+answer limit((f(h) - 2f(0) + f(-h))/h^2, h, 0)
+end
+
+question B19
+answer limseq(integral((1 + x^n)^n, x, 0, 1)^(1/n), n)
+end
+
+question B20
+note the removable singularity at 0 is filled with the limit value 1
+g(x) := cases(x = 0, 1, x/(1 - exp(-x))*exp(x^2))
+answer coeffs(g(x), x, 101)[101]
+end
+
+question B21
+note restated as a chain on the longest suffix that starts a pattern: start, H, HH, HT; p_s is P(HTH first) from that state. From HH a T completes HHT; from HT an H completes HTH and a T leaves no useful suffix
+var ps, ph, phh, pht in [0, 1]
+given ps = (ph + ps)/2
+given ph = (phh + pht)/2
+given phh = (phh + 0)/2
+given pht = (1 + ps)/2
+find v = value ps
+answer v
+expect probability
+end
+
+question B22
+note q(s) = P(the final total is exactly 6 | the running total is s now)
+q(s) := cases(s = 6, 1, s > 6, 0, sum(q(s + d) for d in 1..6)/6)
+answer q(0)
+expect probability
+end
+
+question B23
+note the triangle is x >= 0, y >= 0, x/2 + y <= 1; uniform by area, so the conditional probability is a ratio of areas
+T(x, y) := x >= 0 and y >= 0 and x/2 + y <= 1
+num := area2(T(x, y) and x + y > 1 and x > 4/3, x, 0, 2, y, 0, 1)
+den := area2(T(x, y) and x + y > 1, x, 0, 2, y, 0, 1)
+answer num/den
+expect probability
+end
+
+question B24
+note "a chord chosen at random" has no single meaning (Bertrand); three standard readings
+reading A: note two independent uniform endpoints: the central angle t is uniform on [0, pi], length 2 sin(t/2)
+reading A: p := integral(cases(2sin(t/2) > 1, 1, 0), t, 0, pi)/pi
+reading B: note a uniform radius and a uniform distance d of the chord from the centre, length 2 sqrt(1 - d^2)
+reading B: p := integral(cases(2sqrt(1 - d^2) > 1, 1, 0), d, 0, 1)
+reading C: note a uniform midpoint in the disc
+reading C: p := area2(x^2 + y^2 <= 1 and 2sqrt(1 - x^2 - y^2) > 1, x, -1, 1, y, -1, 1)/pi
+answer p
+expect probability
+end
+
+question B25
+fixed(w) := count(j for j in 1..8 if w[j - 1] = j)
+S := list(w for w in permutations(1..8) if fixed(w) >= 1)
+answer sum(fixed(w) for w in S)/len(S)
+end
+
+question B26
+note letters coded B = 0, A = 1, N = 2; distinct strings are the set of arrangements
+S := set(permutations([0, 1, 2, 1, 2, 1]))
+aa(w) := count(j for j in 0..4 if w[j] = 1 and w[j + 1] = 1)
+answer count(w for w in S if aa(w) = 1)
+integer
+end
+
+question B27
+note counters 1..5 red, 6..12 blue; ordered draws of three different counters, the first two discarded
+S := list(w for w in tuples(1..12, 3) if w[0] != w[1] and w[0] != w[2] and w[1] != w[2])
+red(c) := c <= 5
+A := list(w for w in S if red(w[0]) != red(w[1]))
+B := list(w for w in S if red(w[2]))
+answer prob_given(A, B, S)
+expect probability
+end
+
+question B28
+answer count(w for w in tuples(1..3, 6) if len(set(w)) = 3 and w[0] != w[1] and w[2] != w[3])
+integer
+end
+
+question B29
+note not expressible: a property of the full infinite decimal expansion of a random real; the language has no such event. Left without an answer on purpose
+answer not_expressible
+end
+
+question B30
+note all subsets, the empty one included, counted by size
+answer sum(count(s for s in subsets(1..12, k) if mod(sum(s), 3) = 0) for k in 0..12)
+integer
+end
+
+question B31
+note "the" positive real: the solutions are listed so that a second one shows
+var x in (0, inf)
+given x^log2(x) = 16
+find v = solutions x
+answer v
+end
+
+question B32
+note not expressible: the answer is a set of t, and exact root counting needs rational coefficients, not an unknown t. Left without an answer on purpose
+answer not_expressible
+end
+
+question B33
+note "natural numbers" is a contested convention (C1)
+reading A: note natural numbers start at 1
+reading A: answer count(w for w in tuples(1..25, 2) if w[0]^2 + w[1]^2 = 625)
+reading B: note natural numbers start at 0
+reading B: answer count(w for w in tuples(0..25, 2) if w[0]^2 + w[1]^2 = 625)
+integer
+end
+
+question B34
+note z = a + i b with real a, b; z + conj(z) = 2a and z conj(z) = a^2 + b^2
+var a, b in R
+given 2a = 2
+given a^2 + b^2 = 5
+find v = value im((a + i*b)^4)
+answer v
+end
+
+question B35
+note restated by hand: det(A^2) = det(A)^2 for every square matrix, so a real A with A^2 = -I needs a real d = det(A) with d^2 = det(-I); find which d exist
+var d in R
+given d^2 = det([[-1, 0, 0], [0, -1, 0], [0, 0, -1]])
+find v = solutions d
+answer v
+end
+
+question B36
+answer limseq(floor(n^2*(1 - cos(2/n)))^n/2^n, n)
+end
+
+question B37
+note an empty search up to 20000 is an error, not an answer
+answer min(n for n in 1..20000 if floor(n*sqrt(2)) - floor(140n/99) != 0)
+integer
+end
+
+question B38
+note not expressible: the answer is a set of t, and the principal complex square root is not in the language. Left without an answer on purpose
+answer not_expressible
+end
+
+question B39
+var x in R
+given x*cos(x) = sin(x)
+find v = solutions x
+answer sum(v)
+end
+
+question B40
+note limseq is the limit for real n; the expression is made of exp and powers
+answer limseq(n*(exp(1/2)*(1 + 1/n)^(n^2)*exp(-n) - 1), n)
+end

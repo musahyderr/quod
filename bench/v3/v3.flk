@@ -1,0 +1,392 @@
+# Benchmark v3 (blind). Questions written by ChatGPT on 29 December 2026; translated by Claude without the key.
+
+question F01a
+var x in [-5, 7]
+given sqrt(x + 5) + sqrt(7 - x) = 4
+find n = count x
+answer n
+options 0 | 1 | 2 | 4
+end
+
+question F01b
+var x in [-5, 7]
+given sqrt(x + 5) + sqrt(7 - x) = sqrt(24)
+find n = count x
+answer n
+options 0 | 1 | 2 | 4
+end
+
+question F01c
+var x in [-5, 7]
+given sqrt(x + 5) + sqrt(7 - x) = 3
+find n = count x
+answer n
+options 0 | 1 | 2 | 4
+end
+
+question F02a
+note the roots counted with multiplicity; the check that P has 3 different real roots makes realroots list all of them
+P(t) := t^3 - 4t + 1
+answer sum(1/(2 - r) for r in realroots(P(t), t, 1/10^12))
+check countroots(P(t), t) = 3
+end
+
+question F02b
+P(t) := t^3 - 4t + 1
+answer sum(1/(2 - r)^2 for r in realroots(P(t), t, 1/10^12))
+check countroots(P(t), t) = 3
+end
+
+question F02c
+P(t) := t^3 - 4t + 1
+answer sum(1/(4 - r^2) for r in realroots(P(t), t, 1/10^12))
+check countroots(P(t), t) = 3
+end
+
+question F03a
+Q(x) := x^4 - x^3 - 4x^2 - x + 1
+answer countroots(Q(x), x)
+options 1 | 2 | 3 | 4
+end
+
+question F03b
+Q(x) := x^4 - x^3 - 4x^2 - x + 1
+answer countroots_mult(Q(x), x)
+options 1 | 2 | 3 | 4
+end
+
+question F03c
+note complex roots count too; unitcircle counts with multiplicity, so the check requires 4 different roots
+Q(z) := z^4 - z^3 - 4z^2 - z + 1
+answer unitcircle(Q(z), z)[0]
+options 1 | 2 | 3 | 4
+check len(complexroots(Q(z), z)) = 4
+end
+
+question F04a
+var x in (1, 3)
+find m = inf x + 9/x
+answer m
+end
+
+question F04b
+var x in (1, 3)
+find m = min x + 9/x
+answer m
+end
+
+question F04c
+var x in (1, 3)
+find m = sup x + 9/x
+answer m
+end
+
+question F05a
+note u is defined by a recursion, which the language cannot state; limseq refuses a recursion, so this is left unanswered
+answer limseq(4^n, n)
+check false
+end
+
+question F05b
+note see F05a: a recursion cannot be stated
+answer limseq(4^n, n)
+check false
+end
+
+question F05c
+note see F05a: a recursion cannot be stated
+answer limseq(4^n, n)
+check false
+end
+
+question F06a
+note k = 3m + r with r in 0..2 and m >= 0, so floor((k + s)/3) = m + floor((r + s)/3) for whole m; the sum over k is regrouped by m
+answer suminf(sum((m + floor((r + 0)/3))/2^(3m + r) for r in 0..2), m, 0)
+end
+
+question F06b
+note regrouped as in F06a
+answer suminf(sum((m + floor((r + 1)/3))/2^(3m + r) for r in 0..2), m, 0)
+end
+
+question F06c
+note regrouped as in F06a
+answer suminf(sum((m + floor((r + 2)/3))/2^(3m + r) for r in 0..2), m, 0)
+end
+
+question F07a
+answer sum(C(16, k) for k in 0..16 if mod(k, 3) = 0)
+end
+
+question F07b
+answer sum(C(16, k) for k in 0..16 if mod(k, 3) = 1)
+end
+
+question F07c
+answer sum(C(16, k) for k in 0..16 if mod(k, 3) = 2)
+end
+
+question F08a
+note seats a and b are adjacent when they differ by 1 mod 12 (12 and 1 adjacent)
+apart(s) := all(all(mod(a - b, 12) != 1 for b in s) for a in s)
+answer count(s for s in subsets(1..12, 4) if apart(s) and any(a = 1 for a in s))
+end
+
+question F08b
+apart(s) := all(all(mod(a - b, 12) != 1 for b in s) for a in s)
+answer count(s for s in subsets(1..12, 4) if apart(s) and all(a != 1 for a in s))
+end
+
+question F08c
+apart(s) := all(all(mod(a - b, 12) != 1 for b in s) for a in s)
+answer count(s for s in subsets(1..12, 4) if apart(s) and count(a for a in s if a = 1 or a = 7) = 1)
+end
+
+question F09a
+answer count(x for x in 0..99 if mod(12x - 18, 42) = 0)
+end
+
+question F09b
+answer count(x for x in 0..99 if mod(12x - 18, 44) = 0)
+end
+
+question F09c
+answer count(x for x in 0..99 if mod(12x - 18, 45) = 0)
+end
+
+question F10a
+answer count(n for n in 1..108 if gcd(n + 5, n^2 + 11) = 6)
+end
+
+question F10b
+answer count(n for n in 1..108 if gcd(n + 5, n^2 + 11) = 4)
+end
+
+question F10c
+answer count(n for n in 1..108 if gcd(n + 5, n^2 + 11) = 9)
+end
+
+question F11a
+answer limit((sqrt(1 + sin(x)) - 1 - x/2)/(x*abs(x)), x, 0, 1)
+end
+
+question F11b
+answer limit((sqrt(1 + sin(x)) - 1 - x/2)/(x*abs(x)), x, 0, -1)
+end
+
+question F11c
+answer limit((sqrt(1 + sin(x)) - 1 - x/2)/(x*abs(x)), x, 0)
+end
+
+question F12a
+note a local inverse g with g(0) = a needs f(a) = 0, and g'(0) = 1/f'(a)
+f(x) := x^3 - 3x
+var a in R
+given f(a) = 0 and a = 0
+find v = value 1/f'(a)
+answer v
+end
+
+question F12b
+f(x) := x^3 - 3x
+var a in R
+given f(a) = 0 and a > 0
+find v = value 1/f'(a)
+answer v
+end
+
+question F12c
+note no branch is named: every a with f(a) = 0 is allowed, and the value must be the same for all of them
+f(x) := x^3 - 3x
+var a in R
+given f(a) = 0
+find v = value 1/f'(a)
+answer v
+end
+
+question F13a
+note h is a polynomial times the sign of x^2 - 1, so it is smooth except possibly at -1 and 1; inside (-1, 1) it is -(x^2 - 1)(x - 1), outside (x^2 - 1)(x - 1); both pieces are 0 at -1 and 1
+inner(x) := -(x^2 - 1)*(x - 1)
+outer(x) := (x^2 - 1)*(x - 1)
+answer count(c for c in [-1, 1] if deriv(inner(x), x, c) = deriv(outer(x), x, c) and deriv(inner(x), x, c, 2) != deriv(outer(x), x, c, 2))
+options 0 | 1 | 2 | 3
+end
+
+question F13b
+note as F13a with the factor x^2 - 1
+inner(x) := -(x^2 - 1)*(x^2 - 1)
+outer(x) := (x^2 - 1)*(x^2 - 1)
+answer count(c for c in [-1, 1] if deriv(inner(x), x, c) = deriv(outer(x), x, c) and deriv(inner(x), x, c, 2) != deriv(outer(x), x, c, 2))
+options 0 | 1 | 2 | 3
+end
+
+question F13c
+note as F13a with the factor (x - 1)^2
+inner(x) := -(x^2 - 1)*(x - 1)^2
+outer(x) := (x^2 - 1)*(x - 1)^2
+answer count(c for c in [-1, 1] if deriv(inner(x), x, c) = deriv(outer(x), x, c) and deriv(inner(x), x, c, 2) != deriv(outer(x), x, c, 2))
+options 0 | 1 | 2 | 3
+end
+
+question F14a
+answer integral(x*floor(3x), x, 0, 1)
+end
+
+question F14b
+answer integral(x^2*floor(3x), x, 0, 1)
+end
+
+question F14c
+answer integral((1 - x)*floor(3x), x, 0, 1)
+end
+
+question F15a
+answer integral(1/(x^2 - 1), x, 0, 1/2)
+end
+
+question F15b
+note an ordinary improper integral: no principal value
+answer integral(1/(x^2 - 1), x, 0, 2)
+end
+
+question F15c
+note principal value: cut (1 - t, 1 + t) out and let t go to 0 from above; F is an antiderivative on each side of 1, checked below
+F(x) := ln(abs((x - 1)/(x + 1)))/2
+answer limit(F(1 - t) - F(0) + F(2) - F(1 + t), t, 0, 1)
+check antiderivative(F(x), 1/(x^2 - 1), x, -1, 1) and antiderivative(F(x), 1/(x^2 - 1), x, 1, inf)
+end
+
+question F16a
+S := tuples(1..6, 2)
+A := list(w for w in S if w[0] + w[1] = 8)
+B := list(w for w in S if w[0] = 3 or w[1] = 3)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question F16b
+note w[2] is the selected die, 1 or 2, independent of the rolls and equally likely
+S := list(w for w in tuples(1..6, 3) if w[2] <= 2)
+A := list(w for w in S if w[0] + w[1] = 8)
+B := list(w for w in S if cases(w[2] = 1, w[0], w[1]) = 3)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question F16c
+note the announcement depends on how the person chooses what to say
+reading A: note the person says "I see a three" whenever at least one die shows 3
+reading A: S := tuples(1..6, 2)
+reading A: A := list(w for w in S if w[0] + w[1] = 8)
+reading A: B := list(w for w in S if w[0] = 3 or w[1] = 3)
+reading B: note the person names the face of a die chosen at random, as in F16b
+reading B: S := list(w for w in tuples(1..6, 3) if w[2] <= 2)
+reading B: A := list(w for w in S if w[0] + w[1] = 8)
+reading B: B := list(w for w in S if cases(w[2] = 1, w[0], w[1]) = 3)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question F17a
+note balls 1..5 red, 6..9 blue, 10..12 green
+S := subsets(1..12, 4)
+red(s) := count(b for b in s if b <= 5)
+green(s) := count(b for b in s if b >= 10)
+A := list(s for s in S if red(s) = 2)
+B := list(s for s in S if green(s) = 0)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question F17b
+S := subsets(1..12, 4)
+red(s) := count(b for b in s if b <= 5)
+green(s) := count(b for b in s if b >= 10)
+A := list(s for s in S if red(s) = 2)
+B := list(s for s in S if green(s) = 2)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question F17c
+S := subsets(1..12, 4)
+red(s) := count(b for b in s if b <= 5)
+green(s) := count(b for b in s if b >= 10)
+A := list(s for s in S if red(s) = 2)
+B := list(s for s in S if green(s) >= 1)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question F18a
+note rounded to six decimals: floor(10^6 x + 1/2)/10^6; for x >= 100, x + ln(x) > 100, so every solution lies below 100
+var x in (0, 100)
+given x + ln(x) = 0
+find v = value floor(10^6*x + 1/2)/10^6
+answer v
+end
+
+question F18b
+note for x >= 100, x + ln(x) > 100, so every solution lies below 100
+var x in (0, 100)
+given x + ln(x) = 2
+find v = value floor(10^6*x + 1/2)/10^6
+answer v
+end
+
+question F18c
+note for x >= 100, x + ln(x) > 100, so every solution lies below 100
+var x in (0, 100)
+given x + ln(x) = 3
+find v = value floor(10^6*x + 1/2)/10^6
+answer v
+end
+
+question F19a
+note z = x + iy
+var x, y in R
+given (x - 2)^2 + y^2 = 4((x + 1)^2 + y^2)
+find m = max sqrt(x^2 + (y - 1)^2)
+answer m
+options sqrt(5) - 2 | sqrt(17) | sqrt(5) | sqrt(5) + 2
+end
+
+question F19b
+var x, y in R
+given (x - 2)^2 + y^2 = 4((x + 1)^2 + y^2)
+find m = min sqrt(x^2 + (y - 1)^2)
+answer m
+options sqrt(5) - 2 | sqrt(17) | sqrt(5) | sqrt(5) + 2
+end
+
+question F19c
+var x, y in R
+given (x - 2)^2 + y^2 = 4((x + 1)^2 + y^2)
+given y >= 0
+find m = max sqrt(x^2 + (y - 1)^2)
+answer m
+options sqrt(5) - 2 | sqrt(17) | sqrt(5) | sqrt(5) + 2
+end
+
+question F20a
+note z = 6 - x - y
+var x, y in R
+given x^2 + y^2 + (6 - x - y)^2 = 14
+find m = max x
+answer m
+end
+
+question F20b
+note every square is at most 14, so each integer lies in -14..14
+var x, y, z in -14..14
+given x + y + z = 6 and x^2 + y^2 + z^2 = 14
+find m = max x
+answer m
+end
+
+question F20c
+var x, y, z in -14..14
+given x + y + z = 6 and x^2 + y^2 + z^2 = 13
+find m = max x
+answer m
+end

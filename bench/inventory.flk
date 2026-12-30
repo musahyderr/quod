@@ -1,0 +1,261 @@
+# Inventory probes for docs/FUNDAMENTALS.md. Each has a hand-worked value in its comment. Run: python -I -B run.py bench/inventory.flk
+
+# 1010 ap(3,5,k)=5k-2: a20=98, S20=20*(3+98)/2
+question seq-arith
+answer ap_sum(3, 5, 20)
+end
+
+# 96 = 3*2^5
+question seq-geom
+answer gp(3, 2, 6)
+end
+
+# 65 a1=2, a(n)=2a(n-1)-1 -> 2^(n-1)+1
+question seq-recursive-def
+a(n) := cases(n = 1, 2, 2a(n - 1) - 1)
+answer a(7)
+end
+
+# 2^59+1 = 576460752303423489
+question seq-recursive-long
+a(n) := cases(n = 1, 2, 2a(n - 1) - 1)
+answer a(60)
+end
+
+# 832040 = F30
+question seq-fibonacci
+a(n) := cases(n <= 2, 1, a(n - 1) + a(n - 2))
+answer a(30)
+end
+
+# 338350
+question sum-finite
+answer sum(k^2 for k in 1..100)
+end
+
+# 100/101
+question sum-telescoping
+answer sum(1/(k*(k + 1)) for k in 1..100)
+end
+
+# n(n+1)/2 at all n: only samples
+question sum-symbolic-n
+answer count(n for n in 1..200 if sum(k for k in 1..n) = n*(n + 1)/2)
+end
+
+# 2
+question sum-infinite-geom
+answer suminf(1/2^k, k, 0)
+end
+
+# 1
+question sum-infinite-telescoping
+answer suminf(1/(k*(k + 1)), k, 1)
+end
+
+# e = 2.718281828
+question sum-infinite-factorial
+answer suminf(1/fact(k), k, 0)
+end
+
+# 1/100 = prod(1-1/k, 2..100)
+question product-finite
+answer prod(1 - 1/k for k in 2..100)
+end
+
+# 1/4 = cos^2 60
+question trig-exact-value
+answer cos(pi/3)^2
+end
+
+# true: sin 2x = 2 sin x cos x
+question trig-identity
+pick identity(sin(2x) = OPT*sin(x)*cos(x), x)
+options 1 | 2 | 3 | 4
+end
+
+# 4 roots of cos 2x = 1/2 in [0,2pi]
+question trig-equation
+answer len(roots(cos(2x) - 1/2, x, 0, 2pi))
+end
+
+# pi/4 = atan(1/2)+atan(1/3) -> 1
+question trig-inverse
+answer 4(atan(1/2) + atan(1/3))/pi
+end
+
+# 1/2
+question limit-0/0
+answer limit((1 - cos(x))/x^2, x, 0)
+end
+
+# e^2
+question limit-infinity
+answer limit((1 + 2/x)^x, x, inf)
+end
+
+# a=3: lim sin(ax)/x = 3
+question limit-parameter
+var a in [-10, 10]
+given limit(sin(a*x)/x, x, 0) = 3
+find v = value a
+answer v
+end
+
+# 8 = 3*4 - 2*2
+question derivative-point
+answer deriv(x^3 - x^2, x, 2)
+end
+
+# -1 = -sin(pi/2)
+question derivative-second
+f(x) := sin(x)
+answer f''(pi/2)
+end
+
+# 1/3
+question integral-poly
+answer integral(x^2, x, 0, 1)
+end
+
+# 2
+question integral-trig
+answer integral(sin(x), x, 0, pi)
+end
+
+# 1
+question integral-improper
+answer integral(exp(-x), x, 0, inf)
+end
+
+# e
+question ode-linear
+ode y(x): y' = y, y(0) = 1
+answer y(1)
+end
+
+# a_n=2^n: 1024
+question recurrence-second
+a(n) := cases(n = 0, 1, n = 1, 2, 5a(n - 1) - 6a(n - 2))
+answer a(10)
+end
+
+# [1,2,3]
+question poly-roots-rational
+answer roots(x^3 - 6x^2 + 11x - 6, x)
+end
+
+# sqrt(2) positive root
+question poly-roots-surd
+answer roots(x^2 - 2, x, 0, 5)
+end
+
+# a^2+b^2 = 9-2*1 = 7
+question poly-vieta
+var a, b in [-10, 10]
+given a + b = 3
+given a*b = 1
+find v = value a^2 + b^2
+answer v
+end
+
+# 6 = C(4,2)
+question poly-coeffs
+answer coeffs((1 + x)^4, x, 4)[2]
+end
+
+# k=4: x^2-4x+k double root
+question poly-factor-parameter
+answer count(k for k in 1..20 if len(roots(x^2 - 4x + k, x)) = 1)
+end
+
+# -4 = (1+i)^4
+question complex-power
+answer re((1 + i)^4)
+end
+
+# 5
+question complex-modulus
+answer abs(3 + 4i)
+end
+
+# sum |z|^2 over z^2 = -4: 8 (2i,-2i)
+question complex-roots
+var x, y in [-5, 5]
+given (x + y*i)^2 = -4
+find S = solutions x^2 + y^2
+answer sum(s for s in S)
+end
+
+# 120
+question comb-binomial
+answer C(10, 3)
+end
+
+# 60 = 5!/2
+question comb-words
+answer count(p for p in permutations([1, 2, 3, 4, 5]) if p[0] < p[1])
+end
+
+# 1/6 two dice sum 7
+question prob-finite
+answer count(1 for a in 1..6 for b in 1..6 if a + b = 7)/36
+end
+
+# -2
+question matrix-det
+answer det([[1, 2], [3, 4]])
+end
+
+# A^10 trace 1025, A=[[1,1],[0,2]]
+question matrix-power
+A := [[1, 1], [0, 2]]
+answer trace(A^10)
+end
+
+# A adj(A) = det: trace -4
+question matrix-inverse
+A := [[1, 2], [3, 4]]
+answer trace(A*adj(A))
+end
+
+# 3: |(1,1,0)x(0,1,1)|^2 = 3
+question vector-cross
+c := cross([1, 1, 0], [0, 1, 1])
+answer dot(c, c)
+end
+
+# 1: x-axis and line z=1 along y
+question geom3-skew
+answer skew_dist([0, 0, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0])
+end
+
+# 4/5 for a=5,b=3
+question conic-ecc
+answer ecc_ellipse(5, 3)
+end
+
+# c^2 = a^2 m^2 + b^2 = 4+... x^2/3+y^2=1, m=1: c=2
+question conic-tangent
+var c in (0, 10]
+given len(roots(x^2/3 + (x + c)^2 - 1, x)) = 1
+find v = value c
+answer v
+end
+
+# 5 integers with n^2<=4
+question ineq-integer
+answer count(n for n in -50..50 if n^2 <= 4)
+end
+
+# 2 = min x+1/x
+question ineq-amgm-min
+var x in (0, inf)
+find m = min x + 1/x
+answer m
+end
+
+# 3 = length of (x-1)(x-4)<0
+question ineq-real-length
+answer area2((x - 1)*(x - 4) < 0, x, 0, 5, y, 0, 1)
+end

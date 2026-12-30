@@ -1,0 +1,331 @@
+Question TB46
+  Reading chosen: C37, every chip is equally likely
+  ASKED: the probability 4 favourable out of 7 + 4.
+  Sanity bound: The answer must be a probability (0 to 1).
+
+Question TB56
+  Reading chosen: C18, the degree sign is written, so sin(t degrees) = sin(t*pi/180)
+  Define f(t) as sin(t*pi/180).
+  ASKED: f'(0).
+
+Question TB18
+  Reading chosen: j is any integer; one counterexample makes the claim false, so a finite range can only settle it as false
+  Unknown: j is a whole number from -1000 to 1000.
+  Let t be true or false: the claim that 7*j + 43 is at least j holds for every value of the unknowns that meets the conditions.
+  ASKED: t.
+
+Question TB52
+  Reading chosen: C29, terms count from 1, so a_1 = 16; counting from a_0 = 16 is the other possible indexing
+  ASKED: term number 6 of the AP with first term 16 and common difference 9.
+
+Question TB54
+  Reading chosen: the last decimal digit; one n that works settles the existence claim
+  ASKED: (for n from 1 to 20: it is true at least once that the remainder of 3^n divided by 10 equals 7).
+
+Question TB30
+  Reading chosen: the set of all real t; C21, sqrt is the non-negative root
+  Define c(t) as {1 equals 0 if t is less than 1; otherwise the square root of t - 1 is less than 2}.
+  Let r be the items of realroots(t - 1, t) and realroots(t - 1 - 2^2, t) together in increasing order.
+  Let g be the items of the items of [r[1st] - 1] and the list of (r[k counted from 0] + r[k + 1 counted from 0])/2 for k from 0 to (the number of items in r) - 2 together and [r[(the number of items in r) - 1 counted from 0] + 1] together.
+  ASKED: [r, the list of c(v) for v in r, the list of c(v) for v in g].
+
+Question TB26
+  Unknown: x is a real number at least 0 and at most 4.
+  Unknown: y is a real number at least -2 and at most 3.
+  Let m be the largest possible value of (x - 1)^2 + y^2.
+  ASKED: m.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB47
+  Reading chosen: the question says natural numbers start at 0 here; one n that works settles the existence claim
+  Unknown: n is a whole number from 0 to 100.
+  Let t be true or false: the claim that there is a value of the unknowns meeting the conditions for which n^2 + 4*n + 1 equals 1.
+  ASKED: t.
+
+Question TB44
+  Reading chosen: answer [is there a greatest value, the supremum]; if the first entry is false there is no greatest value
+  Define f(x) as x^3 - 3*x.
+  Let K be the items of [-2] and the list of c for c in realroots(f'(x), x), where -2 is at most c and c is less than 3 together.
+  Let best be the largest of f(c) for c in K.
+  ASKED: [best is at least f(3), the largest of best and f(3)].
+
+Question TB16
+  Reading chosen: C1, natural numbers start at 1, so k is 1 to 14; starting at 0 is the other convention
+  ASKED: the smallest of 2*k + 7 for k from 1 to 14.
+
+Question TB08
+  Reading chosen: all real y in [-4, 5]
+  Define c(y) as -4 is at most y and y is at most 5 and (y + 2)^2*(y - 1)*(y - 3) is at most 0.
+  Let r be realroots((y + 2)^2*(y - 1)*(y - 3)*(y + 4)*(y - 5), y).
+  Let g be the items of the items of [r[1st] - 1] and the list of (r[k counted from 0] + r[k + 1 counted from 0])/2 for k from 0 to (the number of items in r) - 2 together and [r[(the number of items in r) - 1 counted from 0] + 1] together.
+  ASKED: [r, the list of c(v) for v in r, the list of c(v) for v in g].
+
+Question TB36
+  Reading chosen: all integers k; the product is positive far from the roots 2 and 3, so the range -1000..1000 holds every solution
+  Unknown: k is a whole number from -1000 to 1000.
+  Condition: (k - 2)*(k - 3) is at most 0.
+  Let S be the list of k over all solutions.
+  ASKED: S.
+
+Question TB04
+  Reading chosen: C1 not used, the question says nonnegative integers; one counterexample makes the claim false
+  Unknown: n is a whole number from 0 to 2000.
+  Let t be true or false: the claim that (n - 1501)*(n - 1503) is at least 0 holds for every value of the unknowns that meets the conditions.
+  ASKED: t.
+
+Question TB38
+  Reading chosen: the set of all real t; floor(3t - 1) can only change the condition where 3t - 1 is an integer from 2 to 6
+  Define c(t) as 2 is at most the greatest integer not above 3*t - 1 and the greatest integer not above 3*t - 1 is at most 5.
+  Let r be the list of (k + 1)/3 for k from 2 to 6.
+  Let g be the items of the items of [r[1st] - 1] and the list of (r[k counted from 0] + r[k + 1 counted from 0])/2 for k from 0 to (the number of items in r) - 2 together and [r[(the number of items in r) - 1 counted from 0] + 1] together.
+  ASKED: [r, the list of c(v) for v in r, the list of c(v) for v in g].
+
+Question TB60
+  Reading chosen: greatest height over 0 <= t <= 8
+  Define f(t) as {6 - (t - 2)^2 if t is at most 4; otherwise 2*t - 6}.
+  Unknown: t is a real number at least 0 and at most 8.
+  Let m be the largest possible value of f(t).
+  ASKED: m.
+
+Question TB19
+  Reading A only - Note: C18, no degree sign is written, so 60 is in radians
+  Reading A only - ASKED: cos(60).
+  Reading B only - Note: the rig is in degree mode, as the request for an exact number suggests
+  Reading B only - ASKED: cos(60*pi/180).
+
+Question TB40
+  Unknown: x is a real number at least -3 and at most 1.
+  Let m be the largest possible value of 12 - (x^2 - 4)^2.
+  ASKED: m.
+
+Question TB05
+  ASKED: the smallest of (j - 3)^2*(j - 8)^2 + j for j from 0 to 10.
+
+Question TB42
+  Reading chosen: for every positive integer b the integer n = b + 1 gives n^2 > b; if that holds for every real b >= 1 then no such b exists
+  Unknown: b is a real number at least 1.
+  Let t be true or false: the claim that (b + 1)^2 is greater than b holds for every value of the unknowns that meets the conditions.
+  ASKED: it is not true that t.
+
+Question TB41
+  Reading chosen: every integer n; whether n(n - 1) is even depends only on n mod 2
+  ASKED: (for n from 0 to 1: it is always true that the remainder of n*(n - 1) divided by 2 equals 0).
+
+Question TB53
+  Unknown: t is a real number at least -2 and at most 3.
+  Let m be the smallest possible value of t^4 - 2*t^2.
+  ASKED: m.
+
+Question TB29
+  Reading chosen: the sheet says log is the natural logarithm, C17
+  ASKED: (the natural logarithm of 343)/(the natural logarithm of 7).
+
+Question TB58
+  Reading chosen: the set of all real z where the quotient has a value (z != 2) and is at most 6
+  Define c(z) as {1 equals 0 if z equals 2; otherwise (z^2 - 4)/(z - 2) is at most 6}.
+  Let r be realroots((z - 2)*(z^2 - 4 - 6*(z - 2)), z).
+  Let g be the items of the items of [r[1st] - 1] and the list of (r[k counted from 0] + r[k + 1 counted from 0])/2 for k from 0 to (the number of items in r) - 2 together and [r[(the number of items in r) - 1 counted from 0] + 1] together.
+  ASKED: [r, the list of c(v) for v in r, the list of c(v) for v in g].
+
+Question TB57
+  Reading chosen: a square is at most 0 only where it is 0
+  Let S be realroots(x^2 - 6*x + 8, x).
+  ASKED: S.
+  Check afterwards (ANS is the answer): (for x in ANS: it is always true that (x^2 - 6*x + 8)^2 is at most 0).
+
+Question TB45
+  Reading chosen: decimal display, one display for each of 0 to 31
+  ASKED: the number of choices k for k from 0 to 31.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB15
+  Reading chosen: the question asks for the argument in [0, 2pi), not the principal value of C32
+  Let a be the principal argument of 4 - 4*i.
+  ASKED: {a + 2*pi if a is less than 0; otherwise a}.
+  Sanity bound: The answer must be in [0, 2pi].
+
+Question TB13
+  Reading chosen: the set of all real s
+  Define c(s) as 2 is less than |s + 1| and |s + 1| is at most 5.
+  Let r be realroots(((s + 1)^2 - 2^2)*((s + 1)^2 - 5^2), s).
+  Let g be the items of the items of [r[1st] - 1] and the list of (r[k counted from 0] + r[k + 1 counted from 0])/2 for k from 0 to (the number of items in r) - 2 together and [r[(the number of items in r) - 1 counted from 0] + 1] together.
+  ASKED: [r, the list of c(v) for v in r, the list of c(v) for v in g].
+
+Question TB24
+  Reading chosen: every n >= 0; the partial sum to n is F(n+1) - F(0) = 2 - 1/2^n with F(k) = 2 - 2/2^k, and 1/2^n > 0 for every real n >= 0
+  Unknown: n is a real number at least 0.
+  Let t be true or false: the claim that 1/2^n is greater than 0 holds for every value of the unknowns that meets the conditions.
+  ASKED: 2 - 2/2^k at k + 1 minus the same at k is 1/2^k for every whole number k >= 0 and t.
+
+Question TB59
+  ASKED: 2*(8 + 11).
+  Sanity bound: The answer must be positive.
+
+Question TB50
+  Reading chosen: the set of all real x
+  Define c(x) as (x - 4)*(x + 1) is at least 0.
+  Let r be the items of realroots(x - 4, x) and realroots(x + 1, x) together in increasing order.
+  Let g be the items of the items of [r[1st] - 1] and the list of (r[k counted from 0] + r[k + 1 counted from 0])/2 for k from 0 to (the number of items in r) - 2 together and [r[(the number of items in r) - 1 counted from 0] + 1] together.
+  ASKED: [r, the list of c(v) for v in r, the list of c(v) for v in g].
+
+Question TB25
+  Let v be [5, -5, 8, 13].
+  ASKED: |v[2nd]|.
+
+Question TB11
+  Let S be the list of k for k from 0 to 12.
+  Let A be the list of w for w in S, where the remainder of w divided by 4 equals 0.
+  ASKED: prob_of(A, S).
+  Sanity bound: The answer must be a probability (0 to 1).
+
+Question TB27
+  Reading chosen: the set of all real t
+  Define c(t) as the largest of 0 and |t - 2| - 3 equals 0.
+  Let r be the items of realroots(t - 2 - 3, t) and realroots(t - 2 + 3, t) together in increasing order.
+  Let g be the items of the items of [r[1st] - 1] and the list of (r[k counted from 0] + r[k + 1 counted from 0])/2 for k from 0 to (the number of items in r) - 2 together and [r[(the number of items in r) - 1 counted from 0] + 1] together.
+  ASKED: [r, the list of c(v) for v in r, the list of c(v) for v in g].
+
+Question TB51
+  Reading chosen: every integer u; 2u - 9 is odd for every u (parity depends only on u mod 2), and an odd integer has a square of at least 1
+  ASKED: (for u from 0 to 1: it is always true that the remainder of 2*u - 9 divided by 2 equals 1).
+
+Question TB21
+  ASKED: 31 + 4*17.
+
+Question TB39
+  Reading A only - Note: C17, log without a base is the natural logarithm
+  Reading A only - Define h(x) as the natural logarithm of x.
+  Reading B only - Note: on a calculator the log key is the base 10 logarithm
+  Reading B only - Define h(x) as the base-10 logarithm of x.
+  ASKED: h(100).
+
+Question TB20
+  Reading chosen: the eighth sample collected has label 7, because the first is labelled 0
+  ASKED: 23 - 3*7.
+
+Question TB23
+  Reading chosen: C32, principal argument in (-pi, pi]
+  ASKED: the principal argument of (-8)*i.
+
+Question TB01
+  Reading chosen: all x in (-5, 5] with x^2 - 1 < 0
+  Define c(x) as -5 is less than x and x is at most 5 and x^2 - 1 is less than 0.
+  Let r be realroots((x^2 - 1)*(x + 5)*(x - 5), x).
+  Let g be the items of the items of [r[1st] - 1] and the list of (r[k counted from 0] + r[k + 1 counted from 0])/2 for k from 0 to (the number of items in r) - 2 together and [r[(the number of items in r) - 1 counted from 0] + 1] together.
+  ASKED: [r, the list of c(v) for v in r, the list of c(v) for v in g].
+
+Question TB34
+  Reading chosen: the question says strictly between 24 and 60
+  ASKED: the number of choices k for k from 25 to 59, where the remainder of k divided by 6 equals 0.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB49
+  Unknown: x is a real number at least -6 and at most 4.
+  Condition: x is at most -3 or x is at least 2.
+  Let m be the smallest possible value of (x - 1)^2.
+  ASKED: m.
+
+Question TB33
+  Reading chosen: the set of all real x where the quotient has a value
+  Define c(x) as {1 equals 0 if x equals -2; otherwise (x - 3)/(x + 2) is greater than 0}.
+  Let r be realroots((x - 3)*(x + 2), x).
+  Let g be the items of the items of [r[1st] - 1] and the list of (r[k counted from 0] + r[k + 1 counted from 0])/2 for k from 0 to (the number of items in r) - 2 together and [r[(the number of items in r) - 1 counted from 0] + 1] together.
+  ASKED: [r, the list of c(v) for v in r, the list of c(v) for v in g].
+
+Question TB17
+  Unknown: x is a real number at least -2 and at most 4.
+  Let m be the largest possible value of 3*x^3 - 9*x^2 + 6.
+  ASKED: m.
+
+Question TB48
+  Reading chosen: the root is i*y with y > 0 and (i*y)^2 = -9, so y^2 = 9
+  Let y be maxrealroot(9 - y^2, y).
+  ASKED: y^2.
+
+Question TB32
+  Reading chosen: strictly between excludes both ends
+  ASKED: the number of choices k for k from 13 to 32, where the remainder of k divided by 5 equals 0.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB35
+  Unknown: t is a real number at least -4 and at most 5.
+  Let m be the smallest possible value of the smallest of (t + 2)^2 + 4 and (t - 3)^2 + 1.
+  ASKED: m.
+
+Question TB14
+  Reading A only - Note: C5, between includes 15 and 27
+  Reading A only - Let s be the sum of k for k from 15 to 27, where the remainder of k divided by 3 equals 0.
+  Reading B only - Note: C5, between excludes 15 and 27
+  Reading B only - Let s be the sum of k for k from 16 to 26, where the remainder of k divided by 3 equals 0.
+  ASKED: s.
+
+Question TB03
+  Reading chosen: a positive integer solution cannot exceed 28037, since 14m - 5 >= m for m >= 1
+  Unknown: m is a whole number from 1 to 28037.
+  Let t be true or false: the claim that there is a value of the unknowns meeting the conditions for which 14*m - 5 equals 28037.
+  ASKED: t.
+
+Question TB43
+  ASKED: the greatest common divisor of 84 and 126.
+
+Question TB07
+  Reading chosen: for a given r an integer s exists exactly when 5 divides 5r + 2, which depends only on r mod 5
+  ASKED: (for r from 0 to 4: it is always true that the remainder of 5*r + 2 divided by 5 equals 0).
+
+Question TB22
+  Reading chosen: the sheet defines log to mean base 2
+  ASKED: (the logarithm of 8*11 to base 2) - (the logarithm of 11 to base 2).
+
+Question TB12
+  Reading chosen: every point of [-3, 4] where the least value is reached; candidates are the ends and the stationary points
+  Define p(x) as (x + 2)^2*(x - 3)^2.
+  Let K be the items of [-3, 4] and the list of c for c in realroots(p'(x), x), where -3 is at most c and c is at most 4 together.
+  Let m be the smallest of p(c) for c in K.
+  ASKED: the list of c for c in K, where p(c) equals m in increasing order.
+
+Question TB02
+  Define p(x) as 2*x^3 + 5*x.
+  ASKED: p'(2).
+
+Question TB37
+  Unknown: w is any real number.
+  Condition: 9*w - 14 equals 40.
+  Let v be the value of w (the same for every solution).
+  ASKED: v.
+
+Question TB55
+  Reading chosen: m = n + 1 is an integer, and m - n = 1 for every n, so n < m <= n + 1 holds for every positive integer n
+  ASKED: n + 1 - n is equal to 1 for every real n.
+
+Question TB09
+  Unknown: t is a real number at least -3 and at most 2.
+  Let m be the smallest possible value of t^3 - 3*t.
+  ASKED: m.
+
+Question TB10
+  Reading chosen: the zeros of sin in [0, 2pi] are 0, pi, 2pi, and each is in the set because >= allows equality; the engine only tests the gaps; radians
+  Define c(q) as 0 is at most q and q is at most 2*pi and sin(q) is at least 0.
+  Let r be the list of k*pi for k from 0 to 2.
+  Let g be the items of the items of [r[1st] - 1] and the list of (r[k counted from 0] + r[k + 1 counted from 0])/2 for k from 0 to (the number of items in r) - 2 together and [r[(the number of items in r) - 1 counted from 0] + 1] together.
+  ASKED: [r, the list of c(v) for v in g].
+
+Question TB06
+  Unknown: u is a real number at least -1 and at most 8.
+  Let m be the smallest possible value of |u - 1| + |u - 6| - u/2.
+  ASKED: m.
+
+Question TB28
+  Reading chosen: divisibility of 12k + 8 by 18 depends only on k mod 18
+  ASKED: (for k from 0 to 17: it is true at least once that the remainder of 12*k + 8 divided by 18 equals 0).
+
+Question TB31
+  Unknown: x is a real number at least 0 and at most 8.
+  Condition: cos(x) equals 1/2.
+  Let num_angles be the number of solutions.
+  ASKED: num_angles.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+

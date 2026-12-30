@@ -1,0 +1,91 @@
+question H1
+P(z) := z^4 - 3z^3 - z^2 + 2z + 3
+answer [unitcircle(P(z), z), mahler(P(z), z)]
+end
+
+question H2
+P(z) := z^2 - (2001/1000)*z + 1
+answer [unitcircle(P(z), z), mahler(P(z), z)]
+end
+
+question H3
+P(z) := z^10 - z^9 + z^7 - z^6 + z^5 - z^4 + z^3 - z + 1
+answer [unitcircle(P(z), z), mahler(P(z), z)]
+end
+
+question H4
+P(z) := z^6 - z^5 - 2z^3 - z + 1
+answer [unitcircle(P(z), z), mahler(P(z), z)]
+end
+
+question H5
+note M is computed from its definition, abs(leading coefficient) times the product of max(1, abs(root)); the check confirms that both roots are real
+P(z) := 2z^2 + 5z + 2
+lead := coeffs(P(z), z, 2)[2]
+counts := unitcircle(P(z), z)
+M := abs(lead)*prod(max(1, abs(r)) for r in realroots(P(z), z))
+answer [counts[0], counts[2], M]
+check len(realroots(P(z), z)) = 2
+end
+
+question H6
+note by definition M is abs(leading coefficient) when no root lies outside the unit circle; otherwise mahler is used
+P(z) := 3z^2 + 2z + 3
+lead := coeffs(P(z), z, 2)[2]
+counts := unitcircle(P(z), z)
+M := cases(counts[2] = 0, abs(lead), mahler(P(z), z))
+answer [counts[1], M]
+end
+
+question H7
+P(z) := z^5 + z^4 + z^3 + z^2 + z + 1
+answer [unitcircle(P(z), z)[1], mahler(P(z), z)]
+end
+
+question H8
+answer mahler(5z^3 - 5, z)
+end
+
+question H9
+P(z) := z^2 - z - 1
+answer [unitcircle(P(z), z), mahler(P(z), z)]
+end
+
+question H10
+note z = 1 + r*w maps the open disc abs(w) < 1 onto the open disc abs(z - 1) < r
+P(z) := z^2 + 1
+answer [unitcircle(P(1 + 1.4*w), w)[0], unitcircle(P(1 + 1.42*w), w)[0]]
+end
+
+question H11
+P(z) := (z^3 - z - 1)^2*(z^2 + 1)
+answer [unitcircle(P(z), z), len(complexroots(P(z), z)), mahler(P(z), z)]
+end
+
+question H12
+L(z) := z^10 + z^9 - z^7 - z^6 - z^5 - z^4 - z^3 + z + 1
+P(z) := L(z^3)
+answer [unitcircle(P(z), z), mahler(P(z), z)]
+end
+
+question H13
+note P is monic, so by Cauchy's bound every root has abs(z) < B = 1 + the greatest abs(coefficient); the box 0 < re z < B, -B < im z < B holds every root with re z > 0
+P(z) := z^3 - 1
+B := 1 + max(abs(c) for c in coeffs(P(z), z, 3))
+answer boxroots(P(z), z, 0, B, -B, B)
+expect integer, nonnegative
+end
+
+question H14
+note L is monic, so by Cauchy's bound every root has abs(z) < B = 1 + the greatest abs(coefficient); the box 1 < re z < B, -B < im z < B holds every root with re z > 1
+L(z) := z^10 + z^9 - z^7 - z^6 - z^5 - z^4 - z^3 + z + 1
+B := 1 + max(abs(c) for c in coeffs(L(z), z, 10))
+answer boxroots(L(z), z, 1, B, -B, B)
+expect integer, nonnegative
+end
+
+question H15
+Q(z) := z^2 + z + 1
+P(z) := Q(z^3)
+answer [unitcircle(P(z), z)[1], mahler(P(z), z)]
+end

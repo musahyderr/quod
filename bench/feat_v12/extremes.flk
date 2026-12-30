@@ -1,0 +1,186 @@
+question E01
+var x in (0, inf)
+find m = min x^2 + 9/x^2
+answer m
+end
+
+question E02
+var x in R
+find m = max 6x - x^2 + 4
+answer m
+end
+
+question E03
+var x in R
+find m = min exp(x) + 3exp(-x)
+answer m
+end
+
+question E04
+var x in R
+find m = max x/(1 + x^2)
+answer m
+end
+
+question E05
+var x in R
+find m = min sqrt(x^2 + 9) + sqrt((x - 5)^2 + 16)
+answer m
+end
+
+question E06
+var x in (0, inf)
+find m = max x*exp(-x)
+answer m
+end
+
+question E07
+var a, b in (0, inf)
+find m = min (a + 1/a)*(b + 4/b)
+answer m
+end
+
+question E08
+var x, y in R
+find m = max 6x + 4y - 2x^2 + 2x*y - y^2
+answer m
+end
+
+question E09
+var x, y in R
+given x - 2y = 10
+find m = min x^2 + y^2
+answer m
+end
+
+question E10
+var a, b in (0, inf)
+given a*b = 9
+find m = max a*b/(a + b)
+answer m
+end
+
+question E11
+var a, b, c in (0, inf)
+given a*b*c = 1
+find m = min a^2 + b^2 + c^2
+answer m
+end
+
+question E12
+var x, y, z in R
+given x + y + z = 6
+find m = max x*y + y*z + z*x
+answer m
+end
+
+question E13
+var x in R
+find m = min exp(-x^2)
+answer m
+end
+
+question E14
+var x in (0, inf)
+find m = max x/(x + 1)
+answer m
+end
+
+question E15
+var x in R
+find m = min sqrt(x^2 + 1) - x
+answer m
+end
+
+question E16
+var x in (0, inf)
+find m = min x^2 + 4x + 7
+answer m
+end
+
+question E17
+var x, y in (0, inf)
+find m = max 9 - (x + y)^2
+answer m
+end
+
+question E18
+var x, y in R
+find m = min x^2 + (x*y - 1)^2
+answer m
+end
+
+question E19
+var x in R
+find m = max x^3 - 3x + 2
+answer m
+end
+
+question E20
+var x in (0, inf)
+find m = min ln(x)
+answer m
+end
+
+question E21
+var a, b, c in (0, inf)
+given a*b*c = 1
+find m = max a*b + b*c + c*a
+answer m
+end
+
+question E22
+var x, y in R
+find m = min x^2 + y^2 - 4x*y
+answer m
+end
+
+question E23
+var x in R
+find m = min x^2 - 2000006x + 1000006000020
+answer m
+end
+
+question E24
+var x in (0, inf)
+find m = min ln(x)^2 - 80ln(x) + 1607
+answer m
+end
+
+question E25
+var x in R
+find m = min 3 + (x - 2)^32/(1 + (x - 2)^34)
+answer m
+end
+
+question E26
+var x in R
+find m = min (exp(x) - x - 1)^8 - 5
+answer m
+end
+
+question E27
+var x in R
+find m = min x^4 - 8x^3 + 17x^2 - 6
+answer m
+end
+
+question E28
+var x in R
+find m = min (x - pi)^2 + 16cos(x)
+answer m
+end
+
+question E29
+var a, b, c in (0, inf)
+given a*b*c = 36
+find m = min a^2 + 4b^2 + 9c^2
+answer m
+end
+
+question E30
+var x, y in (0, inf)
+given x*y = 1
+find m = min x^2 + y^2 + 54/(x + y)
+answer m
+end

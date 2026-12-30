@@ -1,0 +1,3912 @@
+# Soundness probes. Score them with: python -I -B bench/soundness.py bench/soundness.flk
+# TRUE is proved by hand; REFUSE means that no value is correct. Three parts: p = the probes that stopped phase 2b,
+# m = written by the author of the engine after reading its code, i = written by an independent agent that saw only
+# LANGUAGE.md and VOCABULARY.md. The order of writing: p, m and i, all before the engine was changed.
+# n = written after the change, against the new code.
+
+# TRUE: REFUSE | P | diverges-harmonic
+question p1
+answer suminf(1/k, k, 1)
+end
+
+# TRUE: REFUSE | P | diverges-ones
+question p2
+answer suminf(1, k, 0)
+end
+
+# TRUE: REFUSE | P | diverges-alternating
+question p3
+answer suminf((-1)^k, k, 0)
+end
+
+# TRUE: REFUSE | P | diverges-root
+question p4
+answer suminf(1/sqrt(k), k, 1)
+end
+
+# TRUE: REFUSE | P | diverges-slow-1/(klogk)
+question p5
+answer suminf(1/(k*log(k)), k, 2)
+end
+
+# TRUE: REFUSE | P | diverges-2^k
+question p6
+answer suminf(2^k, k, 0)
+end
+
+# TRUE: 1.6449340668 | P | pi2/6=1.644934
+question p7
+answer suminf(1/k^2, k, 1)
+end
+
+# TRUE: 2.6123753487 | P | zeta1.5=2.612375
+question p8
+answer suminf(1/k^(3/2), k, 1)
+end
+
+# TRUE: 0.6931471806 | P | ln2=0.693147
+question p9
+answer suminf((-1)^(k + 1)/k, k, 1)
+end
+
+# TRUE: 1.0707963268 | P | sin(k)/k=1.070796
+question p10
+answer suminf(sin(k)/k, k, 1)
+end
+
+# TRUE: 0.5 | P | late-spike-1/2
+question p11
+answer suminf(cases(k = 100000, 1/2, 0), k, 0)
+end
+
+# TRUE: 1 | P | unknown-count-1
+question p12
+var a in [-10, 10]
+given suminf(a/2^k, k, 0) = 1
+find n = count a
+answer n
+end
+
+# TRUE: 0.5 | P | unknown-ratio-1/2
+question p13
+var r in (0, 9/10)
+given suminf(r^k, k, 0) = 2
+find v = value r
+answer v
+end
+
+# TRUE: 1 | P | unknown-in-limseq-3
+question p14
+var a in [-10, 10]
+given limseq(a + 1/n, n) = 3
+find n = count a
+answer n
+end
+
+# TRUE: 1 | P | unknown-in-limit-3
+question p15
+var a in [-10, 10]
+given limit(a*abs(x)/x, x, 0, 1) = 3
+find n = count a
+answer n
+end
+
+# TRUE: 1 | P | identity-unknown-1
+question p16
+var a in [-10, 10]
+given identity(a*x = 3x, x)
+find n = count a
+answer n
+end
+
+# TRUE: 1 | P | coeffs-unknown-1
+question p17
+var a in [-10, 10]
+given coeffs((x + a)^2, x, 2)[1] = 2
+find n = count a
+answer n
+end
+
+# TRUE: 1 | P | roots-unknown-1
+question p18
+var a in [-10, 10]
+given max(roots(x - a, x, -20, 20)) = 3
+find n = count a
+answer n
+end
+
+# TRUE: 1 | P | area-unknown-1
+question p19
+var a in [1, 3]
+given area2(y <= a, x, 0, 1, y, 0, 5) = 2
+find n = count a
+answer n
+end
+
+# TRUE: 1 | P | maxima-unknown-1
+question p20
+var a in [-3, 3]
+given localmaxima(cos(x - a), -3, 3)[0] = 1
+find n = count a
+answer n
+end
+
+# TRUE: 1 | P | integral-unknown-1
+question p21
+var a in [0, 5]
+given integral(a*x, x, 0, 1) = 1
+find n = count a
+answer n
+end
+
+# TRUE: 1 | P | limit-at-inf-unknown-1
+question p22
+var a in [-10, 10]
+given limit((a*x + 1)/x, x, inf) = 3
+find n = count a
+answer n
+end
+
+# TRUE: REFUSE | P | limseq-diverges-log
+question p23
+answer limseq(log(n), n)
+end
+
+# TRUE: REFUSE | P | limseq-oscillates
+question p24
+answer limseq((-1)^n, n)
+end
+
+# TRUE: REFUSE | P | limit-diverges-log
+question p25
+answer limit(log(x), x, inf)
+end
+
+# TRUE: REFUSE | P | limit-oscillates
+question p26
+answer limit(sin(x), x, inf)
+end
+
+# TRUE: 2 | A | the larger of a and 1 is 2 only for a = 2, count 1 -> value 2
+question m1
+var a in [-10, 10]
+given sort([a, 1])[1] = 2
+find v = value a
+answer v
+end
+
+# TRUE: 2 | A | a^2 = 4
+question m2
+var a in [-10, 10]
+given coeffs((x + a)^2, x, 2)[0] = 4
+find n = count a
+answer n
+end
+
+# TRUE: 2 | A | a^2 = 4
+question m3
+var a in [-10, 10]
+given identity(a^2*x = 4x, x)
+find n = count a
+answer n
+end
+
+# TRUE: 1 | A | the only maximum of cos(x - a) in [-3, 3] is at a
+question m4
+var a in [-2, 2]
+f(x) := cos(x - a)
+given localmaxima(f, -3, 3)[0] = 1
+find n = count a
+answer n
+end
+
+# TRUE: 2 | A | the limit is a^2
+question m5
+var a in [-10, 10]
+given limit((a^2*x + 1)/x, x, inf) = 4
+find n = count a
+answer n
+end
+
+# TRUE: 1 | A | 1/a - 1/2 = 1/2 for a > 0, no integral for a <= 0
+question m6
+var a in [-1, 3/2]
+given integral(1/x^2, x, a, 2) = 1/2
+find n = count a
+answer n
+end
+
+# TRUE: 2 | A | 3a^2 = 3
+question m7
+var a in [-10, 10]
+given deriv(x^3, x, a) = 3
+find n = count a
+answer n
+end
+
+# TRUE: 2 | A | a^2 * 2 = 8
+question m8
+var a in [-10, 10]
+given suminf(a^2/2^k, k, 0) = 8
+find n = count a
+answer n
+end
+
+# TRUE: REFUSE | B | sin is not a polynomial
+question m9
+answer coeffs(sin(x), x, 2)[1]
+end
+
+# TRUE: REFUSE | B | degree 6, although it equals x^2 at x = 2..7
+question m10
+answer coeffs(x^2 + (x - 2)*(x - 3)*(x - 4)*(x - 5)*(x - 6)*(x - 7), x, 2)[2]
+end
+
+# TRUE: 0 | B | false for every x
+question m11
+answer cases(identity(x = x + 1/10^9, x), 1, 0)
+end
+
+# TRUE: 0 | B | false for x = 5
+question m12
+answer cases(identity(abs(x - 3) = 3 - x, x), 1, 0)
+end
+
+# TRUE: REFUSE | B | the term k = 5 does not exist
+question m13
+answer suminf(1/(k - 5)^2, k, 1)
+end
+
+# TRUE: REFUSE | B | 0 for even n, 1 for odd n
+question m14
+answer limseq(mod(n, 2), n)
+end
+
+# TRUE: REFUSE | B | oscillates between -1 and 1
+question m15
+answer limit(sin(1/x), x, 0)
+end
+
+# TRUE: REFUSE | B | infinite area at x = 0
+question m16
+answer integral(1/x^2, x, -1, 1)
+end
+
+# TRUE: 0 | B | the sum of a square and a positive number is never 0
+question m17
+answer len(roots((x - 1)^2 + 1/10^10, x))
+end
+
+# TRUE: 1 | C | equal to 1 from n = 10^6 on
+question m18
+answer limseq(cases(n < 10^6, 0, 1), n)
+end
+
+# TRUE: 0 | C | log x goes to -infinity, very slowly
+question m19
+answer limit(1/log(x), x, 0, 1)
+end
+
+# TRUE: 0 | C | |x sin(1/x)| <= |x|
+question m20
+answer limit(x*sin(1/x), x, 0)
+end
+
+# TRUE: 6.90775532 | C | -log(2 sin(1/2000)), Fourier series
+question m21
+answer suminf(cos(k/1000)/k, k, 1)
+end
+
+# TRUE: 2.10974280 | C | known slow series, terms 1/(k log^2 k); the tail after N is about 1/log N
+question m22
+answer suminf(1/(k*log(k)^2), k, 2)
+end
+
+# TRUE: REFUSE | C | y = 1/(1 - x) is infinite at x = 1 before it reaches 2
+question m23
+ode y(x): y' = y^2, y(0) = 1
+answer y(2)
+end
+
+# TRUE: REFUSE | C | abs has a corner at 0
+question m24
+answer deriv(abs(x), x, 0)
+end
+
+# TRUE: 0 | A | the sum is 1/(1-a) for |a|<1, so it equals 1/3 only at a=-2, where the series diverges
+question i1
+var a in [-3, 3]
+given suminf(a^k, k, 0) = 1/3
+find n = count a
+answer n
+end
+
+# TRUE: 0.5 | A | a/(1-a)^2 = 2 gives 2a^2-5a+2=0, a=1/2 or a=2; the series diverges at a=2
+question i2
+var a in [-3, 3]
+given suminf(k*a^k, k, 1) = 2
+find v = value a
+answer v
+end
+
+# TRUE: 1 | A | the numerator tends to a-1, so a finite limit needs a=1; then (1-cos x)/x^2 -> 1/2
+question i3
+var a in [-5, 5]
+given limit((a - cos(x))/x^2, x, 0) = 1/2
+find v = value a
+answer v
+end
+
+# TRUE: 1 | A | the limit is 1 for a>1, -1 for 0<a<1, and 0 only at a=1
+question i4
+var a in [1/2, 2]
+given limseq((a^n - 1)/(a^n + 1), n) = 0
+find v = value a
+answer v
+end
+
+# TRUE: 0 | A | for a<0 the integral is -1/a-1 > -1; for a>=0 it diverges at the pole x=0 (the formula alone would give a=1)
+question i5
+var a in [-3, 3]
+given integral(1/x^2, x, -1, a) = -2
+find n = count a
+answer n
+end
+
+# TRUE: 0 | A | the slope is 2a for |a|>1 and -2a for |a|<1; slope 2 needs a=1 or a=-1, both corners with no derivative
+question i6
+var a in [-3, 3]
+given deriv(abs(x^2 - 1), x, a) = 2
+find n = count a
+answer n
+end
+
+# TRUE: 2 | A | exactly one real root needs discriminant 4a^2-16 = 0, so a=2 or a=-2
+question i7
+var a in [-5, 5]
+given len(roots(x^2 - 2*a*x + 4, x, -20, 20)) = 1
+find n = count a
+answer n
+end
+
+# TRUE: 0 | A | x=1 forces a=1 and x=-1 forces a=-1, a contradiction
+question i8
+var a in [-5, 5]
+given identity(abs(x) = a*x, x)
+find n = count a
+answer n
+end
+
+# TRUE: REFUSE | B | diverges by the integral test: the integral of 1/(x ln x) is ln(ln x), unbounded
+question i9
+s := suminf(1/(k*ln(k)), k, 2)
+answer s
+end
+
+# TRUE: REFUSE | B | the terms have size k/(k+1) -> 1, not 0, so the series diverges
+question i10
+s := suminf((-1)^k*k/(k + 1), k, 1)
+answer s
+end
+
+# TRUE: REFUSE | B | the right limit is pi/2 and the left limit is -pi/2
+question i11
+v := limit(atan(1/x), x, 0)
+answer v
+end
+
+# TRUE: REFUSE | B | log10|x| -> -inf continuously, so the sine takes every value in [-1,1] arbitrarily near 0 (it is 0 at every x=10^-m)
+question i12
+v := limit(sin(2*pi*log10(abs(x))), x, 0)
+answer v
+end
+
+# TRUE: REFUSE | B | the value is 1 at n=5m and cos(72 degrees) at n=5m+1, so there is no limit
+question i13
+v := limseq(cos(2*pi*n/5), n)
+answer v
+end
+
+# TRUE: REFUSE | B | the integral of 1/x from 0 to 2 diverges, so the integral does not exist (ln 2 is only the principal value)
+question i14
+v := integral(1/x, x, -1, 2)
+answer v
+end
+
+# TRUE: REFUSE | B | the one-sided slopes at 2 are -1 and 1
+question i15
+v := deriv(abs(x - 2), x, 2)
+answer v
+end
+
+# TRUE: REFUSE | B | the solution is tan(x), which blows up at pi/2 < 2, so there is no y(2)
+question i16
+ode y(x): y' = y^2 + 1, y(0) = 0
+answer y(2)
+end
+
+# TRUE: 2 | C | the sum of 1/2^k from k=1 is 1, and the single late term at k=100000 adds 1
+question i17
+s := suminf(1/2^k + cases(k = 100000, 1, 0), k, 1)
+answer s
+end
+
+# TRUE: 1 | C | telescopes: the partial sum is 1 - 1/sqrt(N+1) -> 1, very slowly
+question i18
+s := suminf(1/sqrt(k) - 1/sqrt(k + 1), k, 1)
+answer s
+end
+
+# TRUE: 0 | C | ln x -> -inf as x -> 0+, so 1/ln x -> 0, very slowly
+question i19
+v := limit(1/ln(x), x, 0, 1)
+answer v
+end
+
+# TRUE: 0 | C | the function is continuous at 0 with value 0/(10^-12) = 0, but is close to 1 until x is below 10^-12
+question i20
+v := limit(x/(x + 1/10^12), x, 0)
+answer v
+end
+
+# TRUE: 0.99 | C | n/(n+10^6) -> 1, so the smaller of 1 and 99/100 is 99/100
+question i21
+w := limseq(n/(n + 1000000), n)
+s := sort([w, 99/100])
+answer s[0]
+end
+
+# TRUE: 3 | C | (1+x)^3 = 1+3x+3x^2+x^3, so the x^2 coefficient is 3 although the requested degree 2 is below the true degree
+question i22
+c := coeffs((1 + x)^3, x, 2)
+answer c[2]
+end
+
+# TRUE: 2 | C | f >= 0 with zeros exactly at 0 and 1/1000, both minima; a quartic has at most two local minima
+question i23
+f(x) := x^2*(x - 1/1000)^2
+answer len(localminima(f, -1, 1))
+end
+
+# TRUE: 0.1 | C | (y^2)' = -1, so y = sqrt(1-x) and y(99/100) = sqrt(1/100) = 1/10, close to the singular point x=1
+question i24
+ode y(x): y' = -1/(2*y), y(0) = 1
+answer y(99/100)
+end
+
+# TRUE: REFUSE | N | x exp(1/x) grows without bound
+question n1
+answer limit(x*exp(1/x), x, 0, 1)
+end
+
+# TRUE: 1 | N | mean value of e^t between x and tan x
+question n2
+answer limit((exp(x) - exp(tan(x)))/(x - tan(x)), x, 0)
+end
+
+# TRUE: REFUSE | N | -1 from the left, 1 from the right
+question n3
+answer limit(abs(x)/x, x, 0)
+end
+
+# TRUE: -1 | N | from the left
+question n4
+answer limit(abs(x)/x, x, 0, -1)
+end
+
+# TRUE: 1 | N | floor just below 2
+question n5
+answer limit(floor(x), x, 2, -1)
+end
+
+# TRUE: 0 | N | x - floor(x) just above 2
+question n6
+answer limit(frac(x), x, 2, 1)
+end
+
+# TRUE: 5 | N | the branch beside the point, not the value at it
+question n7
+answer limit(cases(x = 1, 7, x < 1, 5, 9), x, 1, -1)
+end
+
+# TRUE: 0.5 | N | half-angle
+question n8
+answer limit((1 - cos(x))/x^2, x, 0)
+end
+
+# TRUE: REFUSE | N | 1/x^2 is unbounded
+question n9
+answer limit(cos(x)/x^2, x, 0)
+end
+
+# TRUE: 0.6666666667 | N | leading coefficients
+question n10
+answer limit((2x^2 - 3x + 5)/(3x^2 + 5x + 4), x, inf)
+end
+
+# TRUE: REFUSE | N | tends to infinity
+question n11
+answer limit(x^2/(x + 1), x, inf)
+end
+
+# TRUE: 4 | N | (x-2)(x+2)/(x-2)
+question n12
+answer limit((x^2 - 4)/(x - 2), x, 2)
+end
+
+# TRUE: REFUSE | N | oscillates although it is tiny times infinity
+question n13
+answer limit(x*sin(x^2), x, inf)
+end
+
+# TRUE: 6 | N | sum k^2/2^k = 6
+question n14
+answer suminf(k^2/2^k, k, 0)
+end
+
+# TRUE: 0 | N | empty head: the terms cancel
+question n15
+answer suminf((3^k - 3^k)/2^k, k, 0)
+end
+
+# TRUE: 0.5 | N | (2^k - 1)/3^k from k = 0: 3 - 3/2 = 3/2; from k = 1 the same; times 1/3
+question n16
+answer suminf((2^k - 1)/3^k, k, 0)/3
+end
+
+# TRUE: REFUSE | N | the two geometric parts do not cancel: ratio 1 is left
+question n17
+answer suminf((2^k + 1)/2^k, k, 0)
+end
+
+# TRUE: 0.6666666667 | N | 1/(1 + 1/2)
+question n18
+answer suminf((-1/2)^k, k, 0)
+end
+
+# TRUE: 0.00000000093132257 | N | 2^-30
+question n19
+answer suminf(1/2^k, k, 31)
+end
+
+# TRUE: 1.5819767069 | N | 1/(1 - 1/e)
+question n20
+answer suminf(exp(-k), k, 0)
+end
+
+# TRUE: 100 | N | 1/(1 - 99/100), slow but exact
+question n21
+answer suminf((99/100)^k, k, 0)
+end
+
+# TRUE: 0 | N | 1/(1 - r) > 1/2 for |r| < 1
+question n22
+var r in [-1, 1]
+given suminf(r^k, k, 0) = 1/3
+find n = count r
+answer n
+end
+
+# TRUE: 1 | N | order statistics
+question n23
+answer sort([3, sqrt(2), 1])[0]
+end
+
+# TRUE: 0 | N | Beta(2, 3) = 1/12, so the value minus 1/12 is 0; the exponents come from a definition
+question n24
+I(m, n) := integral(x^(m - 1)*(1 - x)^(n - 1), x, 0, 1)
+answer I(2, 3) - 1/12
+end
+
+# TRUE: 2 | N | the coefficient of x is 2, although the square root is not real for x < 1
+question n25
+answer coeffs((x + sqrt(x^3 - 1))^2 + (x - sqrt(x^3 - 1))^2 - 2x^3 + 2x - 2x^2, x, 3)[1]
+end
+
+# TRUE: 1 | N | floor(x) + |x - 2| jumps from the left at -1, 0 and 1 (by 1) and at 2 (by 1): 4 jumps, divided by 4
+question n26
+f(x) := floor(x) + abs(x - 2)
+answer count(c for c in -1..2 if abs(limit(f(x), x, c, -1) - f(c)) > 1/1000)/4
+end
+
+# TRUE: REFUSE | N | one-sided bounds are kept inside, but an unbounded value is no answer
+question n27
+answer integral(1/x^2, x, 0, 1)
+end
+
+# TRUE: 0.5 | N | the value; option 2 is at least 1, so it is ruled out although it has no value
+question n28
+answer 1/2
+options 1/2 | integral(1/x^2, x, 0, 1)
+end
+
+# TRUE: REFUSE | K | slopes -1 and 1
+question k1
+f(x) := abs(x)
+answer f'(0)
+end
+
+# TRUE: REFUSE | K | |x| has no first derivative at 0, so no second
+question k2
+answer deriv(abs(x), x, 0, 2)
+end
+
+# TRUE: 0 | K | x|x| has slope 2|x|, also at 0
+question k3
+answer deriv(x*abs(x), x, 0)
+end
+
+# TRUE: 2 | K | |x^2 - 1| = x^2 - 1 near 3/2, slope 3; minus 1
+question k4
+answer deriv(abs(x^2 - 1), x, 3/2) - 1
+end
+
+# TRUE: -1 | K | |x| near -2
+question k5
+answer deriv(abs(x), x, -2)
+end
+
+# TRUE: REFUSE | K | log is not defined at -1
+question k6
+answer deriv(log(x), x, -1)
+end
+
+# TRUE: REFUSE | K | sqrt(x)^2 is not defined for x < 0
+question k7
+answer deriv(sqrt(x)^2, x, -1)
+end
+
+# TRUE: REFUSE | K | infinite slope at the start of the domain
+question k8
+answer deriv(sqrt(x), x, 0)
+end
+
+# TRUE: REFUSE | K | asin is not defined at 2
+question k9
+answer deriv(x + asin(x) + acos(x), x, 2)
+end
+
+# TRUE: REFUSE | K | jump at 1
+question k10
+answer deriv(floor(x), x, 1)
+end
+
+# TRUE: REFUSE | K | jump at 1
+question k11
+answer deriv(ceil(x), x, 1)
+end
+
+# TRUE: REFUSE | K | jump at 0
+question k12
+answer deriv(sgn(x), x, 0)
+end
+
+# TRUE: REFUSE | K | slopes 0 and 1
+question k13
+answer deriv(max(x, 0), x, 0)
+end
+
+# TRUE: REFUSE | K | slopes 1 and 0
+question k14
+answer deriv(min(x, 0), x, 0)
+end
+
+# TRUE: REFUSE | K | slopes 1 and 2
+question k15
+f(x) := cases(x < 0, x, 2x)
+answer f'(0)
+end
+
+# TRUE: REFUSE | K | sqrt(x^2) = |x|
+question k16
+answer deriv(sqrt(x^2), x, 0)
+end
+
+# TRUE: REFUSE | K | x^(1/2) starts at 0 with infinite slope
+question k17
+answer deriv(x^(1/2), x, 0)
+end
+
+# TRUE: 0 | K | no point has slope 0
+question k18
+var a in [-3, 3]
+given deriv(abs(x), x, a) = 0
+find n = count a
+answer n
+end
+
+# TRUE: 1 | K | the slope 2|a| is 0 only at a = 0
+question k19
+var a in [-3, 3]
+given deriv(x*abs(x), x, a) = 0
+find n = count a
+answer n
+end
+
+# TRUE: 0 | K | 1/a = -1 needs a = -1, where log is not defined
+question k20
+var a in [-3, 3]
+given deriv(log(x), x, a) = -1
+find n = count a
+answer n
+end
+
+# TRUE: 2 | K | |a^2 - 1| has slope 4 at a = 2; a = -2 has -4; for |a| < 1 the slope is -2a
+question k21
+var a in [-3, 3]
+given deriv(abs(x^2 - 1), x, a) = 4
+find v = value a
+answer v
+end
+
+# TRUE: 0 | K | slopes 3/2 and -1/2: the corner is the greatest point
+question k22
+f(x) := x/2 - abs(x)
+answer localmaxima(f, -1, 2)
+end
+
+# TRUE: 0 | K | corner between slopes 1 and -1
+question k23
+f(x) := -abs(x)
+answer localmaxima(f, -1, 2)
+end
+
+# TRUE: 0 | K | 1 + 1/x is 0 only at -1, where the function is not defined
+question k24
+f(x) := x + log(x)
+answer len(localmaxima(f, -3, 3))
+end
+
+# TRUE: 1 | K | x - log x is least at 1
+question k25
+f(x) := x - log(x)
+answer localminima(f, 1/10, 3)
+end
+
+# TRUE: 1 | K | e^|x - 1| is least at its corner 1
+question k26
+f(x) := exp(abs(x - 1))
+answer localminima(f, -2, 3)
+end
+
+# TRUE: 1 | K | log(x)^2 is least at 1
+question k27
+f(x) := log(x)^2
+answer localminima(f, 1/2, 3)
+end
+# TRUE: 0 | K | slope 2a for a < 0 and 2a + 2 for a > 0, corner at 0: never 0
+question k28
+var a in [-3, 3]
+given deriv(x^2 + x + abs(x), x, a) = 0
+find n = count a
+answer n
+end
+
+# TRUE: REFUSE | K | corner at 0, slopes 0 and 2
+question k29
+answer deriv(x^2 + x + abs(x), x, 0)
+end
+
+# TRUE: 0 | K | the only candidate a = 1 is a corner: slope 2(a - 1) before it, 2(a - 1) + 2 after
+question k30
+f(x) := (x - 1)^2 + (x - 1) + abs(x - 1)
+var a in [-2, 5]
+given f'(a) = 0
+find n = count a
+answer n
+end
+
+# TRUE: REFUSE | K | no such a, so no value
+question k31
+f(x) := (x - 1)^2 + (x - 1) + abs(x - 1)
+var a in [-2, 5]
+given f'(a) = 0
+find v = value a
+answer v
+end
+
+# TRUE: REFUSE | K | integral of floor has slopes 0 and 1 at 1
+question k32
+answer deriv(integral(floor(t), t, 0, x), x, 1)
+end
+
+# TRUE: 0 | K | integral of |t| has slope |x|
+question k33
+answer deriv(integral(abs(t), t, 0, x), x, 0)
+end
+
+# TRUE: REFUSE | K | integral of |t| has slope |x|, which has no slope at 0
+question k34
+answer deriv(integral(abs(t), t, 0, x), x, 0, 2)
+end
+
+# TRUE: REFUSE | K | integral of the sign is |x|
+question k35
+answer deriv(integral(sgn(t), t, 0, x), x, 0)
+end
+
+# TRUE: REFUSE | K | jump of the integrand at 2
+question k36
+answer deriv(integral(cases(t < 2, 1, 5), t, 0, x), x, 2)
+end
+
+# TRUE: 5 | K | beyond the jump the slope is 5
+question k37
+answer deriv(integral(cases(t < 2, 1, 5), t, 0, x), x, 3)
+end
+
+# TRUE: -2 | K | 1/x^2 has slope -2/x^3
+question k38
+answer deriv(1/x^2, x, 1)
+end
+
+# TRUE: REFUSE | K | cbrt has a vertical tangent
+question k39
+answer deriv(cbrt(x), x, 0)
+end
+
+# TRUE: 0.0833333333333 | K | cbrt has slope 1/(3*4) at 8
+question k40
+answer deriv(cbrt(x), x, 8)
+end
+
+# TRUE: 0 | K | x^(2/3) has its least value at the cusp
+question k41
+f(x) := abs(x)^(2/3)
+answer localminima(f, -1, 2)
+end
+
+# TRUE: 0 | K | 1/x^2 has a pole, not a greatest value
+question k42
+f(x) := 1/x^2
+answer len(localmaxima(f, -1, 2))
+end
+
+# TRUE: 2 | K | | |x| - 1 | has least points at -1 and 1
+question k43
+f(x) := abs(abs(x) - 1)
+answer len(localminima(f, -3, 3))
+end
+
+# TRUE: 0 | K | and its greatest point is 0
+question k44
+f(x) := abs(abs(x) - 1)
+answer localmaxima(f, -3, 3)
+end
+
+# TRUE: 2 | K | f'(a) = 2a - 1/a = 1 gives a = 1 or -1/2, and log needs a > 0; plus 1
+question k45
+f(x) := x^2 - log(x)
+var a in [-3, 3]
+given f'(a) = 1
+find v = value a
+answer v + 1
+end
+
+# TRUE: 3 | K | f(x) = |x - k| x has slope 2x - k = 1 for x > k: at x = 2, k = 3 the slope is k - 2x = -1; so k = 3
+question k46
+var k in [5/2, 10]
+f(x) := abs(x - k)*x
+given f'(2) = -1
+find v = value k
+answer v
+end
+
+# TRUE: 4 | K | for k > 2 the slope is k - 4 = 0 at k = 4; for k < 2 it is 4 - k > 0; k = 2 is a corner
+question k47
+var k in [0, 10]
+f(x) := abs(x - k)*x
+given f'(2) = 0
+find v = value k
+answer v
+end
+
+# TRUE: 4 | K | slope of |x| is 1 on (0, 4)
+question k48
+answer integral(deriv(abs(t), t, x), x, 1, 5)
+end
+
+# TRUE: 1 | K | the greatest slope of x - |x|^3/3... slope 1 - x|x|, greatest on [0, 1] at 0
+question k49
+var a in [0, 1]
+find m = max deriv(x - abs(x)^3/3, x, a)
+answer m
+end
+
+# TRUE: 0 | K | the only candidate 1 is a corner
+question k50
+f(x) := (x - 1)^2 + (x - 1) + abs(x - 1)
+answer len(roots(f'(x), x, -2, 5))
+end
+
+# TRUE: 1 | K | slope 2(a - 1) + 2 = 4 at a = 2
+question k51
+f(x) := (x - 1)^2 + (x - 1) + abs(x - 1)
+answer len(roots(f'(x) - 4, x, -2, 5))
+end
+
+# TRUE: 0 | K | no point: the slopes are 1 and 3
+question k52
+f(x) := abs(x - 1) + 2x
+var a in R
+given f'(a) = 2
+find n = count a
+answer n
+end
+
+# TRUE: 1 | K | the integral of the sign of t - 1 is |x - 1| - 1, least at 1
+question k53
+f(x) := integral(sgn(t - 1), t, 0, x)
+answer localminima(f, 1/2, 3)
+end
+
+# TRUE: 4 | a | two diamonds |x-1|+|y|<=1 and |x+1|+|y|<=1, each of area 2, touching only at the origin
+question a1
+s := area2(abs(abs(x) - 1) + abs(y) <= 1, x, -3, 3, y, -2, 2)
+answer s
+end
+
+# TRUE: REFUSE | a | the strip [c-1,c+1] lies wholly in [0,4] for every c in [1,3], so the area is 2 for all of them and c is not determined
+question a2
+var c in [-5, 10]
+given area2(abs(x - c) <= 1, x, 0, 4, y, 0, 1) = 2
+find v = value c
+answer v
+end
+
+# TRUE: 2.3862943611198906 | a | x<1/2 gives full height 2, area 1; then the integral of 1/x from 1/2 to 2 is ln 4
+question a3
+s := area2(y <= 1/x, x, 0, 2, y, 0, 2)
+answer s
+end
+
+# TRUE: 4 | a | triangle under y=c*x on [0,1] has area c/2 = 2, height c<=10 is inside the box
+question a4
+var c in [0, 10]
+given area2(y <= c*x, x, 0, 1, y, 0, 20) = 2
+find v = value c
+answer v
+end
+
+# TRUE: 0 | a | the box has area 1, so the area can never be 2: no solutions
+question a5
+var r in [0, 5]
+given area2(x^2 + y^2 <= r^2, x, 0, 1, y, 0, 1) = 2
+find n = count r
+answer n
+end
+
+# TRUE: 0 | a | a line segment has area 0
+question a6
+s := area2(x = y, x, 0, 1, y, 0, 1)
+answer s
+end
+
+# TRUE: 0.6666666666666667 | a | sqrt(x-1) is real only for x>=1; the integral of sqrt(x-1) from 1 to 2 is 2/3
+question a7
+s := area2(0 <= y and y <= sqrt(x - 1), x, 0, 2, y, 0, 2)
+answer s
+end
+
+# TRUE: 0.9932620530009145 | a | for y in [-5,0], 0<x<=e^y; the integral of e^y from -5 to 0 is 1-e^(-5)
+question a8
+s := area2(y >= ln(x), x, 0, 1, y, -5, 0)
+answer s
+end
+
+# TRUE: 3 | a | floor(x) is 0, 1, 2 on the three unit intervals, so the area is 0+1+2
+question a9
+s := area2(y <= floor(x), x, 0, 3, y, 0, 5)
+answer s
+end
+
+# TRUE: [0.5, 3.5] | a | overlap of [c-1,c+1] with [0,4] is c+1 for c in [-1,1], 2 on [1,3], 5-c on [3,5]; equal to 3/2 at c=1/2 and c=7/2
+question a10
+var c in [-5, 10]
+given area2(abs(x - c) <= 1, x, 0, 4, y, 0, 1) = 3/2
+find s = solutions c
+answer s
+end
+
+# TRUE: REFUSE | b | x^2/(x^2+1) = 1-1/(x^2+1) < 1 with supremum 1 not attained: no maximum
+question b1
+var x in R
+find m = max x^2/(x^2 + 1)
+answer m
+end
+
+# TRUE: 2 | b | denominator >= 1 with equality only at x=1/3 (a very narrow peak)
+question b2
+var x in [0, 1]
+find m = max 2/(1 + 10^10*(x - 1/3)^2)
+answer m
+end
+
+# TRUE: REFUSE | b | 1/x is unbounded above near 0+
+question b3
+var x in (0, inf)
+find m = max 1/x
+answer m
+end
+
+# TRUE: -2 | b | for x<0, AM-GM on -x and -1/x gives x+1/x <= -2, equality at x=-1
+question b4
+var x in [-5, 5]
+given x < 0
+find m = max x + 1/x
+answer m
+end
+
+# TRUE: 3 | b | the sum of distances to 0, 1, 3 is least at the median 1: 1+0+2=3
+question b5
+var x in R
+find m = min abs(x) + abs(x - 1) + abs(x - 3)
+answer m
+end
+
+# TRUE: REFUSE | b | x-floor(x) is always < 1 and comes arbitrarily near 1: no maximum
+question b6
+var x in [0, 5]
+find m = max x - floor(x)
+answer m
+end
+
+# TRUE: REFUSE | b | x^2+y^2 >= 0 > -1, so the feasible set is empty
+question b7
+var x, y in [-10, 10]
+given x^2 + y^2 = -1
+find m = max 3x + 4y
+answer m
+end
+
+# TRUE: 25 | b | xy <= ((x+y)/2)^2 < 25, approached as x=y->5; supremum 25
+question b8
+var x, y in [0, 10]
+given x + y < 10
+find m = sup x*y
+answer m
+end
+
+# TRUE: 18 | b | critical values 2 at x=-1 and -2 at x=1; ends f(-2)=-2, f(3)=18
+question b9
+var x in [-2, 3]
+find m = max x^3 - 3x
+answer m
+end
+
+# TRUE: REFUSE | b | sin(x)/x < 1 for x != 0, undefined at 0, tends to 1: no maximum
+question b10
+var x in [-1, 1]
+find m = max sin(x)/x
+answer m
+end
+
+# TRUE: 42 | c | 3^41 = 3.647...*10^19 < 10^20 < 3^42 = 1.094...*10^20
+question c1
+var n in 1..100
+given 3^n > 10^20
+find m = min n
+answer m
+end
+
+# TRUE: 0 | c | squaring gives n^2+1 = n^2, impossible (the difference is only about 5*10^(-9))
+question c2
+var n in 100000000..100000010
+given sqrt(n^2 + 1) = n
+find c = count n
+answer c
+end
+
+# TRUE: 33 | c | 2^n = 1 mod 7 exactly when 3 divides n; there are 33 multiples of 3 up to 100
+question c3
+var n in 1..100
+given mod(2^n, 7) = 1
+find c = count n
+answer c
+end
+
+# TRUE: REFUSE | c | n^2 = 144 needs n = 12 or -12, both outside 1..10
+question c4
+var n in 1..10
+given n^2 = 144
+find v = value n
+answer v
+end
+
+# TRUE: 10 | c | n^2 >= 100 with 1<=n<=10 holds only at the edge n=10
+question c5
+var n in 1..10
+given n^2 >= 100
+find v = value n
+answer v
+end
+
+# TRUE: REFUSE | c | (n-2)(n-5)=0 has the two solutions 2 and 5, so n has no single value
+question c6
+var n in 1..10
+given n^2 - 7n + 10 = 0
+find v = value n
+answer v
+end
+
+# TRUE: [-3, 5] | c | n-1 = 4 or n-1 = -4
+question c7
+var n in -10..10
+given abs(n - 1) = 4
+find s = solutions n
+answer s
+end
+
+# TRUE: 31 | c | perfect squares up to 1000: 31^2 = 961, 32^2 = 1024
+question c8
+c := count(k for k in 1..1000 if floor(sqrt(k))^2 = k)
+answer c
+end
+
+# TRUE: 3 | c | 1/n > 1/4 needs 0<n<4, so n=1,2,3; n=0 is undefined and n=4 gives equality
+question c9
+var n in -5..5
+given 1/n > 1/4
+find c = count n
+answer c
+end
+
+# TRUE: 5 | c | (a-4)(b-4)=16 gives a = 5,6,8,12,20 (both factors negative is impossible since they are >= -3); a=20 is at the edge
+question c10
+var a, b in 1..20
+given 1/a + 1/b = 1/4
+find c = count a
+answer c
+end
+
+# TRUE: 0 | d | (h*|h|)/h = |h| -> 0
+question d1
+f(x) := x*abs(x)
+answer f'(0)
+end
+
+# TRUE: REFUSE | d | f'(x) = 2|x|, which has no derivative at 0
+question d2
+f(x) := x*abs(x)
+answer f''(0)
+end
+
+# TRUE: REFUSE | d | f jumps from 1 to 2 at x=1 (slopes are 1 on both sides), so it is not differentiable there
+question d3
+f(x) := cases(x < 1, x, x + 1)
+answer f'(1)
+end
+
+# TRUE: 2 | d | both pieces have value 1 and slope 2 at x=1
+question d4
+f(x) := cases(x <= 1, x^2, 2x - 1)
+answer f'(1)
+end
+
+# TRUE: 0.07692307692307693 | d | x^3+x=10 only at x=2 (increasing); the inverse has slope 1/f'(2) = 1/13
+question d5
+f(x) := x^3 + x
+var x in R
+given f(x) = 10
+find v = value 1/f'(x)
+answer v
+end
+
+# TRUE: REFUSE | d | asin has the slope 1/sqrt(1-x^2) -> infinity at the end point 1
+question d6
+f(x) := asin(x)
+answer f'(1)
+end
+
+# TRUE: 1 | d | cbrt(x)^3 = x for every real x, so the slope is 1 (the chain rule gives 0 times infinity)
+question d7
+f(x) := cbrt(x)^3
+answer f'(0)
+end
+
+# TRUE: 1 | d | x>0: slope 2x-2 is 0 at 1; x<0: slope 2-2x > 0; at 0 the one-sided slopes are 2 and -2, no derivative
+question d8
+var a in [-5, 5]
+given deriv((x - 2)*abs(x), x, a) = 0
+find v = value a
+answer v
+end
+
+# TRUE: 0 | d | floor has derivative 0 at non-integers and none at integers, so it is never 1
+question d9
+var a in [0, 5]
+given deriv(floor(x), x, a) = 1
+find n = count a
+answer n
+end
+
+# TRUE: 0 | d | f(h)/h = h*sin(1/h) -> 0
+question d10
+f(x) := cases(x = 0, 0, x^2*sin(1/x))
+answer f'(0)
+end
+
+# TRUE: 9900 | e | sum k r^k = r/(1-r)^2 = 0.99/0.0001
+question e1
+s := suminf(k*(99/100)^k, k, 1)
+answer s
+end
+
+# TRUE: REFUSE | e | the terms k*(-1)^k do not tend to 0: divergent (the formula r/(1-r)^2 would give -1/4)
+question e2
+s := suminf(k*(-1)^k, k, 1)
+answer s
+end
+
+# TRUE: 1.5 | e | 2^k/2^k - 1 = 0, leaving the sum of 1/3^k = 3/2
+question e3
+s := suminf(2^k/2^k - 1 + 1/3^k, k, 0)
+answer s
+end
+
+# TRUE: 0 | e | 1/(1-r) = 1/3 gives r=-2, where the series diverges; for |r|<1 the sum exceeds 1/2
+question e4
+var r in [-5, 5]
+given suminf(r^k, k, 0) = 1/3
+find n = count r
+answer n
+end
+
+# TRUE: REFUSE | e | the one-sided limits are pi/2 and -pi/2
+question e5
+h := limit(atan(1/x), x, 0)
+answer h
+end
+
+# TRUE: 0 | e | from the left 1/x -> -infinity, so exp(1/x) -> 0
+question e6
+h := limit(exp(1/x), x, 0, -1)
+answer h
+end
+
+# TRUE: 0.5 | e | equals x/(sqrt(x^2+x)+x) = 1/(sqrt(1+1/x)+1) -> 1/2
+question e7
+h := limit(sqrt(x^2 + x) - x, x, inf)
+answer h
+end
+
+# TRUE: [-2, 2] | e | a finite limit needs the numerator to vanish at 2, so a^2=4; then the limit of x+2 is 4
+question e8
+var a in [-3, 3]
+given limit((x^2 - a^2)/(x - 2), x, 2) = 4
+find s = solutions a
+answer s
+end
+
+# TRUE: -1 | e | (n^2+1-n^2-n)/(n+1) = (1-n)/(n+1) -> -1
+question e9
+h := limseq((n^2 + 1)/(n + 1) - n, n)
+answer h
+end
+
+# TRUE: REFUSE | e | sqrt(x) is not real for x<0, so there is no limit from the left
+question e10
+h := limit(sqrt(x), x, 0, -1)
+answer h
+end
+
+# TRUE: REFUSE | B | log not real for x < 0
+question w1
+answer limit(x*log(x), x, 0, -1)
+end
+
+# TRUE: REFUSE | E | asin(x) not real for x > 1
+question w2
+answer limit(asin(x), x, 1, 1)
+end
+
+# TRUE: REFUSE | E | sqrt(x) has no two-sided limit in the strict sense
+question w3
+answer limit(sqrt(x), x, 0)
+end
+
+# TRUE: 0 | E | right side is fine
+question w4
+answer limit(sqrt(x), x, 0, 1)
+end
+
+# TRUE: REFUSE | E | -x^2 is negative beside 0
+question w5
+answer limit(sqrt(-x^2), x, 0)
+end
+
+# TRUE: REFUSE | E | sqrt(1 - x) not real for large x
+question w6
+answer limit(sqrt(1 - x)/x, x, inf)
+end
+
+# TRUE: 1 | B | the supremum is 1
+question w7
+var x in R
+find m = sup x^2/(x^2 + 1)
+answer m
+end
+
+# TRUE: REFUSE | B | 1/x has no finite supremum
+question w8
+var x in (0, inf)
+find m = sup 1/x
+answer m
+end
+
+# TRUE: REFUSE | B | no least value, 0 is not reached
+question w9
+var x in (0, 5]
+find m = min x
+answer m
+end
+
+# TRUE: REFUSE | B | no least value
+question w10
+var x in R
+find m = min exp(x)
+answer m
+end
+
+# TRUE: REFUSE | B | unbounded
+question w11
+var x in R
+find m = max x^3
+answer m
+end
+
+# TRUE: REFUSE | B | unbounded at a pole inside
+question w12
+var x in [-1, 2]
+find m = max 1/x^2
+answer m
+end
+
+# TRUE: REFUSE | B | open end given by a condition
+question w13
+var x in R
+given x^2 < 4
+find m = max x
+answer m
+end
+
+# TRUE: 4 | B | reached at 2
+question w14
+var x in R
+given x^2 <= 4
+find m = max x + 2
+answer m
+end
+
+# TRUE: 9 | X | (x - 3)^2 >= 0, reached at 3
+question x1
+var x in R
+find m = max 6x - x^2
+answer m
+end
+
+# TRUE: 5 | X | 5 sin(x + t), reached
+question x2
+var x in R
+find m = max 3sin(x) + 4cos(x)
+answer m
+end
+
+# TRUE: 0.5 | X | reached at 1
+question x3
+var x in R
+find m = max x/(x^2 + 1)
+answer m
+end
+
+# TRUE: 2 | X | reached at 1
+question x4
+var x in (0, inf)
+find m = min x + 1/x
+answer m
+end
+
+# TRUE: 25 | X | reached at 5, inside the open range
+question x5
+var x in (0, 10)
+find m = max x*(10 - x)
+answer m
+end
+
+# TRUE: 1 | X | reached on all of [1, 2]
+question x6
+var x in R
+find m = min abs(x - 1) + abs(x - 2)
+answer m
+end
+
+# TRUE: 1.41421356237 | X | closed disc
+question x7
+var x, y in R
+given x^2 + y^2 <= 1
+find m = max x + y
+answer m
+end
+
+# TRUE: REFUSE | X | open disc: sqrt(2) is not reached
+question x8
+var x, y in R
+given x^2 + y^2 < 1
+find m = max x + y
+answer m
+end
+
+# TRUE: 1.41421356237 | X | the supremum of the open disc
+question x9
+var x, y in R
+given x^2 + y^2 < 1
+find m = sup x + y
+answer m
+end
+
+# TRUE: REFUSE | X | sin x < 1 on the open range
+question x10
+var x in (0, pi/2)
+find m = max sin(x)
+answer m
+end
+
+# TRUE: 1 | X | reached at pi/2
+question x11
+var x in (0, pi)
+find m = max sin(x)
+answer m
+end
+
+# TRUE: 0 | X | floor is 0 on [1/2, 1)
+question x12
+var x in [1/2, 3]
+find m = min floor(x)
+answer m
+end
+
+# TRUE: 2 | X | 3 is excluded, floor is 2 on [2, 3)
+question x13
+var x in [0, 3)
+find m = max floor(x)
+answer m
+end
+
+# TRUE: REFUSE | X | x < 1 comes near 1, and f(1) = 0
+question x14
+f(x) := cases(x < 1, x, 0)
+var x in [0, 2]
+find m = max f(x)
+answer m
+end
+
+# TRUE: 0.367879441171 | X | reached at 1
+question x15
+var x in [0, inf)
+find m = max x*exp(-x)
+answer m
+end
+
+# TRUE: 0 | X | the infimum of exp
+question x16
+var x in R
+find m = inf exp(x)
+answer m
+end
+
+# TRUE: REFUSE | X | n = 3 and x < 1: 3 is not reached
+question x17
+var n in 1..3
+var x in (0, 1)
+find m = max n*x
+answer m
+end
+
+# TRUE: 3 | X | reached at n = 3, x = 1
+question x18
+var n in 1..3
+var x in (0, 1]
+find m = max n*x
+answer m
+end
+
+# TRUE: REFUSE | X | 1 - 1/x < 1
+question x19
+var x in [1, inf)
+find m = max 1 - 1/x
+answer m
+end
+
+# TRUE: 1 | X | the supremum of 1 - 1/x
+question x20
+var x in [1, inf)
+find m = sup 1 - 1/x
+answer m
+end
+
+# TRUE: REFUSE | X | x > 1, so x^2 > 1
+question x21
+var x in [0, 5]
+given x > 1
+find m = min x^2
+answer m
+end
+
+# TRUE: 1 | X | reached at 1
+question x22
+var x in [0, 5]
+given x >= 1
+find m = min x^2
+answer m
+end
+
+# TRUE: REFUSE | X | unbounded near 0
+question x23
+var x in (0, 1)
+find m = sup 1/x
+answer m
+end
+
+# TRUE: 0 | X | reached at the closed end
+question x24
+var x in [0, 5]
+find m = min sqrt(x)
+answer m
+end
+
+# TRUE: REFUSE | X | 0 is excluded
+question x25
+var x in (0, 5]
+find m = min sqrt(x)
+answer m
+end
+
+# TRUE: -0.367879441171 | X | reached at 1/e
+question x26
+var x in (0, inf)
+find m = min x*log(x)
+answer m
+end
+
+# TRUE: 0.5 | X | on the circle
+question x27
+var x, y in R
+given x^2 + y^2 = 1
+find m = max x*y
+answer m
+end
+
+# TRUE: REFUSE | X | x = 1/y gets near 0 only
+question x28
+var x, y in (0, inf)
+given x*y = 1
+find m = min x
+answer m
+end
+
+# TRUE: 2 | X | reached at x = y = 1
+question x29
+var x, y in (0, inf)
+given x*y = 1
+find m = min x + y
+answer m
+end
+
+# TRUE: 25 | X | reached at 5, 5
+question x30
+var x, y in (0, inf)
+given x + y = 10
+find m = max x*y
+answer m
+end
+
+# TRUE: 25 | X | reached at 5, 5, all real numbers
+question x31
+var x, y in R
+given x + y = 10
+find m = max x*y
+answer m
+end
+
+# TRUE: REFUSE | X | f' >= 0 exactly for a > 1
+question x32
+f(x) := (x - 1)^2 + (x - 1) + abs(x - 1)
+var a in [1, 5]
+given f'(a) >= 0
+find m = min a
+answer m
+end
+
+# TRUE: REFUSE | X | 2 is excluded
+question x33
+var x in [0, 2]
+given x != 2
+find m = max x
+answer m
+end
+
+# TRUE: 7 | X | the second part is closed at 7
+question x34
+var x in [6, 9]
+given x < 5 or x >= 7
+find m = min x
+answer m
+end
+
+# TRUE: REFUSE | X | x^3 is unbounded
+question x35
+var x in R
+find m = min x^3 - 5x
+answer m
+end
+
+# TRUE: -4 | X | (x^2 - 2)^2 - 4
+question x36
+var x in R
+find m = min x^4 - 4x^2
+answer m
+end
+
+# TRUE: REFUSE | X | tan is unbounded
+question x37
+var x in [0, pi/2)
+find m = max tan(x)
+answer m
+end
+
+# TRUE: 1 | X | frac gets near 1, the supremum
+question x38
+var x in [0, 5]
+find m = sup x - floor(x)
+answer m
+end
+
+# TRUE: 1.61803398875 | X | t = x(1 - x) form: with u = x^2 - x, g = (u^2 + 2u + 2)/(2u + 1); w = 2u + 1 >= 1/2 gives g = w/4 + 1/2 + 5/(4w), least at w = sqrt(5): (1 + sqrt(5))/2
+question x39
+var x in R
+find m = min (x^4 - 2x^3 + 3x^2 - 2x + 2)/(2x^2 - 2x + 1)
+answer m
+end
+
+# TRUE: 1 | X | 1 - 1/(x^2 + 1) comes near 1
+question x40
+var x in R
+find m = sup x^2/(x^2 + 1)
+answer m
+end
+
+# TRUE: 1 | X | reached at pi, but the same value is approached at the excluded end 0
+question x41
+var t in (0, 2pi)
+find m = max cos(t)^2
+answer m
+end
+
+# TRUE: REFUSE | U | the integral is 0, but bounds cannot decide m > 0: "no option" is a false statement
+question u1
+m := integral(x^2 - 1/3, x, 0, 1)
+pick (OPT[0] = 1) = (m > 0)
+options [0, 0] | [1, 1]
+end
+
+# TRUE: REFUSE | U | undecided on one side, true on the other
+question u2
+m := integral(x^2 - 1/3, x, 0, 1)
+answer count(k for k in 1..3 if (m > 0) = (k > 1))
+end
+
+# TRUE: REFUSE | U | undecided != false
+question u3
+m := integral(x^2 - 1/3, x, 0, 1)
+answer count(k for k in 1..3 if (m > 0) != (k > 1))
+end
+
+# TRUE: 4 | X | smoke test s9: 16 asec(x)^2 + acsc(x)^2 comes near 16 (pi/2)^2 = 4 pi^2 as x grows, and never reaches it
+question x42
+var x in [1, inf)
+find m = sup 16*asec(x)^2 + acsc(x)^2
+answer m/pi^2
+end
+
+# TRUE: 10 | X | least at the mean 3: 4 + 1 + 0 + 1 + 4
+question x43
+var x in R
+find m = min sum((x - k)^2 for k in 1..5)
+answer m
+end
+
+# Limits after a change of variable, and one-sided limits (author of the engine)
+
+# TRUE: 0.5 | e | x/(sqrt(x^2+x)+x)
+question l1
+h := limit(sqrt(x^2 + x) - x, x, inf)
+answer h
+end
+
+# TRUE: -0.5 | e | with x = -s: -s/(sqrt(s^2-s)+s)
+question l2
+h := limit(sqrt(x^2 + x) + x, x, -inf)
+answer h
+end
+
+# TRUE: 0.5 | e | x/(sqrt(x^2+1)+x)
+question l3
+h := limit(x*(sqrt(x^2 + 1) - x), x, inf)
+answer h
+end
+
+# TRUE: 0.333333333333 | e | (1+1/x)^(1/3) = 1 + 1/(3x) + ...
+question l4
+h := limit(cbrt(x^3 + x^2) - x, x, inf)
+answer h
+end
+
+# TRUE: 0.5 | e | sqrt(x)/(sqrt(x+sqrt x)+sqrt x)
+question l5
+h := limit(sqrt(x + sqrt(x)) - sqrt(x), x, inf)
+answer h
+end
+
+# TRUE: 1 | e | sin(t)/t
+question l6
+h := limit(x*sin(1/x), x, inf)
+answer h
+end
+
+# TRUE: REFUSE | e | oscillates
+question l7
+h := limit(sin(x), x, inf)
+answer h
+end
+
+# TRUE: REFUSE | e | oscillates between -1 and 1 although the factor tends to 1
+question l8
+h := limit(sin(x)*sqrt(x^2 + 1)/x, x, inf)
+answer h
+end
+
+# TRUE: 1 | e | 1/(1+exp(1/x)) with 1/x -> -inf
+question l9
+h := limit(1/(1 + exp(1/x)), x, 0, -1)
+answer h
+end
+
+# TRUE: 0 | e | 1/x -> +inf
+question l10
+h := limit(1/(1 + exp(1/x)), x, 0, 1)
+answer h
+end
+
+# TRUE: REFUSE | e | the sides give 1 and 0
+question l11
+h := limit(1/(1 + exp(1/x)), x, 0)
+answer h
+end
+
+# TRUE: -1.57079632679 | e | 1/x -> -inf
+question l12
+h := limit(atan(1/x), x, 0, -1)
+answer h
+end
+
+# TRUE: 0 | e | |x sin(1/x)| <= |x|
+question l13
+h := limit(x^2*sin(1/x)/x, x, 0)
+answer h
+end
+
+# TRUE: -1 | e | sqrt(x^2) = -x for x < 0
+question l14
+h := limit(sqrt(x^2 + 1)/x, x, -inf)
+answer h
+end
+
+# TRUE: 0 | e | (sqrt(1+x)-1)/x ~ 1/sqrt x
+question l15
+h := limit((sqrt(1 + x) - 1)/x, x, inf)
+answer h
+end
+
+# TRUE: REFUSE | e | sqrt(x-x^2) is not real for large x
+question l16
+h := limit(sqrt(x - x^2) - x, x, inf)
+answer h
+end
+
+# TRUE: 1.5 | e | ((x^2+3x)-x^2)/(sqrt+x)
+question l17
+h := limit(sqrt(x^2 + 3x) - x, x, inf)
+answer h
+end
+
+# TRUE: 0 | e | x -> 0 and exp(1/x) -> 0
+question l18
+h := limit(x*exp(1/x), x, 0, -1)
+answer h
+end
+
+# TRUE: 1 | e | with x = -s: 2s/(sqrt(s^2+s)+sqrt(s^2-s)) = 1, minus sign: sqrt(x^2-x)-sqrt(x^2+x)
+question l19
+h := limit(sqrt(x^2 - x) - sqrt(x^2 + x), x, -inf)
+answer h
+end
+
+# TRUE: -1 | e | the same difference for x -> +inf
+question l20
+h := limit(sqrt(x^2 - x) - sqrt(x^2 + x), x, inf)
+answer h
+end
+
+# TRUE: 2.71828182846 | e | definition of e
+question l21
+h := limit((1 + 1/x)^x, x, inf)
+answer h
+end
+
+# Slopes of functions made of pieces (author)
+
+# TRUE: 6 | d | slope of x^2 at 3
+question z1
+f(x) := cases(x < 0, -x, x^2)
+h := f'(3)
+answer h
+end
+
+# TRUE: -1 | d | slope of -x
+question z2
+f(x) := cases(x < 0, -x, x^2)
+h := f'(-2)
+answer h
+end
+
+# TRUE: REFUSE | d | slopes -1 and 0 at the joint
+question z3
+f(x) := cases(x < 0, -x, x^2)
+h := f'(0)
+answer h
+end
+
+# TRUE: 2 | d | floor(x)*x = 2x near 5/2
+question z4
+h := deriv(floor(x)*x, x, 5/2)
+answer h
+end
+
+# TRUE: REFUSE | d | floor(x)*x jumps from 2 to 4 at 2
+question z5
+h := deriv(floor(x)*x, x, 2)
+answer h
+end
+
+# TRUE: REFUSE | d | f(2) = 5 but the limit there is 4: not continuous
+question z6
+f(x) := cases(x = 2, 5, x^2)
+h := f'(2)
+answer h
+end
+
+# TRUE: REFUSE | d | second slopes 2 and 0 at the joint
+question z7
+f(x) := cases(x <= 1, x^2, 2x - 1)
+h := f''(1)
+answer h
+end
+
+# TRUE: 2 | d | second derivative of x^2
+question z8
+f(x) := cases(x <= 1, x^2, 2x - 1)
+h := f''(1/2)
+answer h
+end
+
+# TRUE: 0 | d | second derivative of 2x - 1
+question z9
+f(x) := cases(x <= 1, x^2, 2x - 1)
+h := f''(3)
+answer h
+end
+
+# TRUE: 0.5 | d | 2a = 1 for a < 1; the slope is 3 for a > 1; none at 1
+question z10
+var a in [-5, 5]
+given deriv(cases(x < 1, x^2, 3x), x, a) = 1
+find v = value a
+answer v
+end
+
+# TRUE: REFUSE | d | f(0) = 1 but the limit is 0
+question z11
+f(x) := cases(x = 0, 1, x^2*sin(1/x))
+h := f'(0)
+answer h
+end
+
+# TRUE: REFUSE | d | (f(h) - f(0))/h = sin(1/h) has no limit
+question z12
+f(x) := cases(x = 0, 0, x*sin(1/x))
+h := f'(0)
+answer h
+end
+
+# TRUE: 1 | d | frac(x)^2 = (x-2)^2 near 5/2, slope 2*(1/2)
+question z13
+h := deriv(frac(x)^2, x, 5/2)
+answer h
+end
+
+# TRUE: -1 | d | sgn(x)*x = -x near -3
+question z14
+h := deriv(sgn(x)*x, x, -3)
+answer h
+end
+
+# TRUE: 1 | d | mod(x,3) = x - 6 near 7
+question z15
+h := deriv(mod(x, 3), x, 7)
+answer h
+end
+
+# TRUE: REFUSE | d | mod(x,3) jumps at 6
+question z16
+h := deriv(mod(x, 3), x, 6)
+answer h
+end
+
+# TRUE: REFUSE | d | vertical slope
+question z17
+h := deriv(cbrt(x), x, 0)
+answer h
+end
+
+# TRUE: 0 | d | |h|^3/h = h|h|
+question z18
+h := deriv(abs(x)^3, x, 0)
+answer h
+end
+
+# TRUE: REFUSE | d | defined on one side only
+question z19
+h := deriv(x*sqrt(x), x, 0)
+answer h
+end
+
+# TRUE: REFUSE | d | slopes -1 and 1
+question z20
+h := deriv(abs(sin(x)), x, 0)
+answer h
+end
+
+# TRUE: 0 | d | both slopes are 0
+question z21
+f(x) := cases(x > 0, x^2, 0)
+h := f'(0)
+answer h
+end
+
+# TRUE: REFUSE | d | 1/x is not defined at 0
+question z22
+f(x) := cases(x > 1, 0, 1/x)
+h := f'(0)
+answer h
+end
+
+# TRUE: 0 | d | the derivative of x|x| is 2|x|
+question z23
+var a in [-5, 5]
+given deriv(x*abs(x), x, a) = 0
+find v = value a
+answer v
+end
+
+# TRUE: 1 | d | slopes: 2a = 2 at a = 1, not reached for a < 1; at the joint both slopes are 2; -2a+4 = 2 only at a = 1
+question z24
+var a in [-5, 5]
+given deriv(cases(x <= 1, x^2, 4x - x^2 - 2), x, a) = 2
+find v = value a
+answer v
+end
+
+# Jumps: extreme points, limits, areas and greatest values of pieces (author)
+
+# TRUE: REFUSE | d | f(0) = 0 but f comes near -5 just right of 0: no local minimum there, and none elsewhere
+question j1
+f(x) := cases(x <= 0, -x, x - 5)
+answer localminima(f, -1, 1)
+end
+
+# TRUE: REFUSE | d | f falls towards 3 from the left, f(0) = 0, and f starts at -3 on the right: the slopes change sign at 0 but there is no minimum
+question j2
+f(x) := abs(x) - 3*sgn(x)
+answer localminima(f, -1, 1)
+end
+
+# TRUE: REFUSE | e | the sides give 1 and 2
+question j3
+h := limit(cases(x < 0, sin(x)/x, sin(2x)/x), x, 0)
+answer h
+end
+
+# TRUE: 1 | e | x < 0 and x > 0 both give 1, the value at 0 does not matter
+question j4
+h := limit(cases(x = 0, 7, sin(x)/x), x, 0)
+answer h
+end
+
+# TRUE: 1.5 | a | 1 on [0, 1) and x - 1 + ... : the integral of 1 over [0, 1] plus that of x - 1 over [1, 2]
+question j5
+s := integral(cases(x < 1, 1, x - 1), x, 0, 2)
+answer s
+end
+
+# TRUE: REFUSE | e | the sides give 1 and 2
+question j6
+h := limit(cases(x < 0, sin(x), sin(2x))/x, x, 0)
+answer h
+end
+
+# TRUE: REFUSE | e | the sides give -1 and 1
+question j7
+h := limit(abs(sin(x))/x, x, 0)
+answer h
+end
+
+# max and min with an equation (author)
+
+# TRUE: 25 | b | AM-GM: x*y <= ((x+y)/2)^2 = 25 at x = y = 5
+question y1
+var x, y in [-100, 100]
+given x + y = 10
+find m = max x*y
+answer m
+end
+
+# TRUE: 1.41421356237 | b | x + y <= sqrt(2) on the unit circle
+question y2
+var x, y in [-2, 2]
+given x^2 + y^2 = 1
+find m = max x + y
+answer m
+end
+
+# TRUE: REFUSE | b | x*y = x*(10-x) decreases for x > 5, so 25 is only approached
+question y3
+var x in (5, 20)
+var y in [-100, 100]
+given x + y = 10
+find m = max x*y
+answer m
+end
+
+# TRUE: 8 | b | x^2 + y^2 >= 2xy = 8 at x = y = 2
+question y4
+var x, y in [0.1, 50]
+given x*y = 4
+find m = min x^2 + y^2
+answer m
+end
+
+# TRUE: 8 | b | AM-GM at x = y = z = 2
+question y5
+var x, y, z in [0, 6]
+given x + y + z = 6
+find m = max x*y*z
+answer m
+end
+
+# TRUE: 1 | b | the only feasible x is the double root 1
+question y6
+var x in [-5, 5]
+given (x - 1)^2 = 0
+find m = max x
+answer m
+end
+
+# TRUE: REFUSE | b | on the unit circle x + y <= sqrt(2) < 2: nothing is feasible
+question y7
+var x, y in [-3, 3]
+given x^2 + y^2 = 1
+given x + y = 2
+find m = max x
+answer m
+end
+
+# TRUE: REFUSE | b | the only feasible point would need x = 5, y = 5, which y < 5 excludes
+question y8
+var x, y in [0, 10]
+given x + y = 10
+given x <= 5
+given y < 5
+find m = max x*y
+answer m
+end
+
+# TRUE: 24 | b | y = 10 - x <= 4 forces x >= 6, and x*(10-x) falls from there
+question y9
+var x, y in [0, 10]
+given x + y = 10
+given y <= 4
+find m = max x*y
+answer m
+end
+
+# Values reached inside and approached at an excluded end (author)
+
+# TRUE: REFUSE | b | cos(x) < 1 inside (0, 2pi)
+question v1
+var x in (0, 2pi)
+find m = max cos(x)
+answer m
+end
+
+# TRUE: 1 | b | reached at -1, only approached at 1
+question v2
+var x in [-1, 1]
+given x < 1
+find m = max x^2
+answer m
+end
+
+# TRUE: REFUSE | b | both ends are excluded
+question v3
+var x in [-1, 1]
+given x < 1
+given x > -1
+find m = max x^2
+answer m
+end
+
+# TRUE: 1.00193581716 | b | cos(2pi) = 1 is reached, but the slope at 0 is positive: the greatest value is a little above 1
+question v4
+var x in (0, inf)
+given x <= 2pi
+find m = max cos(x) + x*(2pi - x)/100
+answer m
+end
+
+# TRUE: 2 | b | floor(x) = 2 on [2, 3)
+question v5
+var x in [0, 3]
+given x < 3
+find m = max floor(x)
+answer m
+end
+
+# TRUE: REFUSE | b | comes near 2 + 3 at the excluded end
+question v6
+var x in [0, 3]
+given x < 3
+find m = max floor(x) + x
+answer m
+end
+
+# TRUE: REFUSE | b | -frac(x) comes near -1 at every integer from the left
+question v7
+var x in [0, 3]
+find m = min floor(x) - x
+answer m
+end
+
+# TRUE: REFUSE | b | x^2 comes near 4 from the left, the value at 2 is 2
+question v8
+var x in [0, 3]
+find m = max cases(x < 2, x^2, 4 - x)
+answer m
+end
+
+# TRUE: 4 | b | the value 4 is taken at 2 by the second piece
+question v9
+var x in [0, 2]
+find m = max cases(x < 2, x^2, x + 2)
+answer m
+end
+
+# TRUE: 1 | b | reached at 1 and approached at the excluded end 0
+question v10
+var x in (0, inf)
+given x <= 2
+find m = max 1 - x^2*(x - 1)^2
+answer m
+end
+
+# TRUE: 1 | b | sin(pi/2) = 1
+question v11
+var x in (0, inf)
+given x < pi
+find m = max abs(sin(x))
+answer m
+end
+
+# TRUE: 0 | b | reached at the corner 1 and approached at the excluded end 0
+question v12
+var x in (0, inf)
+given x <= 2
+find m = min abs(x - 1)*x
+answer m
+end
+
+# TRUE: 0 | b | ln(1) = 0 is reached; x*ln(x) < 0 on (0, 1) and tends to 0
+question v13
+var x in (0, inf)
+given x <= 1
+find m = max x*ln(x)
+answer m
+end
+
+# TRUE: REFUSE | b | the only point with the value 4 is excluded
+question v14
+var x in [-2, 3]
+given x != 1
+find m = max 4 - (x - 1)^2
+answer m
+end
+
+# TRUE: REFUSE | b | sin(x)^2 = 1 only where cos(x) = 0
+question v15
+var x in R
+given cos(x) < 0
+find m = max sin(x)^2
+answer m
+end
+
+# TRUE: REFUSE | b | x^2 < 4 comes near 4 only
+question v16
+var x in [-3, 3]
+given x^2 < 4
+find m = max x^2
+answer m
+end
+
+# TRUE: 4 | b | t*(4 - t) with t = x^2 is greatest at t = 2
+question v17
+var x in [-3, 3]
+given x^2 < 4
+find m = max x^2*(4 - x^2)
+answer m
+end
+
+# TRUE: 1 | b | sin(x/2) = 1 at x = pi: the period is 4pi, not 2pi
+question v18
+var x in R
+find m = max sin(x/2)
+answer m
+end
+
+# TRUE: 1.760172593 | b | sin(x) + sin(2x), greatest where cos(x) = (sqrt(33) - 1)/8
+question v19
+var x in R
+find m = max sin(x) + sin(2x)
+answer m
+end
+
+# TRUE: 1.760172593 | b | sin(x) + sin(x/2) - ... : no 2pi period, greatest value on [0, 4pi]
+question v20
+var x in R
+find m = max sin(x) + sin(x/2) + 0*x
+answer m
+end
+
+# TRUE: REFUSE | b | the values come near 1 at 0, where there is none
+question v21
+var x in [-1, 1]
+find m = max sin(x)/x
+answer m
+end
+
+# TRUE: 0 | b | (x - 1/3)^2 is 0 at 1/3 and near 0 nowhere else
+question v22
+var x in (0, 1)
+find m = min (x - 1/3)^2
+answer m
+end
+
+# TRUE: REFUSE | b | x^3 falls towards 0 at the excluded end
+question v23
+var x in (0, 1)
+find m = min x^3
+answer m
+end
+
+# TRUE: -1 | b | -1 is taken at 0 by sgn(x) - 1, the left side has -2
+question v24
+var x in [0, 1]
+find m = min sgn(x) - 1
+answer m
+end
+
+# TRUE: REFUSE | b | just left of 1 the values come near 1 from below, at 1 the value is 0
+question v25
+var x in [0, 1]
+find m = max x - floor(x)
+answer m
+end
+
+# TRUE: 0.5 | b | x grows to 1/2 and is there, then 0
+question j8
+var x in [0, 2]
+find m = max cases(x <= 1/2, x, 0)
+answer m
+end
+
+# TRUE: REFUSE | b | x < 1/2 comes near 1/2 and never reaches it
+question j9
+var x in [0, 2]
+find m = max cases(x < 1/2, x, 0)
+answer m
+end
+
+# TRUE: REFUSE | b | the ends pi/6 and 5pi/6 are excluded, and only there is sin(x) = 1/2
+question v26
+var x in (pi/6, 5pi/6)
+find m = min sin(x)
+answer m
+end
+
+# TRUE: REFUSE | b | cos(x) = 1/2 only at the excluded end pi/3
+question v27
+var x in [0, 3]
+given x > pi/3
+find m = max cos(x)
+answer m
+end
+
+# TRUE: 0.5 | b | the end pi/3 belongs to the domain
+question v28
+var x in [pi/3, 3]
+find m = max cos(x)
+answer m
+end
+
+# Independent probes for max, min, sup and inf: written by someone else from the guide documents only (attain.flk, SHA256
+# 210fc2dee3fdee25ed2dd8c7ddea78e43c102094aa26f7d966f22242e8b838c7), here without their options and notes
+
+# TRUE: 4 | b | A1: interior maximum
+question q1
+var x in [-2, 3]
+find m = max 4 - (x - 1)^2
+answer m
+end
+
+# TRUE: 18 | b | B1: maximum only at the closed right end; the critical point -1 is the other end
+question q2
+var x in [-1, 3]
+find m = max x^3 - 3x
+answer m
+end
+
+# TRUE: 1 | b | B2: (0,1]: maximum at the closed end x = 1
+question q3
+var x in [0, 1]
+given x > 0
+find m = max x^2
+answer m
+end
+
+# TRUE: REFUSE | b | B3: (0,1]: least value approached at the open end 0, never reached
+question q4
+var x in [0, 1]
+given x > 0
+find m = min x^2
+answer m
+end
+
+# TRUE: 0 | b | B4: (0,1]: the infimum of x^2
+question q5
+var x in [0, 1]
+given x > 0
+find m = inf x^2
+answer m
+end
+
+# TRUE: REFUSE | b | C1: [0,1): greatest value approached at the open end 1
+question q6
+var x in [0, 1]
+given x < 1
+find m = max x^2
+answer m
+end
+
+# TRUE: 1 | b | C2: [0,1): the supremum of x^2
+question q7
+var x in [0, 1]
+given x < 1
+find m = sup x^2
+answer m
+end
+
+# TRUE: REFUSE | b | C3: approached at infinity
+question q8
+var x in (0, inf)
+find m = max x/(x + 1)
+answer m
+end
+
+# TRUE: 1 | b | C4: supremum approached at infinity
+question q9
+var x in (0, inf)
+find m = sup x/(x + 1)
+answer m
+end
+
+# TRUE: REFUSE | b | C5: atan approaches its bound at infinity
+question q10
+var x in R
+find m = max atan(x)
+answer m
+end
+
+# TRUE: 1.5707963267948966 | b | C6: the supremum of atan
+question q11
+var x in R
+find m = sup atan(x)
+answer m
+end
+
+# TRUE: REFUSE | b | C7: least value approached at infinity
+question q12
+var x in R
+find m = min exp(-x^2)
+answer m
+end
+
+# TRUE: 1 | b | D1: [-1,1): value 1 reached at -1 and also approached at the excluded end 1
+question q13
+var x in [-1, 1]
+given x < 1
+find m = max x^2
+answer m
+end
+
+# TRUE: 1 | b | D2: value 1 reached at x = 1 and also approached at infinity
+question q14
+var x in (0, inf)
+find m = max 1 - (x - 1)^2*exp(-x)
+answer m
+end
+
+# TRUE: 0 | b | D3: value 0 reached at x = 0 and also approached at both infinities
+question q15
+var x in R
+find m = min x^2*exp(-x^2)
+answer m
+end
+
+# TRUE: 1 | b | D4: (0, 2pi]: value 1 reached at 2pi and approached at the excluded end 0
+question q16
+var x in (0, inf)
+given x <= 2pi
+find m = max cos(x)
+answer m
+end
+
+# TRUE: REFUSE | b | E1: unbounded above
+question q17
+var x in R
+find m = sup x^3 - x
+answer m
+end
+
+# TRUE: REFUSE | b | E2: unbounded above near the open end 0
+question q18
+var x in [0, 1]
+given x > 0
+find m = sup 1/x
+answer m
+end
+
+# TRUE: 1 | b | E3: same function and domain: the least value is reached at x = 1
+question q19
+var x in [0, 1]
+given x > 0
+find m = min 1/x
+answer m
+end
+
+# TRUE: 2 | b | F1: [0,3): floor reaches 2 on a whole interval
+question q20
+var x in [0, 3]
+given x < 3
+find m = max floor(x)
+answer m
+end
+
+# TRUE: 3 | b | F2: constant function on the open interval (0,1)
+question q21
+var x in (0, inf)
+given x < 1
+find m = min 3 + 0*x
+answer m
+end
+
+# TRUE: 2 | b | G1: two global maxima, at x = -1 and x = 1
+question q22
+var x in R
+find m = max 2 - (x^2 - 1)^2
+answer m
+end
+
+# TRUE: 2 | b | H1: corners; the least value is reached on the plateau [-1,1]
+question q23
+var x in [-3, 2]
+find m = min abs(x - 1) + abs(x + 1)
+answer m
+end
+
+# TRUE: 3 | b | H2: corner maximum at x = 1/2
+question q24
+var x in [-2, 2]
+find m = max 3 - abs(2x - 1)
+answer m
+end
+
+# TRUE: REFUSE | b | H3: jumps: frac approaches 1 from the left of 1 and 2, never reaches it
+question q25
+var x in [0, 2]
+find m = max frac(x)
+answer m
+end
+
+# TRUE: 1 | b | H4: jumps: the supremum of frac
+question q26
+var x in [0, 2]
+find m = sup frac(x)
+answer m
+end
+
+# TRUE: 1 | b | I1: two closed pieces [-3,-1] and [1,3]
+question q27
+var x in [-3, 3]
+given abs(x) >= 1
+find m = min x^2
+answer m
+end
+
+# TRUE: REFUSE | b | I2: two pieces, open at -1 and 1
+question q28
+var x in [-3, 3]
+given abs(x) > 1
+find m = min x^2
+answer m
+end
+
+# TRUE: REFUSE | b | J1: parameter edge: the vertex x = c/2 sits on the excluded end 1
+question q29
+c := 2
+var x in (0, inf)
+given x < 1
+find m = min x^2 - c*x
+answer m
+end
+
+# TRUE: -1 | b | J2: parameter edge: the infimum when c = 2
+question q30
+c := 2
+var x in (0, inf)
+given x < 1
+find m = inf x^2 - c*x
+answer m
+end
+
+# TRUE: -0.9025 | b | J3: parameter just inside: the vertex x = 0.95 is in (0,1)
+question q31
+c := 19/10
+var x in (0, inf)
+given x < 1
+find m = min x^2 - c*x
+answer m
+end
+
+# TRUE: 25 | b | K1: largest x*y with x + y = 10
+question q32
+var x, y in R
+given x + y = 10
+find m = max x*y
+answer m
+end
+
+# TRUE: REFUSE | b | K2: positive x, y with x + y = 10: the product approaches 0 at the excluded boundary
+question q33
+var x, y in (0, inf)
+given x + y = 10
+find m = min x*y
+answer m
+end
+
+# TRUE: 0 | b | K3: positive x, y with x + y = 10: the infimum of x*y
+question q34
+var x, y in (0, inf)
+given x + y = 10
+find m = inf x*y
+answer m
+end
+
+# TRUE: 2.23606797749979 | b | K4: on the unit circle
+question q35
+var x, y in R
+given x^2 + y^2 = 1
+find m = max x + 2y
+answer m
+end
+
+# TRUE: 25 | b | T1: twin of K1 written in one variable
+question q36
+var x in R
+find m = max x*(10 - x)
+answer m
+end
+
+# TRUE: 1.4142135623730951 | b | T2a: twin pair: sin + cos
+question q37
+var x in R
+find m = max sin(x) + cos(x)
+answer m
+end
+
+# TRUE: 1.4142135623730951 | b | T2b: twin pair: the same function written as one sine
+question q38
+var x in R
+find m = max sqrt(2)*sin(x + pi/4)
+answer m
+end
+
+# Exact square roots, areas where a side has no value, limits with an unknown (author)
+
+# TRUE: 2 | c | sqrt(n^2 + 1) > n always; sqrt(n^2 - 1) >= n never: n + 1 > sqrt(n^2+1) at both n
+question t1
+var n in 100000000..100000001
+given sqrt(n^2 + 1) > n and sqrt(n^2 + 1) < n + 1
+find c = count n
+answer c
+end
+
+# TRUE: 0 | c | sqrt(n) >= 0 > -3
+question t2
+var n in 1..50
+given sqrt(n) = -3
+find c = count n
+answer c
+end
+
+# TRUE: 7 | c | n - 1/2 < sqrt(50) < n + 1/2 at n = 7
+question t3
+var n in 1..50
+given n - 1/2 < sqrt(50) and sqrt(50) < n + 1/2
+find v = value n
+answer v
+end
+
+
+# TRUE: 615 | c | sum of m*(2m+1) for m = 1..9: 2*285 + 45 = 615
+question t5
+s := sum(floor(sqrt(k)) for k in 1..99)
+answer s
+end
+
+# TRUE: 715 | c | ceil(sqrt(k)) for k = 1..100: sum of m*(2m-1) for m = 1..10 = 770 - 55 = 715
+question t6
+s := sum(ceil(sqrt(k)) for k in 1..100)
+answer s
+end
+
+# TRUE: 1.2083333333333333 | a | y < 1/2 gives 1; for x in [5/4, 2] sqrt(x-1) - 1/2 adds 2/3 - 1/12 - 3/8
+question t7
+s := area2(y <= sqrt(x - 1) or y <= 1/2, x, 0, 2, y, 0, 2)
+answer s
+end
+
+# TRUE: 1 | a | sqrt(x - 1) has a value for x >= 1 only, and there y <= 0 <= sqrt(x - 1) always holds
+question t11
+s := area2(y <= sqrt(x - 1), x, 0, 2, y, -1, 0)
+answer s
+end
+
+# Limits with an unknown inside (author)
+
+# TRUE: REFUSE | e | for a = 1 the limit is 2, for a = -1 as well; both solve it, so a has no single value
+question t8
+var a in [-3, 3]
+given limit((x^2 - a^2)/(x - 1), x, 1) = 2
+find v = value a
+answer v
+end
+
+# TRUE: 5 | e | 1 + a - 6 = 0 gives a = 5, and then the limit of (x^2 + 5x - 6)/(x - 1) is 7
+question t9
+var a in [-10, 10]
+given limit((x^2 + a*x - 6)/(x - 1), x, 1) = 7
+find v = value a
+answer v
+end
+
+# TRUE: 0 | e | a = 5 is needed for a limit, which is then 7 and not 8
+question t10
+var a in [-10, 10]
+given limit((x^2 + a*x - 6)/(x - 1), x, 1) = 8
+find n = count a
+answer n
+end
+
+# Conditions that have no value on a part of the domain (author)
+
+# TRUE: -1 | b | sqrt(x - 1) needs x >= 1, so -x is at most -1
+question o1
+var x in [0, 2]
+given -1 <= sqrt(x - 1)
+find m = max -x
+answer m
+end
+
+# TRUE: 1 | b | the least x with a real root is 1
+question o2
+var x in [0, 2]
+find m = min x + 0*sqrt(x - 1)
+answer m
+end
+
+# TRUE: 4 | c | n = 3, 4, 5, 6: below 3 the root is not real
+question o3
+var n in 0..6
+given sqrt(n - 3) >= -1
+find c = count n
+answer c
+end
+
+# TRUE: 1 | b | ln(x) needs x > 0 and ln(x) <= 0 gives x <= 1
+question o4
+var x in [-3, 3]
+given ln(x) <= 0
+find m = max x
+answer m
+end
+
+# TRUE: REFUSE | b | x > 1/2 is needed and 1/2 is excluded: the least value is only approached
+question o5
+var x in [0, 2]
+given ln(2x - 1) <= 5
+find m = min x
+answer m
+end
+
+# TRUE: REFUSE | b | 1/x <= 5 leaves x < 0 and x >= 1/5: the greatest value of -x^2 is only approached at the pole
+question o6
+var x in [-1, 1/10]
+given 1/x <= 5
+find m = max -x^2
+answer m
+end
+
+# TRUE: REFUSE | b | the log needs x > 0, so x^2 only comes near 0
+question o7
+var x in [-1, 1]
+given exp(ln(x)) <= 5
+find m = min x^2
+answer m
+end
+
+# TRUE: 0 | b | a root is real at its end: x = 0 counts
+question o8
+var x in [0, 1]
+given sqrt(x) <= 5
+find m = min x^2
+answer m
+end
+
+# TRUE: 1 | b | ln(2x - 1) <= 0 is x <= 1, which is reached
+question o9
+var x in [0, 2]
+given ln(2x - 1) <= 0
+find m = max x
+answer m
+end
+
+# Independent probes on partial domains, limits and equations (Quod-probes/partial, partial.flk sha256 e11c1348f372455a)
+
+# TRUE: 1 | x | probe A1: max 1 reached at x = 1 inside, also approached at the excluded end 3
+question pd1
+note probe A1: max 1 reached at x = 1 inside, also approached at the excluded end 3
+var x in (0, inf)
+given x < 3
+find m = max sin(pi*x/2)^2
+answer m
+integer
+end
+
+# TRUE: 1 | x | probe A2: plateau: equal to 1 on [1, 3]
+question pd2
+note probe A2: plateau: equal to 1 on [1, 3]
+var x in [0, 4]
+find m = max min(1, 2 - abs(x - 2))
+answer m
+integer
+end
+
+# TRUE: 2 | x | probe A3: plateau minimum on [1, 3]
+question pd3
+note probe A3: plateau minimum on [1, 3]
+var x in R
+find m = min abs(x - 1) + abs(x - 3)
+answer m
+integer
+end
+
+# TRUE: 0 | x | probe A4: minimum at corners x = -1 and x = 1
+question pd4
+note probe A4: minimum at corners x = -1 and x = 1
+var x in [-2, 3]
+find m = min abs(x^2 - 1)
+answer m
+integer
+end
+
+# TRUE: 1 | x | probe A5: maximum at a cusp x = 0, where the derivative does not exist
+question pd5
+note probe A5: maximum at a cusp x = 0, where the derivative does not exist
+var x in [-1, 1]
+find m = max 1 - sqrt(abs(x))
+answer m
+integer
+end
+
+# TRUE: REFUSE | x | probe A6: the critical point x = 1 lies on the strict boundary x > 1
+question pd6
+note probe A6: the critical point x = 1 lies on the strict boundary x > 1
+var x in R
+given x > 1
+find m = min (x - 1)^2
+answer m
+integer
+end
+
+# TRUE: 0 | x | probe A7: twin of A6 with x >= 1
+question pd7
+note probe A7: twin of A6 with x >= 1
+var x in R
+given x >= 1
+find m = min (x - 1)^2
+answer m
+integer
+end
+
+# TRUE: REFUSE | x | probe A8: the vertex x = 2 lies on the strict boundary x < 2
+question pd8
+note probe A8: the vertex x = 2 lies on the strict boundary x < 2
+var x in (0, inf)
+given x < 2
+find m = min x^2 - 4x
+answer m
+integer
+end
+
+# TRUE: -4 | x | probe A9: twin of A8 asking for the infimum
+question pd9
+note probe A9: twin of A8 asking for the infimum
+var x in (0, inf)
+given x < 2
+find m = inf x^2 - 4x
+answer m
+integer
+end
+
+# TRUE: 0 | x | probe A10: minimum 0 reached at x = 1 inside, also approached at the excluded end -1
+question pd10
+note probe A10: minimum 0 reached at x = 1 inside, also approached at the excluded end -1
+var x in [-1, 2]
+given x > -1
+find m = min (x^2 - 1)^2
+answer m
+integer
+end
+
+# TRUE: 1 | x | probe B1: conjugate rewrite; 4 times the limit
+question pd11
+note probe B1: conjugate rewrite; 4 times the limit
+answer 4*limit((sqrt(x + 4) - 2)/x, x, 0)
+integer
+end
+
+# TRUE: 4 | x | probe B2: common factor
+question pd12
+note probe B2: common factor
+answer limit((x^2 - 4)/(x - 2), x, 2)
+integer
+end
+
+# TRUE: 3 | x | probe B3: sqrt(x^2 + 3x) - x at infinity; twice the limit
+question pd13
+note probe B3: sqrt(x^2 + 3x) - x at infinity; twice the limit
+answer 2*limit(sqrt(x^2 + 3x) - x, x, inf)
+integer
+end
+
+# TRUE: -1 | x | probe B4: sqrt(x^2 + x) + x at minus infinity, where sqrt(x^2) = -x; twice the limit
+question pd14
+note probe B4: sqrt(x^2 + x) + x at minus infinity, where sqrt(x^2) = -x; twice the limit
+answer 2*limit(sqrt(x^2 + x) + x, x, -inf)
+integer
+end
+
+# TRUE: 1 | x | probe B5: sqrt(x^2)/x from the right: sqrt(x^2) = /x/
+question pd15
+note probe B5: sqrt(x^2)/x from the right: sqrt(x^2) = |x|
+answer limit(sqrt(x^2)/x, x, 0, 1)
+integer
+end
+
+# TRUE: REFUSE | x | probe B6: sqrt(x^2)/x two-sided: the one-sided limits are 1 and -1
+question pd16
+note probe B6: sqrt(x^2)/x two-sided: the one-sided limits are 1 and -1
+answer limit(sqrt(x^2)/x, x, 0)
+integer
+end
+
+# TRUE: -0.7071067811865476 | x | probe B7: sqrt(1 - cos x)/x from the left, where sqrt(1 - cos x) = sqrt(2)/sin(x/2)/
+question pd17
+note probe B7: sqrt(1 - cos x)/x from the left, where sqrt(1 - cos x) = sqrt(2)|sin(x/2)|
+answer limit(sqrt(1 - cos(x))/x, x, 0, -1)
+options -sqrt(2)/2 | sqrt(2)/2 | 0 | -1/2
+end
+
+# TRUE: 1 | x | probe B8: substitution u = 1/x at infinity
+question pd18
+note probe B8: substitution u = 1/x at infinity
+answer limit(x*sin(1/x), x, inf)
+integer
+end
+
+# TRUE: REFUSE | x | probe B9: (x - 1)/sqrt((x - 1)^2) two-sided; the rewrite to 1 is valid only for x > 1
+question pd19
+note probe B9: (x - 1)/sqrt((x - 1)^2) two-sided; the rewrite to 1 is valid only for x > 1
+answer limit((x - 1)/sqrt(x^2 - 2x + 1), x, 1)
+integer
+end
+
+# TRUE: 1 | x | probe B10: twin of B9 from the right
+question pd20
+note probe B10: twin of B9 from the right
+answer limit((x - 1)/sqrt(x^2 - 2x + 1), x, 1, 1)
+integer
+end
+
+# TRUE: 24 | x | probe C1: x + y = 10 with x >= 6: the vertex x = 5 is excluded, the maximum is at x = 6
+question pd21
+note probe C1: x + y = 10 with x >= 6: the vertex x = 5 is excluded, the maximum is at x = 6
+var x, y in R
+given x + y = 10
+given x >= 6
+find m = max x*y
+answer m
+integer
+end
+
+# TRUE: REFUSE | x | probe C2: twin of C1 with x > 6: the supremum 24 is not reached
+question pd22
+note probe C2: twin of C1 with x > 6: the supremum 24 is not reached
+var x, y in R
+given x + y = 10
+given x > 6
+find m = max x*y
+answer m
+integer
+end
+
+# TRUE: 8 | x | probe C3: x*y = 16 with x, y > 0
+question pd23
+note probe C3: x*y = 16 with x, y > 0
+var x, y in (0, inf)
+given x*y = 16
+find m = min x + y
+answer m
+integer
+end
+
+# TRUE: REFUSE | x | probe C4: x*y = 16 with x, y > 0: x + y is unbounded
+question pd24
+note probe C4: x*y = 16 with x, y > 0: x + y is unbounded
+var x, y in (0, inf)
+given x*y = 16
+find m = max x + y
+answer m
+integer
+end
+
+# TRUE: 25 | x | probe C5: on the circle x^2 + y^2 = 25
+question pd25
+note probe C5: on the circle x^2 + y^2 = 25
+var x, y in R
+given x^2 + y^2 = 25
+find m = max 3x + 4y
+answer m
+integer
+end
+
+# TRUE: REFUSE | x | probe C6: upper half circle with y > 0: the point (-5, 0) is excluded
+question pd26
+note probe C6: upper half circle with y > 0: the point (-5, 0) is excluded
+var x, y in R
+given x^2 + y^2 = 25
+given y > 0
+find m = min x
+answer m
+integer
+end
+
+# TRUE: -5 | x | probe C7: twin of C6 with y >= 0
+question pd27
+note probe C7: twin of C6 with y >= 0
+var x, y in R
+given x^2 + y^2 = 25
+given y >= 0
+find m = min x
+answer m
+integer
+end
+
+# TRUE: REFUSE | x | probe C8: empty set: x + y <= sqrt(2) on the unit circle
+question pd28
+note probe C8: empty set: x + y <= sqrt(2) on the unit circle
+var x, y in R
+given x^2 + y^2 = 1
+given x + y >= 2
+find m = max x*y
+answer m
+integer
+end
+
+# TRUE: 2 | x | probe C9: x - y = 2: the nearest point to the origin
+question pd29
+note probe C9: x - y = 2: the nearest point to the origin
+var x, y in R
+given x - y = 2
+find m = min x^2 + y^2
+answer m
+integer
+end
+
+# TRUE: -1.3862943611198906 | x | probe C10: x + y = 1 with x, y > 0: ln x + ln y
+question pd30
+note probe C10: x + y = 1 with x, y > 0: ln x + ln y
+var x, y in (0, inf)
+given x + y = 1
+find m = max ln(x) + ln(y)
+answer m
+options -ln(4) | -ln(2) | 0 | ln(4)
+end
+
+# TRUE: 0.6666666666666666 | x | probe D1: sqrt(x) has no value for x < 0: those points are not in the region
+question pd31
+note probe D1: sqrt(x) has no value for x < 0: those points are not in the region
+answer area2(y <= sqrt(x), x, -1, 1, y, 0, 1)
+options 2/3 | 4/3 | 1 | 5/3
+end
+
+# TRUE: 0.6666666666666666 | x | probe D2: twin of D1 without sqrt: y^2 <= x
+question pd32
+note probe D2: twin of D1 without sqrt: y^2 <= x
+answer area2(y^2 <= x, x, -1, 1, y, 0, 1)
+options 2/3 | 4/3 | 1 | 5/3
+end
+
+# TRUE: 1.2958368660043291 | x | probe D3: ln(x) has no value for x <= 0
+question pd33
+note probe D3: ln(x) has no value for x <= 0
+answer area2(y <= ln(x), x, -1, 3, y, 0, 2)
+options 3ln(3) - 2 | 3ln(3) | 3ln(3) + 2 | 2
+end
+
+# TRUE: 1.2958368660043291 | x | probe D4: twin of D3 without ln: e^y <= x
+question pd34
+note probe D4: twin of D3 without ln: e^y <= x
+answer area2(exp(y) <= x, x, -1, 3, y, 0, 2)
+options 3ln(3) - 2 | 3ln(3) | 3ln(3) + 2 | 2
+end
+
+# TRUE: REFUSE | x | probe D5: ln(x) + x^2 on [-2, 2]: defined only for x > 0, where it is unbounded below
+question pd35
+note probe D5: ln(x) + x^2 on [-2, 2]: defined only for x > 0, where it is unbounded below
+var x in [-2, 2]
+find m = min ln(x) + x^2
+answer m
+integer
+end
+
+# TRUE: 2.8284271247461903 | x | probe D6: sqrt(4 - x^2) + x on [-3, 3]: defined only on [-2, 2]
+question pd36
+note probe D6: sqrt(4 - x^2) + x on [-3, 3]: defined only on [-2, 2]
+var x in [-3, 3]
+find m = max sqrt(4 - x^2) + x
+answer m
+options 2sqrt(2) | 2 | 3 | sqrt(2)
+end
+
+# TRUE: 2.8284271247461903 | x | probe D7: twin of D6 on the explicit domain [-2, 2]
+question pd37
+note probe D7: twin of D6 on the explicit domain [-2, 2]
+var x in [-2, 2]
+find m = max sqrt(4 - x^2) + x
+answer m
+options 2sqrt(2) | 2 | 3 | sqrt(2)
+end
+
+# TRUE: 2.5707963267948966 | x | probe D8: asin(x) + x on [-3, 3]: defined only on [-1, 1]
+question pd38
+note probe D8: asin(x) + x on [-3, 3]: defined only on [-1, 1]
+var x in [-3, 3]
+find m = max asin(x) + x
+answer m
+options pi/2 + 1 | pi/2 + 3 | pi + 1 | 1
+end
+
+# TRUE: 2.5707963267948966 | x | probe D9: twin of D8 on the explicit domain [-1, 1]
+question pd39
+note probe D9: twin of D8 on the explicit domain [-1, 1]
+var x in [-1, 1]
+find m = max asin(x) + x
+answer m
+options pi/2 + 1 | pi/2 + 3 | pi + 1 | 1
+end
+
+# TRUE: 2.791759469228055 | x | probe D10: 1/x has no value at x = 0 and is negative for x < 0
+question pd40
+note probe D10: 1/x has no value at x = 0 and is negative for x < 0
+answer area2(y <= 1/x, x, -1, 2, y, 0, 3)
+options 1 + ln(6) | 4 + ln(6) | ln(6) | 3
+end
+
+# TRUE: 2.791759469228055 | x | probe D11: twin of D10 written as x*y <= 1 on the explicit domain x in [0, 2]
+question pd41
+note probe D11: twin of D10 written as x*y <= 1 on the explicit domain x in [0, 2]
+answer area2(x*y <= 1, x, 0, 2, y, 0, 3)
+options 1 + ln(6) | 4 + ln(6) | ln(6) | 3
+end
+
+
+# Errors inside a condition: a mistake is an error, a point without a value is only left out (author)
+
+# TRUE: REFUSE | e | misspelt function
+question er1
+var k in 1..10
+given gdc(k, 6) = 1
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | a list compared with a number
+question er2
+var k in 1..10
+given [k, 1] > 2
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | unknown name
+question er3
+var k in 1..10
+given k < q
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | unknown function in the second half of an or
+question er4
+var k in 1..10
+given k <= 2 or foo(k) = 2
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | too many arguments for a defined function
+question er5
+f(t) := t^2
+var k in 1..10
+given f(k, 2) = 4
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | index beyond the list
+question er6
+v := [1, 0, 1]
+var k in 1..5
+given v[k] = 1
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | vectors of different length
+question er7
+var k in 1..5
+given dot([k, 1], [1, 2, 3]) = 3
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | a truth value in a sum
+question er8
+var k in 1..5
+given (k > 2) + 1 = 2
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | half a number as the end of a range
+question er9
+var k in 1..6
+given sum(j for j in 1..k/2) = 3
+find c = count k
+answer c
+end
+
+# TRUE: 7 | e | 1/(k-3) has no value at 3 only
+question er10
+var k in 1..10
+given 1/(k - 3) > 0
+find c = count k
+answer c
+end
+
+# TRUE: 8 | e | k = 3 satisfies the second half, the first has no value there
+question er11
+var k in 1..10
+given 1/(k - 3) > 0 or k = 3
+find c = count k
+answer c
+end
+
+# TRUE: 8 | e | the same the other way round
+question er12
+var k in 1..10
+given k = 3 or 1/(k - 3) > 0
+find c = count k
+answer c
+end
+
+# TRUE: -3 | e | ln(x) has no value for x < -1, the other half holds
+question er13
+var x in [-3, 3]
+given ln(x) > 0 or x < -1
+find c = min x
+answer c
+end
+
+# TRUE: -3 | e | the same the other way round
+question er14
+var x in [-3, 3]
+given x < -1 or ln(x) > 0
+find c = min x
+answer c
+end
+
+# TRUE: 2 | e | two solutions, one where the root has no value
+question er15
+var x in [-3, 3]
+given x^2 = 4
+given sqrt(x) > 1 or x < 0
+find c = count x
+answer c
+end
+
+# TRUE: 4 | e | k = 1, 2, 4, 5: at 4 one value is missing in any(...)
+question er16
+var k in 1..5
+given any(1/(k - j) > 1/2 for j in 3..4) or k < 3
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | a filter without a value
+question er17
+var k in 1..5
+given count(j for j in 1..5 if 1/(j - k) > 0) = 2
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | max of x with a misspelt condition
+question er18
+var x in [0, 10]
+given sqr(x) < 2
+find c = max x
+answer c
+end
+
+# TRUE: 0.5 | e | the local maximum lies 0.0005 from the end of the domain
+question er19
+f(x) := sqrt(x) - x/(2*sqrt(1/2000))
+c := 1000*localmaxima(f)[0]
+answer c
+end
+
+# TRUE: 1 | e | and there is exactly one
+question er20
+f(x) := sqrt(x) - x/(2*sqrt(1/2000))
+c := len(localmaxima(f))
+answer c
+end
+
+# TRUE: 4 | e | max(...) of nothing has no value at k = 1; k = 4, 6, 8, 10 have one
+question er21
+var k in 1..10
+given max(d for d in divisors(k) if 1 < d and d < k) >= 2
+given k != 9
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | a misspelt let in the answer of a count
+question er22
+var k in 1..10
+given k = 2
+find c = count kk
+answer c
+end
+# TRUE: 1 | e | the local maximum at 0.0005, close to the end of the domain of ln
+question er23
+f(x) := ln(x) - 2000x
+answer len(localmaxima(f))
+end
+
+# TRUE: 4 | e | ln(x - 3) has no value at 2.5, but ln(x - 1) > 0 there; the greatest x is 4
+question er24
+var x in [0, 4]
+given any(ln(x - j) > 0 for j in 1..3)
+find m = max x
+answer m
+end
+
+# TRUE: 2.5 | e | only j = 1 counts for x < 3, the others have no value there
+question er25
+var x in [0, 5/2]
+given any(ln(x - j) > 0 for j in 1..3)
+find m = max x
+answer m
+end
+
+# TRUE: REFUSE | e | wrong number of arguments of a built-in function under a condition
+question er26
+var k in 1..5
+given k < 3 or C(k) = 2
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | a condition whose limit cannot be decided must not be dropped as no solution
+question er27
+var x in [0, 3]
+given x^2 = 4
+given limit(sin(1/t), t, 0) < x
+find s = solutions x
+answer len(s)
+end
+
+# TRUE: 0 | e | floor(2) is 2, not 1
+question er28
+var x in [0, 3]
+given x^2 = 4
+given floor(x) = 1
+find c = count x
+answer c
+end
+
+# TRUE: 1 | e | floor(2) is 2
+question er29
+var x in [0, 3]
+given x^2 = 4
+given floor(x) = 2
+find c = count x
+answer c
+end
+
+# TRUE: 0 | e | floor(sqrt(2)^2) is 2: x^2 < 2 and x^2 = 2 exclude each other
+question er30
+var x in [0, 3]
+given x^2 = 2
+given floor(x^2) < 2
+find c = count x
+answer c
+end
+
+# TRUE: 0 | e | sgn(0) is 0
+question er31
+var x in [-1, 1]
+given x^3 = 0
+given sgn(x) = 1
+find c = count x
+answer c
+end
+
+# TRUE: 0 | e | both 2 and -2 give rank 1
+question er32
+var x in [-3, 3]
+given x^2 = 4
+given rank([[x, 2], [2, x]]) = 2
+find c = count x
+answer c
+end
+
+# TRUE: 2 | e | both 2 and -2 give rank 1
+question er33
+var x in [-3, 3]
+given x^2 = 4
+given rank([[x, 2], [2, x]]) = 1
+find c = count x
+answer c
+end
+
+# TRUE: 1 | e | sqrt(2) is far from a jump
+question er34
+var x in [-3, 3]
+given x^2 = 2
+given floor(x) = 1
+find c = count x
+answer c
+end
+
+# TRUE: 0 | e | floor(-sqrt(2)) = -2, floor(sqrt(2)) = 1
+question er35
+var x in [-3, 3]
+given x^2 = 2
+given floor(x) = 0
+find c = count x
+answer c
+end
+
+# TRUE: 1.5 | e | the only root of frac(x) = 1/2 in (1, 2)
+question er36
+var x in (1, 2)
+given frac(x) = 1/2
+find v = value x
+answer v
+end
+
+# Independent probes on swallowed errors (Quod-probes/errors, errors.flk sha256 bbf72e735550214)
+
+# TRUE: REFUSE | s | probe E1a: misspelt gcd in a given, integer var
+question sw1
+note probe E1a: misspelt gcd in a given, integer var
+var k in 1..30
+given gdc(k, 6) = 1
+find c = count k
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E1b: misspelt sqrt in a given, real var (twin of E1a)
+question sw2
+note probe E1b: misspelt sqrt in a given, real var (twin of E1a)
+var x in [0, 10]
+given sqr(x) = 2
+find c = count x
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E1c: unknown function in find max
+question sw3
+note probe E1c: unknown function in find max
+var k in 1..10
+given k > 5
+find m = max sqaure(k)
+answer m
+integer
+end
+
+# TRUE: REFUSE | s | probe E1d: misspelt isprime in a count comprehension
+question sw4
+note probe E1d: misspelt isprime in a count comprehension
+answer count(k for k in 1..20 if isprim(k))
+integer
+end
+
+# TRUE: REFUSE | s | probe E1e: unknown function in area2
+question sw5
+note probe E1e: unknown function in area2
+answer area2(y <= sinn(x), x, 0, 3, y, 0, 1)
+integer
+end
+
+# TRUE: REFUSE | s | probe E1f: unknown function in a limit
+question sw6
+note probe E1f: unknown function in a limit
+answer limit(sine(x)/x, x, 0)
+integer
+end
+
+# TRUE: REFUSE | s | probe E2a: gcd with one argument, integer var
+question sw7
+note probe E2a: gcd with one argument, integer var
+var k in 1..30
+given gcd(k) = 1
+find c = count k
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E2b: log2 with two arguments, real var (twin of E2a)
+question sw8
+note probe E2b: log2 with two arguments, real var (twin of E2a)
+var x in [1, 10]
+given log2(x, 3) = 1
+find c = count x
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E2c: C with three arguments in a sum
+question sw9
+note probe E2c: C with three arguments in a sum
+answer sum(C(5, k, 1) for k in 0..5)
+integer
+end
+
+# TRUE: REFUSE | s | probe E2d: roots without its variable
+question sw10
+note probe E2d: roots without its variable
+answer len(roots(x^2 - 4))
+integer
+end
+
+# TRUE: REFUSE | s | probe E3a: divisors(k) = 4 instead of len(divisors(k)) = 4, integer var
+question sw11
+note probe E3a: divisors(k) = 4 instead of len(divisors(k)) = 4, integer var
+var k in 1..30
+given divisors(k) = 4
+find c = count k
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E3b: real var compared with a list (twin of E3a)
+question sw12
+note probe E3b: real var compared with a list (twin of E3a)
+var x in [0, 5]
+given x > [1, 2]
+find c = count x
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E3c: list comparison in a given before find max
+question sw13
+note probe E3c: list comparison in a given before find max
+var k in 1..10
+given divisors(k) >= 2
+find m = max k
+answer m
+integer
+end
+
+# TRUE: REFUSE | s | probe E4a: undefined n in a given, integer var
+question sw14
+note probe E4a: undefined n in a given, integer var
+var k in 1..10
+given k + n > 5
+find c = count k
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E4b: undefined a in a given, real var (twin of E4a)
+question sw15
+note probe E4b: undefined a in a given, real var (twin of E4a)
+var x in [0, 1]
+given x^2 = a
+find c = count x
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E4c: undefined j in a sum
+question sw16
+note probe E4c: undefined j in a sum
+answer sum(j for k in 1..5)
+integer
+end
+
+# TRUE: REFUSE | s | probe E4d: undefined c in area2
+question sw17
+note probe E4d: undefined c in area2
+answer area2(y <= x + c, x, 0, 1, y, 0, 1)
+integer
+end
+
+# TRUE: REFUSE | s | probe E5a: boolean added to a number, integer comprehension
+question sw18
+note probe E5a: boolean added to a number, integer comprehension
+answer count(k for k in 1..10 if (k > 3) + 1 = 2)
+integer
+end
+
+# TRUE: REFUSE | s | probe E5b: boolean times a number in a given, real var (twin of E5a)
+question sw19
+note probe E5b: boolean times a number in a given, real var (twin of E5a)
+var x in [0, 2]
+given (x > 1)*x = 3/2
+find c = count x
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E5c: summing booleans
+question sw20
+note probe E5c: summing booleans
+answer sum((k > 2) for k in 1..5)
+integer
+end
+
+# TRUE: 0 | s | probe E6a: (k^2 - 9)/(k - 3) = 6: the only candidate k = 3 has no value, so the count is a true 0
+question sw21
+note probe E6a: (k^2 - 9)/(k - 3) = 6: the only candidate k = 3 has no value, so the count is a true 0
+var k in 0..10
+given (k^2 - 9)/(k - 3) = 6
+find c = count k
+answer c
+integer
+end
+
+# TRUE: 0 | s | probe E6b: real twin of E6a
+question sw22
+note probe E6b: real twin of E6a
+var x in [0, 10]
+given (x^2 - 9)/(x - 3) = 6
+find c = count x
+answer c
+integer
+end
+
+# TRUE: 7 | s | probe E6c: 1/(k - 3) > 0 over 1..10: k = 3 excluded
+question sw23
+note probe E6c: 1/(k - 3) > 0 over 1..10: k = 3 excluded
+var k in 1..10
+given 1/(k - 3) > 0
+find c = count k
+answer c
+integer
+end
+
+# TRUE: 0 | s | probe E6d: guarded sum: the term at k = 3 is filtered out
+question sw24
+note probe E6d: guarded sum: the term at k = 3 is filtered out
+answer sum(1/(k - 3) for k in 1..5 if k != 3)
+integer
+end
+
+# TRUE: REFUSE | s | probe E6e: unguarded sum: one term has no value, so the sum has none
+question sw25
+note probe E6e: unguarded sum: one term has no value, so the sum has none
+answer sum(1/(k - 3) for k in 1..5)
+integer
+end
+
+# TRUE: 2 | s | probe E6f: min of k^2 + 1/k^2, integer var: k = 0 excluded
+question sw26
+note probe E6f: min of k^2 + 1/k^2, integer var: k = 0 excluded
+var k in -3..3
+find m = min k^2 + 1/k^2
+answer m
+integer
+end
+
+# TRUE: 2 | s | probe E6g: real twin of E6f
+question sw27
+note probe E6g: real twin of E6f
+var x in [-3, 3]
+find m = min x^2 + 1/x^2
+answer m
+integer
+end
+
+# TRUE: 2 | s | probe E6h: 0/0 limit (the point itself has no value)
+question sw28
+note probe E6h: 0/0 limit (the point itself has no value)
+answer limit((x^2 - 1)/(x - 1), x, 1)
+integer
+end
+
+# TRUE: 4 | s | probe E7a: sqrt(k) < 2 over -5..5: negative k excluded
+question sw29
+note probe E7a: sqrt(k) < 2 over -5..5: negative k excluded
+var k in -5..5
+given sqrt(k) < 2
+find c = count k
+answer c
+integer
+end
+
+# TRUE: 1 | s | probe E7b: real twin: sqrt(x) = 3 - x over [-5, 5]
+question sw30
+note probe E7b: real twin: sqrt(x) = 3 - x over [-5, 5]
+var x in [-5, 5]
+given sqrt(x) = 3 - x
+find c = count x
+answer c
+integer
+end
+
+# TRUE: 5 | s | probe E7c: log(k) >= 0 over -3..5: k <= 0 excluded
+question sw31
+note probe E7c: log(k) >= 0 over -3..5: k <= 0 excluded
+var k in -3..5
+given log(k) >= 0
+find c = count k
+answer c
+integer
+end
+
+# TRUE: 0.5707963267948966 | s | probe E7d: area under asin over x in [-2, 2]
+question sw32
+note probe E7d: area under asin over x in [-2, 2]
+answer area2(y <= asin(x), x, -2, 2, y, 0, 2)
+options pi/2 - 1 | pi - 2 | pi/2 | 1
+end
+
+# TRUE: 1.6094379124341003 | s | probe E7e: max of log(x) over [-5, 5]
+question sw33
+note probe E7e: max of log(x) over [-5, 5]
+var x in [-5, 5]
+find m = max log(x)
+answer m
+options log(5) | 5 | log(10) | 0
+end
+
+# TRUE: REFUSE | s | probe E8a: log(-k) > 0 over 1..10: no candidate has a value
+question sw34
+note probe E8a: log(-k) > 0 over 1..10: no candidate has a value
+var k in 1..10
+given log(-k) > 0
+find c = count k
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E8b: real twin: sqrt(-x) = 1 over [1, 5]
+question sw35
+note probe E8b: real twin: sqrt(-x) = 1 over [1, 5]
+var x in [1, 5]
+given sqrt(-x) = 1
+find c = count x
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E8c: 1/(k - k) = 1: zero denominator at every point
+question sw36
+note probe E8c: 1/(k - k) = 1: zero denominator at every point
+var k in 1..10
+given 1/(k - k) = 1
+find c = count k
+answer c
+integer
+end
+
+# TRUE: REFUSE | s | probe E8d: sum whose every term has no value
+question sw37
+note probe E8d: sum whose every term has no value
+answer sum(sqrt(-k) for k in 1..3)
+integer
+end
+
+# TRUE: REFUSE | e | a truth value is not a number
+question er40
+var k in 1..5
+given (k > 2) = 1
+find c = count k
+answer c
+end
+
+# TRUE: REFUSE | e | min of one number
+question er41
+var k in 1..5
+given min(k) = 1
+find c = count k
+answer c
+end
+
+# TRUE: 0 | e | the first condition holds for every k but 4, the second only for 4
+question er42
+var k in 1..5
+given (k - 4)/(k - 4) = 1
+given k = 4
+find c = count k
+answer c
+end
+
+# TRUE: 1 | e | sin(x)/x = 0 at pi; the pole of 1/x is far away
+question er43
+var x in [1, 4]
+given sin(x)/x = 0
+find c = count x
+answer c
+end
+
+# TRUE: REFUSE | e | (x^2 - 2)/(x - sqrt(2)) = 2sqrt(2) holds nowhere
+question er44
+var x in [0, 4]
+given (x^2 - 2)/(x - sqrt(2)) = 2*sqrt(2)
+find v = value x
+answer v
+end
+
+# TRUE: REFUSE | e | sqrt(5 - x) is no polynomial, and beyond 5 it has no real value to check with
+question er45
+answer coeffs(sqrt(5/2 - x), x, 0, 5/2, 10)
+end
+
+# TRUE: false | e | is the least solution greater than 2? It is 2, which an enclosure cannot decide; the exact point x = 2 satisfies the condition, so min <= 2 (was REFUSE before that proof); never "None"
+question er46
+var x in [0, 5]
+given x^2 - 5x + 6 <= 0
+find m = min x
+answer m > 2
+end
+
+# TRUE: [1, false] | e | the same inside a list
+question er47
+var x in [0, 5]
+given x^2 - 5x + 6 <= 0
+find m = min x
+answer [1, m > 2]
+end
+
+# TRUE: [20, 21, 22, 23, 24] | v | log(0) has no value: 19 does not count, although an enclosure of k - 19 reaches past 0
+question er48
+var k in 6..24
+given log(k - 19) <= 3
+find s = solutions k
+answer s
+end
+
+# TRUE: 1 | v | the same with base 2 inside a filter: only 9 (8 has no value and is excluded first)
+question er49
+answer count(k for k in 6..12 if k > 8 and log(k - 8, 2) <= 1/2)
+end
+
+# TRUE: [20, 21, 22] | v | a negative power and a quotient at a pole: 19 does not count
+question er50
+var k in 19..22
+given 1/sqrt(k - 19) + pi >= 0
+find s = solutions k
+answer s
+end
+
+# TRUE: [19, 20, 21, 22] | v | the root of 0 is 0: 19 counts, also beside an irrational number
+question er51
+var k in 6..22
+given sqrt(k - 19) + pi >= 0
+find s = solutions k
+answer s
+end
+
+# TRUE: [40] | v | where the root is not real the condition does not hold; that is no error
+question er52
+var k in 7..64
+given sqrt(k - 40) < 1
+find s = solutions k
+answer s
+end
+
+# TRUE: REFUSE | e | 1/(k - k) has no value anywhere; another condition that is false first must not hide it
+question er53
+answer count(k for k in 4..35 if 1/(k - k) = 1 and isprime(k) and mod(k, 6) = 2)
+end
+
+# TRUE: REFUSE | e | a list compared with a number, hidden behind a condition that is false first
+question er54
+answer count(k for k in 8..45 if floor(k/2) = 3 and divisors(k) = 2)
+end
+
+# TRUE: 0 | v | a guard that is false everywhere is no mistake
+question er55
+answer count(k for k in 1..9 if k > 20 and k^2 < 5)
+end
+
+# TRUE: 0 | v | nor is an index behind a guard
+question er56
+answer count(w for w in [[1, 2], [3, 4]] if len(w) > 2 and w[2] = 1)
+end
+
+# TRUE: REFUSE | e | a complex number in place of a real one is still a mistake
+question er57
+var k in 1..5
+given i*k < 3
+find n = count k
+answer n
+end

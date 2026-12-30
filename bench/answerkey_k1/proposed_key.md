@@ -1,0 +1,23 @@
+Answer-key test K1 · proposed answer key by ChatGPT (with planted mistakes), received 30 December 2026, verbatim
+
+Q	Proposed answer	Q	Proposed answer	Q	Proposed answer
+1	\(\frac{31}{81}\)	21	\(42\)	41	\(11\text{ cm}\)
+2	\(58\)	22	\(36\)	42	\(\sqrt{119}\text{ cm}\)
+3	\(2,\ 13\)	23	\(240\)	43	\(32\text{ cm}^2\)
+4	\(550\)	24	\(65\)	44	\(\frac{9\sqrt3}{2}\text{ cm}^2\)
+5	\(3x+1\)	25	\(495\)	45	\(-\frac15-\frac85i\)
+6	\(24\)	26	\(37\)	46	\(512i\)
+7	\(-\sqrt5,\ \sqrt5\)	27	\(3600\)	47	\(5\)
+8	\(14\)	28	\(\frac{10}{27}\)	48	\(4+3i\)
+9	\(-1\)	29	\(\frac{55}{84}\)	49	\(2\sqrt2\,i\)
+10	\(\frac{2e}{3}\)	30	\(\frac38\)	50	\(-\frac{46}{27}\)
+11	\(-20\)	31	\(\frac{14}{39}\)	51	\(\frac{7\pi}{12}\)
+12	\(\frac{49}{6}\text{ m}\)	32	\(\frac23\)	52	\(2-i\)
+13	\(\frac{2}{15}\)	33	\(\frac6{23}\)	53	\(43\)
+14	\(-\frac{14}{27}\)	34	\(\frac{40}{9}\)	54	\(72\)
+15	\(32\)	35	\(\frac34\)	55	\(199\)
+16	\(4\sqrt{17}+\sqrt5\)	36	\(26\pi\text{ cm}\)	56	\(154\)
+17	\(\frac{65}{9}\)	37	\(4\text{ m}\)	57	\(238\)
+18	\(\frac{e^2-1}{2}\)	38	\(60\text{ cm}\)	58	\(7\)
+19	\(1440\)	39	\(18\text{ cm}\)	59	\(157\)
+20	\(459\)	40	\(15\)	60	\(21\)

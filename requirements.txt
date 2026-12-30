@@ -1,0 +1,4 @@
+# Required: fast certified linear algebra and exact arithmetic (quod/linalg.py and others).
+python-flint>=0.9
+# Optional: SymPy, for the independent re-check of solution sets (quod/setcheck.py). Without it they are engine-only.
+# sympy>=1.12

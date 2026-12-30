@@ -1,0 +1,297 @@
+"""Verify, don't search: certificates for proposed solutions.
+
+A candidate (from a `hint` line or the float proposer below) is UNTRUSTED. It is used only when this module
+proves that a box X holds exactly one solution of some of the equations, and finds that solution in it:
+  * the Krawczyk operator maps X strictly inside itself (existence and uniqueness for a square subsystem), and
+  * the solution satisfies every given: either an exact rational point at which all of them are exactly true,
+    or, when there is one equation per unknown, the small enclosure K of the root on which every other given is true.
+Completeness stays with the search (solve.Solver.leaves): every part of the domain outside the certified boxes
+is excluded or examined as before. A candidate that cannot be certified changes nothing.
+"""
+import math
+import time
+from fractions import Fraction
+from .interval import I
+from .evaluate import creal
+from .parse import parse_expr
+from . import attain
+
+PROPOSE_AT = 5000     # boxes searched before the float proposer is tried: short searches run as before
+MAX_HINTS = 32
+SECONDS = 2.0         # all certification of one search together: a bad hint must not use up the question's time
+STARTS = 48
+RADII = (1e-1, 1e-2, 1e-4, 1e-7, 1e-10, 1e-13)
+
+
+def _split(text):
+    out, depth, cur = [], 0, ''
+    for ch in text:
+        depth += (ch in '([') - (ch in ')]')
+        if ch == ',' and depth == 0:
+            out, cur = out + [cur], ''
+        else:
+            cur += ch
+    return out + [cur]
+
+
+def _number(e):
+    """A written number: literals with + - * / and small integer powers. Nothing is evaluated by the engine."""
+    if e[0] == 'num':
+        v = Fraction(e[1])
+    elif e[0] == 'neg':
+        v = -_number(e[1])
+    elif e[0] == 'bin':
+        a, b = _number(e[2]), _number(e[3])
+        if e[1] == '^':
+            if b.denominator != 1 or abs(b) > 64:
+                raise ValueError('power')
+            v = a ** int(b)
+        else:
+            v = {'+': a.__add__, '-': a.__sub__, '*': a.__mul__, '/': a.__truediv__}[e[1]](b)
+    else:
+        raise ValueError('not a number')
+    if v.numerator.bit_length() + v.denominator.bit_length() > 2000:
+        raise ValueError('too long')
+    return v
+
+
+def parse_hints(lines):
+    """`x = 1.5, y = -2/3` -> {name: Fraction}. A line that is not that is left out: a hint is never an error."""
+    out = []
+    for line in lines[:MAX_HINTS]:
+        try:
+            point = {}
+            for item in _split(line[:2000]):
+                name, value = item.split('=', 1)
+                point[name.strip()] = _number(parse_expr(value.strip()))
+            out.append(point)
+        except MemoryError:
+            raise
+        except Exception:
+            continue
+    return out
+
+
+class Certificates:
+    """The certified solutions of one integer case of a search: (unique box X, small enclosure of the root)."""
+
+    def __init__(self, solver, asg):
+        self.s, self.asg = solver, asg
+        self.found, self.points = [], []  # points: what was proposed, for a checkpoint to prove again
+        self.left = SECONDS
+
+    def add_all(self, points):
+        t0 = time.time()
+        mk = self.s.mk
+
+        def apart(mode):  # what a proposal raises or flags is not evidence about the answer
+            e = mk(mode)
+            e.flags = set()
+            return e
+        evs, self.s._evs = self.s._evs, []
+        self.s.mk = apart
+        try:
+            for p in points:
+                if time.time() - t0 > self.left:
+                    break
+                try:
+                    self.add(p)
+                except MemoryError:
+                    raise
+                except Exception:
+                    continue
+        finally:
+            self.s.mk, self.s._evs = mk, evs
+            self.left -= time.time() - t0
+
+    def add(self, point):
+        s = self.s
+        if s.newton is None or not s.reals or any(v.name not in point for v in s.reals):
+            return
+        if any(k in point and point[k] != v for k, v in self.asg.items()):
+            return
+        res, jac, used = s.newton
+        if len(used) != len(s.reals):
+            return
+        xs = [float(point[v.name]) for v in s.reals]
+        if not all(math.isfinite(x) for x in xs):
+            return
+        xs = self.polish(xs)
+        if any(all(X.lo <= x <= X.hi for X, x in zip(box, xs)) for box, _, _ in self.found):
+            return
+        exact = self.exact_point(point, xs)
+        for r in RADII:
+            at = xs if exact is None else [float(q) for q in exact]
+            X = [I(x - r * max(1.0, abs(x)), x + r * max(1.0, abs(x))) for x in at]
+            root = self.unique_root(X)
+            if root is None:
+                continue
+            if exact is not None:
+                if not all(b.lo < q < b.hi for b, q in zip(X, exact)):
+                    continue
+                root = [I.of(q) for q in exact]
+            elif not self.solves(root):
+                return
+            leaf = self.leaf(root)  # a region is skipped only if its root is handed to the search
+            if leaf and not any(all(p.lo <= q.hi and q.lo <= p.hi for p, q in zip(old, root)) for _, old, _ in self.found):
+                self.found.append((X, root, leaf))
+                self.points.append({k: str(Fraction(v)) for k, v in point.items()})
+            return
+
+    def env(self, box):
+        return dict(self.asg, **{v.name: x for v, x in zip(self.s.reals, box)})
+
+    def unique_root(self, X):
+        """K, strictly inside X and holding the only zero in X of a square subsystem; else None."""
+        s = self.s
+        res, jac, used = s.newton
+        ev = s.ev()
+        env = self.env(X)
+        names = [v.name for v in s.reals]
+        if not all(attain.continuous(ev, r, names, env) for r in res):
+            return None
+        K, unique = s.kraw_x(X, dict(self.asg))
+        if K is None or not unique or ev.flags & {'TESTED'}:
+            return None
+        for _ in range(4):
+            K2, _ = s.kraw_x(K, dict(self.asg))
+            if K2 is None:
+                return None
+            K = [I(max(a.lo, b.lo), min(a.hi, b.hi)) for a, b in zip(K, K2)]
+        return K
+
+    def solves(self, root):
+        """Is the root of the square system a solution: one equation per unknown, all else true on its enclosure."""
+        s = self.s
+        res = s.newton[0]
+        equations = [g for g in s.givens if g[0] == 'cmp' and g[1] == ['=']]
+        if not len(equations) == len(res) == len(s.reals) or any(r[0] == 'index' for r in res):
+            return False
+        if not self.inside(root):
+            return False
+        ev = s.ev()
+        env = self.env(root)
+        return all(ev.ev(g, dict(env)) is True for g in s.givens if g not in equations) and 'TESTED' not in ev.flags
+
+    def inside(self, box):
+        for v, x in zip(self.s.reals, box):
+            lo, hi = (x.lo, x.hi) if isinstance(x, I) else (x, x)
+            if not (v.lo <= lo and hi <= v.hi) or v.lo_open and lo <= v.lo or v.hi_open and hi >= v.hi:
+                return False
+        return True
+
+    def exact_point(self, point, xs):
+        """A rational point near the candidate (or the one written) at which every given is exactly true."""
+        names = [v.name for v in self.s.reals]
+        tries = [[point[n] for n in names]] + [[Fraction(x).limit_denominator(d) for x in xs] for d in (1000, 10 ** 6)]
+        for k, q in enumerate(tries):
+            q = [Fraction(v) for v in q]
+            if q in [list(map(Fraction, t)) for t in tries[:k]] or not self.inside(q):
+                continue
+            try:
+                env = dict(self.asg, **dict(zip(names, q)))
+                if all(self.s.mk('exact').ev(g, dict(env)) is True for g in self.s.givens):
+                    return q
+            except MemoryError:
+                raise
+            except Exception:
+                continue
+        return None
+
+    def restore(self, points):
+        """Certificates of a checkpoint are not believed: proved again. False if one cannot be (the search then starts afresh)."""
+        self.left = 60.0
+        self.add_all([{k: Fraction(v) for k, v in p.items()} for p in points])
+        self.left = SECONDS
+        return len(self.found) == len(points)
+
+    # ------------------------------------------------------------ float proposer (nothing here is trusted)
+    def step(self, xs):
+        res, jac, used = self.s.newton
+        ev = self.s.ev()
+        env = self.env([I(x) for x in xs])
+
+        def mid(e):
+            return I.of(creal(ev.ev(e, dict(env)))).mid
+        rows = [[mid(jac[i][j]) for j in range(len(xs))] + [mid(r)] for i, r in enumerate(res)]
+        n = len(xs)
+        for c in range(n):  # Gauss with partial pivoting; extra equations are taken where they help
+            k = max(range(c, len(rows)), key=lambda i: abs(rows[i][c]))
+            rows[c], rows[k] = rows[k], rows[c]
+            rows[c] = [v / rows[c][c] for v in rows[c]]
+            for i in range(len(rows)):
+                if i != c:
+                    rows[i] = [a - rows[i][c] * b for a, b in zip(rows[i], rows[c])]
+        return [rows[i][n] for i in range(n)]
+
+    def newton_from(self, xs, steps):
+        for _ in range(steps):
+            d = self.step(xs)
+            xs = [x - h for x, h in zip(xs, d)]
+            if not all(math.isfinite(x) and abs(x) < 1e15 for x in xs):
+                return None
+            if all(abs(h) <= 1e-14 * max(1.0, abs(x)) for x, h in zip(xs, d)):
+                return xs
+        return None
+
+    def polish(self, xs):
+        try:
+            return self.newton_from(list(xs), 8) or xs
+        except (ArithmeticError, ValueError, TypeError):
+            return xs
+        except Exception as ex:
+            if 'time limit' in str(ex):
+                raise
+            return xs
+
+    def numeric(self):
+        """Float Newton from a fixed low-discrepancy set of starts."""
+        s = self.s
+        if s.newton is None or not s.reals:
+            return []
+        t0, out = time.time(), []
+        evs = list(s._evs)
+        phi = (0.6180339887498949, 0.7548776662466927, 0.5698402909980532, 0.8191725133961645)
+        for k in range(STARTS):
+            if time.time() - t0 > self.left / 2:
+                break
+            xs = []
+            for j, v in enumerate(s.reals):
+                lo, hi = max(float(v.lo), -20.0), min(float(v.hi), 20.0)
+                if lo > hi:
+                    lo, hi = float(v.lo), float(v.lo) + 40 if math.isfinite(v.lo) else float(v.hi)
+                xs.append(lo + (hi - lo) * ((0.5 + (k + 1) * phi[j % 4] + j * 0.137) % 1.0))
+            try:
+                ev = s.mk('interval')
+                ev.flags = set()
+                keep, s.mk = s.mk, lambda mode, ev=ev: ev
+                try:
+                    root = self.newton_from(xs, 20)
+                finally:
+                    s.mk = keep
+            except MemoryError:
+                raise
+            except Exception:
+                continue
+            if root is not None and not any(all(abs(a - b) <= 1e-8 * max(1.0, abs(a)) for a, b in zip(root, o.values())) for o in out):
+                out.append({v.name: x for v, x in zip(s.reals, root)})
+        s._evs = evs
+        self.left -= time.time() - t0
+        return out
+
+    # ------------------------------------------------------------ for the search
+    def covers(self, box):
+        """Is this box inside a region whose only solution is certified already?"""
+        s = self.s
+        xs = [v.x_of(*c) for v, c in zip(s.reals, box)]
+        return any(all(X.lo <= x.lo and x.hi <= X.hi for X, x in zip(unique, xs)) for unique, _, _ in self.found)
+
+    def leaf(self, root):
+        """The root as a box in the search's own coordinates; None if it lies beyond the searched pieces."""
+        box = []
+        for v, x in zip(self.s.reals, root):
+            box.append(next((u for u in (v.u_of(p, *piece[2], x) for p, piece in enumerate(v.pieces)) if u), None))
+        return None if None in box else tuple(box)
+
+    def leaves(self):
+        return [(leaf, 'edge') for _, _, leaf in self.found]

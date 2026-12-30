@@ -1,0 +1,422 @@
+question Q01
+note sum of 1/a^2 + 1/b^2 over the two roots of t^2 - 7t + 9, which are distinct and nonzero
+rs := realroots(t^2 - 7t + 9, t)
+var a, b in [-20, 20]
+given a^2 - 7a + 9 = 0
+given b^2 - 7b + 9 = 0
+given a < b
+find v = value 1/a^2 + 1/b^2
+answer v
+end
+
+question Q02
+note two-digit number with tens digit d and units digit u
+var d in 1..9
+var u in 0..9
+given 10u + d = 10d + u + 27
+given d^2 + u^2 = 89
+find s = solutions 10d + u
+answer s
+end
+
+question Q03
+var x in R
+given sqrt(9x - 17) = x - 3
+find s = solutions x
+answer s
+end
+
+question Q04
+note AP with first term a and difference d; terms count from 1
+var a, d in R
+given sum(a + (n - 1)*d for n in 3..9) = 98
+given a + 10d = 29
+find v = value ap_sum(a, d, 20)
+answer v
+end
+
+question Q05
+note the remainder on division by a quadratic is p x + q; it agrees with P at x = 2 and x = -3
+var p, q in R
+given 2p + q = 7
+given -3p + q = -8
+find vp = value p
+find vq = value q
+answer [vp, vq]
+end
+
+question Q06
+note y = 12/x, x > 0
+var x, y in (0, inf)
+given x*y = 12
+find m = min 3x + 4y
+answer m
+end
+
+question Q07
+var x in R
+given x^3 - 4x^2 = 5x - 20
+find s = solutions x
+answer s
+end
+
+question Q08
+note for each k, count k whose quadratic x^2 - (k+2)x + 2k has two different positive roots
+note restated by hand: distinct real roots means discriminant > 0; both positive means sum k+2 > 0 and product 2k > 0
+answer count(k for k in 1..14 if (k + 2)^2 - 8k > 0 and k + 2 > 0 and 2k > 0)
+expect integer, nonnegative
+end
+
+question Q09
+note put x = 3 and x = 1/3 into the identity; u = f(3), w = f(1/3)
+var u, w in R
+given u + 2w = 3*3 + 4
+given w + 2u = 3*(1/3) + 4
+find v = value u
+answer v
+end
+
+question Q10
+f(x) := x^2*ln(x)
+note the tangent at x = e meets y = 0 at X
+var X in R
+given f(e) + f'(e)*(X - e) = 0
+find v = value X
+answer v
+end
+
+question Q11
+answer limit((sin(5x) - 5sin(x))/x^3, x, 0)
+end
+
+question Q12
+note distance is the integral of |v|; v changes sign at t = 1 and t = 4
+answer integral(abs((t - 1)*(t - 4)), t, 0, 5)
+end
+
+question Q13
+answer integral(exp(x)/(2 + exp(x))^2, x, 0, ln(3))
+end
+
+question Q14
+note implicit differentiation: F = x^2 + x y + 2 y^2 - 8 = 0; p = y', q = y''
+note restated by hand: differentiate once: 2x + y + x p + 4y p = 0; twice: 2 + 2p + x q + 4p^2 + 4y q = 0, at (2, 1)
+var p, q in R
+given 2*2 + 1 + 2p + 4*1*p = 0
+given 2 + 2p + 2q + 4p^2 + 4*1*q = 0
+find v = value q
+answer v
+end
+
+question Q15
+note corners (x, 12 - x^2) and (-x, 12 - x^2) with x > 0 and 12 - x^2 > 0
+var x in [0, 4]
+given 12 - x^2 >= 0
+find m = max 2x*(12 - x^2)
+answer m
+end
+
+question Q16
+F(x) := integral(sqrt(1 + t^2), t, x, x^2)
+note restated by hand: by the fundamental theorem F'(x) = sqrt(1 + x^4)*2x - sqrt(1 + x^2), at x = 2
+answer sqrt(1 + 2^4)*2*2 - sqrt(1 + 2^2)
+check abs(ANS - (F(2 + 1/1000) - F(2 - 1/1000))*500) < 1/1000
+end
+
+question Q17
+f(x) := x^3 - 3x + 5
+note the normal at x = 2 has slope -1/f'(2); at x = 0 its height is Y
+var Y in R
+given Y = f(2) - (0 - 2)/f'(2)
+find v = value Y
+answer v
+end
+
+question Q18
+answer integral(x*exp(x), x, 0, 2)/2
+end
+
+question Q19
+note books 0..6, the poetry ones are 0, 1, 2; no two of them next to each other
+answer count(w for w in permutations(0..6) if not adjacent(w, 0, 1) and not adjacent(w, 0, 2) and not adjacent(w, 1, 2))
+expect integer, nonnegative
+end
+
+question Q20
+answer count(n for n in 1000..9999 if count(k for k in 0..3 if mod(floor(n/10^k), 10) = 7) = 2)
+expect integer, nonnegative
+end
+
+question Q21
+note a route is the set of 5 of the 11 steps that go north; after s steps with h north steps the point is (s - h, h)
+note (2,2) is after 4 steps with 2 north; (4,3) is after 7 steps with 3 north
+answer count(S for S in subsets(1..11, 5) if count(k for k in S if k <= 4) != 2 and count(k for k in S if k <= 7) != 3)
+expect integer, nonnegative
+end
+
+question Q22
+note seats 1..10; chosen seats pairwise not adjacent, and seat 1 or seat 10 is chosen
+answer count(S for S in subsets(1..10, 3) if all(abs(p - q) != 1 for p in S for q in S) and (1 in S or 10 in S))
+expect integer, nonnegative
+end
+
+question Q23
+note letters B, A, L, L, O, O, N; place the two Ls at positions p < q with q - p = 3, then fill the other five places with B, A, O, O, N
+answer count(P for P in subsets(0..6, 2) if abs(P[1] - P[0]) = 3)*fact(5)/fact(2)
+expect integer, nonnegative
+end
+
+question Q24
+note persons 0..5 seniors, 6..10 juniors
+answer count(S for S in subsets(0..10, 4) if count(k for k in S if k >= 6) >= 2)
+expect integer, nonnegative
+end
+
+question Q25
+note vertices 0..11 in order on a circle; diagonals cross inside iff their four ends are distinct and interleave
+note each set of 4 vertices a<b<c<d gives exactly one crossing pair (ac, bd); count those pairs
+D := list(p for p in subsets(0..11, 2) if p[1] - p[0] > 1 and p[1] - p[0] < 11)
+answer count(P for P in subsets(D, 2) if (P[0][0] < P[1][0] and P[1][0] < P[0][1] and P[0][1] < P[1][1]) or (P[1][0] < P[0][0] and P[0][0] < P[1][1] and P[1][1] < P[0][1]))
+expect integer, nonnegative
+end
+
+question Q26
+answer count(a for a in 1..24 for b in 1..24 if a < b and b < 24 - a - b)
+expect integer, nonnegative
+end
+
+question Q27
+note fix Jo at seat 0 (rotations are the same); the other 7 people fill seats 1..7; person 0 is Sam; Sam is not at seat 1 or 7
+answer count(w for w in permutations(0..6) if w[0] != 0 and w[6] != 0)
+expect integer, nonnegative
+end
+
+question Q28
+S := tuples(1..6, 2)
+A := list(w for w in S if w[0] + w[1] >= 9)
+B := list(w for w in S if mod(w[0]*w[1], 2) = 0)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question Q29
+note tokens 0..3 gold, 4..6 silver, 7..8 copper
+col(t) := cases(t <= 3, 0, t <= 6, 1, 2)
+S := subsets(0..8, 3)
+A := list(w for w in S if len(set(list(col(t) for t in w))) = 2)
+answer prob_of(A, S)
+expect probability
+end
+
+question Q30
+note p = probability Asha wins from the start: she wins at once (1/6), or both miss (5/6 * 4/6) and it starts again
+var p in [0, 1]
+given p = 1/6 + (5/6)*(4/6)*p
+find v = value p
+answer v
+expect probability
+end
+
+question Q31
+S := subsets(0..12, 2)
+A := list(w for w in S if abs(w[0] - w[1]) >= 5)
+answer prob_of(A, S)
+expect probability
+end
+
+question Q32
+note faces are (card, side): card 0 has star on both sides, card 1 only on side 0, card 2 none
+S := tuples(0..5, 1)
+note face f belongs to card floor(f/2); faces 0, 1, 2 carry a star
+B := list(w for w in S if w[0] <= 2)
+A := list(w for w in B if floor(w[0]/2) = 0)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question Q33
+note 2*3*4 = 24 equally likely outcomes: light 1 red if a = 0 of 0..1, light 2 red if b < 2 of 0..2, light 3 red if c < 3 of 0..3
+S := list([a, b, c] for a in 0..1 for b in 0..2 for c in 0..3)
+reds(w) := count(k for k in 1..1 if w[0] = 0) + count(k for k in 1..1 if w[1] < 2) + count(k for k in 1..1 if w[2] < 3)
+B := list(w for w in S if reds(w) >= 1)
+A := list(w for w in B if reds(w) = 1)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question Q34
+note the red positions are a random 5-subset of 9 places; the number of runs is 1 + number of adjacent places of different colour
+runs(R) := 1 + count(k for k in 0..7 if (k in R) != (k + 1 in R))
+S := subsets(0..8, 5)
+answer sum(runs(R) for R in S)/len(S)
+end
+
+question Q35
+note transferred red with prior 3/5: B then has 2 red of 6; transferred blue 2/5: B has 1 red of 6
+answer bayes([3/5, 2/5], [2/6, 1/6], 0)
+expect probability
+end
+
+question Q36
+note half chord 12, distance 5
+var r in (0, inf)
+given r^2 = 12^2 + 5^2
+find v = value 2pi*r
+answer v
+end
+
+question Q37
+note inradius = area / semiperimeter, Heron
+s := (13 + 14 + 15)/2
+answer sqrt(s*(s - 13)*(s - 14)*(s - 15))/s
+end
+
+question Q38
+note altitude h splits hypotenuse 25 into 9 and 16; h^2 = 9*16; legs by Pythagoras
+var h, a, b in (0, inf)
+given h^2 = 9*16
+given a^2 = h^2 + 9^2
+given b^2 = h^2 + 16^2
+find v = value a + b + 25
+answer v
+end
+
+question Q39
+note trapezium of height 1, width at height t is 10 + 16t measured from the short side; the area below height t is half the total
+var t in [0, 1]
+given 10t + 8t^2 = (10 + 26)/4
+find v = value 10 + 16t
+answer v
+end
+
+question Q40
+note centre (r, r), radius r, through (6, 3)
+var r in (0, inf)
+given (6 - r)^2 + (3 - r)^2 = r^2
+find m = max r
+answer m
+end
+
+question Q41
+note cyclic quadrilateral: Ptolemy AC*BD = AB*CD + BC*DA. Check the data: angles at B and D subtending AC must be supplementary
+given (5^2 + 7^2 - 10^2)/(2*5*7) + (10^2 + 8^2 - 10^2)/(2*10*8) = 0
+answer (5*8 + 7*10)/10
+end
+
+question Q42
+note arc length 12*5pi/6 = 2 pi r; slant 12
+var r, h in (0, inf)
+given 2pi*r = 12*(150*pi/180)
+given h^2 + r^2 = 12^2
+find v = value h
+answer v
+end
+
+question Q43
+note A(0,0), B(12,0), C(12,8), D(0,8); E mid BC; F on CD with FD = 2 CF, so CF = 4
+answer area3([0, 0], [12, 4], [8, 8])
+end
+
+question Q44
+note the vertex is the origin; midpoints of the edges along the axes
+a := [3, 0, 0]
+b := [0, 3, 0]
+c := [0, 0, 3]
+answer norm(cross(b - a, c - a))/2
+end
+
+question Q45
+answer (3 - 2i)/(1 + 2i)
+end
+
+question Q46
+answer (1 + i)^18
+end
+
+question Q47
+note minimum of |z - (-5 + 4i)| over the circle centre 3 - 2i radius 5
+var x, y in [-20, 20]
+given (x - 3)^2 + (y + 2)^2 = 25
+find m = min sqrt((x + 5)^2 + (y - 4)^2)
+answer m
+end
+
+question Q48
+var a, b in R
+given re(a + b*i + 2conj(a + b*i)) = 12
+given im(a + b*i + 2conj(a + b*i)) = 3
+find va = value a
+find vb = value b
+answer va + vb*i
+end
+
+question Q49
+note z = a + bi with b > 0 and z^4 = -16
+var a, b in [-5, 5]
+given b > 0
+given a^4 - 6a^2*b^2 + b^4 = -16
+given 4a^3*b - 4a*b^3 = 0
+find s = solutions [a, b]
+answer s
+end
+
+question Q50
+note z + 1/z = w; z^3 + 1/z^3 = w^3 - 3w
+note restated by hand: (z + 1/z)^3 = z^3 + 1/z^3 + 3(z + 1/z)
+w := 2/3
+answer w^3 - 3w
+end
+
+question Q51
+note principal argument, C32
+answer arg((-sqrt(3) + i)*(1 + i))
+end
+
+question Q52
+note roots z = a + bi of z^2 - (5 + i)z + 8 + i = 0
+var a, b in [-20, 20]
+given a^2 - b^2 - 5a + b + 8 = 0
+given 2a*b - a - 5b + 1 = 0
+find s = solutions [a, b]
+answer s
+end
+
+question Q53
+answer mod(7^123, 100)
+end
+
+question Q54
+note a multiple of 18 with 12 divisors, least one
+answer min(n for n in 1..2000 if mod(n, 18) = 0 and len(divisors(n)) = 12)
+end
+
+question Q55
+answer count(n for n in 1..1000 if (mod(n, 6) = 0) != (mod(n, 15) = 0))
+expect integer, nonnegative
+end
+
+question Q56
+note trailing zeros of n! = sum of floor(n/5^k); n well below 500 is enough as floor(500/5) = 100 > 37
+z(n) := floor(n/5) + floor(n/25) + floor(n/125)
+answer max(n for n in 1..500 if z(n) = 37)
+end
+
+question Q57
+note both are multiples of 14 and divide 840
+answer min(a + b for a in 1..840 for b in 1..840 if mod(a, 14) = 0 and mod(b, 14) = 0 and gcd(a, b) = 14 and lcm(a, b) = 840)
+end
+
+question Q58
+note 1/a + 1/b = 1/12 gives b = 12a/(a - 12) with a > 12; a <= b gives a <= 24
+answer count(a for a in 13..24 if mod(12a, a - 12) = 0 and 12a/(a - 12) >= a)
+expect integer, nonnegative
+end
+
+question Q59
+answer min(n for n in 1..1000 if mod(n, 5) = 2 and mod(n, 7) = 3 and mod(n, 9) = 4)
+end
+
+question Q60
+note 756 n is a perfect cube; search n up to 2000
+answer min(n for n in 1..2000 if any(c^3 = 756n for c in 1..120))
+end

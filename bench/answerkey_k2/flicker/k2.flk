@@ -1,0 +1,534 @@
+T(n, x) := n*sum((-2)^k*fact(n + k - 1)/(fact(n - k)*fact(2k))*(1 - x)^k for k in 0..n)
+
+question Q01
+note restated by hand: a 7-subset of 0..31 with no two linearly adjacent is s_i = c_i + i for one 7-subset c of 0..25; cyclic adjacency adds only the pair (31, 0). Distance-4 pairs are the elements x with x+4 mod 32 also in S (each pair once)
+ok(s) := not (s[0] = 0 and s[6] = 31) and mod(sum(s), 13) = 6 and sum(1 for x in s if mod(x + 4, 32) in s) = 2
+answer count(1 for c in subsets(0..25, 7) if ok(list(c[i] + i for i in 0..6)))
+end
+
+question Q02
+note restated by hand: x = cos t, t in [0, pi] covers [-1, 1], and T_n(x) = cos(n t)
+var t in [0, pi]
+find v = max cos(13t) - 137/100*abs(cos(7t) - 1/3)
+answer v
+end
+
+question Q03
+var t in [0, pi]
+given log(1 + 2cos(17t) + cos(9t), 1 + cos(17t)) = 2
+find c = count t
+answer c
+end
+
+question Q03B
+note restated by hand: log_b(a) = 2 holds exactly when b > 0, b != 1 and a = b^2 (then a > 0); a - b^2 = cos(9t) - cos(17t)^2
+var t in [0, pi]
+given 1 + cos(17t) > 0
+given cos(17t) != 0
+given cos(9t) - cos(17t)^2 = 0
+find c = count t
+answer c
+end
+
+question Q04
+n := 800
+l := 16^n/C(2n, n)^2
+r := n + 1/4 + 1/(32n) - 1/(128n^2) - 5/(2048n^3)
+note l is the left side times pi
+answer [l < pi*r, l > pi*r]
+end
+
+question Q05
+P(x) := (x^4 - 5x^2 + 3)^2*(x^5 - 5x^3 + 4x + 1)
+answer countroots(P'(x), x, -103/50, 2) - cases(P'(2) = 0, 1, 0)
+end
+
+question Q06
+d := [15,15,15,14,14,13,13,13,11,11,10,10,9,4,4,3,2,2]
+note Erdos-Gallai decides whether a simple graph with these degrees exists
+given mod(sum(d), 2) = 0
+given all(sum(d[i] for i in 0..k - 1) <= k*(k - 1) + sum(min(d[i], k) for i in k..17) for k in 1..18)
+answer sum(d[i]*(d[i] - 1)/2 for i in 0..17)
+end
+
+question Q07
+var x in [-4, 4]
+given sqrt(x^2 - 2x - 1 + sqrt(x^4 + 2x^3 - 3x^2 - 2x + 8)) = x^3 - 3x + 1
+find s = solutions x
+answer [len(s), sum(s)]
+end
+
+question Q08
+note restated by hand: -a < 5a forces a > 0; the form is at least (31/20)a^2 and (31/8)b^2, so a <= 284 and |b| <= 180
+answer count(1 for a in 1..284 for b in -180..180 if 0 < 2a^2 + 3a*b + 5b^2 and 2a^2 + 3a*b + 5b^2 <= 125000 and mod(3a - 5b - 4, 17) = 0 and -a < 2b and 2b <= 5a and gcd(a, b) = 1)
+end
+
+question Q09
+l := 57278318938786/256703615955295
+answer [l < exp(-3/2), l > exp(-3/2)]
+end
+
+question Q10
+note restated by hand: between the jumps (multiples of 1/17, 1/29, 1/43, 1/61) the slope is 3*17 - 4*29 + 5*43 - 2*61 - 2x = 28 - 2x > 0, so the supremum is the largest left limit at a jump or at 1, and it is attained only if f at some jump or 0 equals it
+B := set(k/m for m in [17, 29, 43, 61] for k in 1..m)
+lf(m, x) := cases(frac(m*x) = 0, 1, frac(m*x))
+L(x) := 3lf(17, x) - 4lf(29, x) + 5lf(43, x) - 2lf(61, x) - x^2
+f(x) := 3frac(17x) - 4frac(29x) + 5frac(43x) - 2frac(61x) - x^2
+s := max(L(b) for b in B)
+answer [s, any(f(b) >= s for b in B if b < 1) or f(0) >= s]
+end
+
+question Q11
+answer countroots(10^18*(T(23, x) - 1) + 7x^3 - 4x + 1, x, -97/100, 1)
+end
+
+question Q12
+note restated by hand: sum over ordered 5-tuples of cycle lengths; each tuple stands for 23!/(5! * product of lengths) permutations, of which the fraction sum l(l-1)/(23*22) has 1 and 2 in one cycle
+ok(t) := sum(t) = 23 and count(1 for l in t if mod(l, 2) = 0) = 2
+answer sum(fact(23)/(fact(5)*prod(t))*(1 - sum(l*(l - 1) for l in t)/(23*22)) for t in tuples(2..8, 5) if ok(t))
+end
+
+question Q13
+ab := 522
+ac := 179
+ad := 1252
+bc := 1209
+bd := 193
+cd := 2088
+u := (ab + ac - bc)/2
+v := (ab + ad - bd)/2
+w := (ac + ad - cd)/2
+G := [[ab, u, v], [u, ac, w], [v, w, ad]]
+note the points exist in space exactly when this Gram matrix is positive semidefinite
+given ab*ac - u^2 > 0
+given det(G) >= 0
+given ab*ad - v^2 >= 0 and ac*ad - w^2 >= 0
+answer det(G)/(ab*ac - u^2)
+end
+
+question Q14
+l := 9881527843552324*ln(2)
+r := 6234549927241963*ln(3)
+note ln is increasing, so compare the logarithms
+answer [l < r, l > r]
+end
+
+question Q15
+note restated by hand: x = cos t, t in [0, pi]
+var t in [0, pi], y in [0, 1/2]
+find v = min (y - cos(8t))^2 + (cos(9t) - 1/5)^2 + (cos(t) - 1/4)^2/300
+answer v
+end
+
+question Q16
+p(x) := x^4 - 6x^2 + 1
+q(x) := x^3 - 3x + 1
+var x in [-5, 5]
+given ln(p(x))/ln(q(x)) = ln(q(x))/ln(p(x))
+find c = count x
+answer c
+end
+
+question Q16B
+note restated by hand: with p, q > 0 and both different from 1, the equation is ln(p)^2 = ln(q)^2, that is p = q or p*q = 1
+p(x) := x^4 - 6x^2 + 1
+q(x) := x^3 - 3x + 1
+var x in [-5, 5]
+given p(x) > 0 and q(x) > 0
+given p(x) != 1 and q(x) != 1
+given (p(x) - q(x))*(p(x)*q(x) - 1) = 0
+find c = count x
+answer c
+end
+
+question Q17
+u(x) := x^3 - 3x + 2
+e1(x) := (1 + u(x))^32 - 16(1 + u(x)^2)^16 + 32(1 - u(x))^16 - 17
+answer countroots(e1(x), x, -2, 2) - cases(e1(2) = 0, 1, 0)
+end
+
+question Q18
+note restated by hand: a string up to rotation and reflection is its cycle of 8 zero-gaps (each 1..4, sum 16) up to the dihedral group; the string has a rotational symmetry exactly when the gap cycle has. Count the smallest code in each aperiodic class
+code(g, r, s) := sum(g[mod(r + s*i, 8)]*5^(7 - i) for i in 0..7)
+ok(g) := sum(g) = 16 and count(1 for x in g if x = 3) = 2 and all(code(g, r, 1) != code(g, 0, 1) for r in 1..7) and all(code(g, 0, 1) <= code(g, r, 1) and code(g, 0, 1) <= code(g, r, -1) for r in 0..7)
+answer count(1 for g in tuples(1..4, 8) if ok(g))
+end
+
+question Q19
+var x in [-2, 1.52]
+find v = max x/10^7 - (x^3 - 3x + 1)^2/(1 + x^2)
+answer v
+end
+
+question Q20
+note the conditions repeat with period lcm(143, 221, 187) = 2431
+ok(m) := (mod(m - 136, 143) = 0 or mod(m + 136, 143) = 0) and (mod(m - 110, 221) = 0 or mod(m + 110, 221) = 0) and (mod(m - 161, 187) = 0 or mod(m + 161, 187) = 0)
+answer count(1 for m in 1..2431 if ok(m))
+end
+
+question Q21
+var x in [0, pi]
+given sin(18x)*tan(9x) = cos(12x)
+find c = count x
+answer c
+end
+
+question Q22
+l := 417124697663/284665061781
+r := cbrt(sqrt(2) + sqrt(3))
+answer [l < r, l > r]
+end
+
+question Q23
+note restated by hand: the recurrence is that of the monic Laguerre polynomials with alpha = 1; the closed form is checked against the recurrence for every n up to 48
+P(n, x) := sum((-1)^(n - k)*fact(n)/fact(k)*C(n + 1, n - k)*x^k for k in 0..n)
+given all(P(n, z) = (z - 2n)*P(n - 1, z) - n*(n - 1)*P(n - 2, z) for n in 2..48 for z in [3, 7/2, -5])
+given P(0, 3) = 1 and P(1, 3) = 1
+answer countroots(P(48, x) - 49P(47, x), x, 1/10, 67.80031103)
+end
+
+question Q25
+var x in [-6, 6]
+given sqrt(abs(x^3 - 7x + 6)) + sqrt(abs(x^3 - 4x)) = abs(x^2 - 4)
+find s = solutions x
+answer [len(s), s]
+end
+
+question Q26
+X := [-5, -3, -1, 0, 2, 4, 6, 7]
+Y := [63278, 2062, 230, 223, 677, 2195, 44281, 140343]
+c := linsolve(list(list(X[i]^j for j in 0..6) for i in 0..6), list(Y[i] for i in 0..6))
+given sum(c[j]*X[7]^j for j in 0..6) = Y[7]
+answer sum(c[j]*9^j for j in 0..6)
+end
+
+question Q27
+note restated by hand: x = cos t, t in [0, pi]
+var t in [0, pi]
+find v = max exp(-cos(t)/10)*(2 + cos(19t) + cos(11t))
+answer v
+end
+
+question Q28
+note restated by hand: f has no rational root, sign changes on a grid of step 1/100 are matched with the exact root count, and each change is bisected to the last integer k before it with exact arithmetic
+f(x) := x^7 - 9x^5 + 13x^3 - 3x + 1
+N := 10^14
+bis(lo, hi) := cases(hi - lo <= 1, lo, f(lo/N)*f(floor((lo + hi)/2)/N) > 0, bis(floor((lo + hi)/2), hi), bis(lo, floor((lo + hi)/2)))
+J := list(j for j in -300..299 if f(j/100)*f((j + 1)/100) < 0)
+given len(J) = countroots(f(x), x, -3, 3)
+b := concat(concat([-3N - 1], list(bis(j*N/100, (j + 1)*N/100) for j in J)), [3N])
+answer sum(b[i + 1] - b[i] for i in 0..len(b) - 2 if f((b[i] + 1)/N) < 0)
+end
+
+question Q29
+note restated by hand: 5 + 4cos(2 pi k/81), k = 0..80, are the eigenvalues of the circulant matrix with 5 on the diagonal and 2 on both cyclic neighbours, so the sum is the trace of its inverse
+A := list(list(cases(i = j, 5, mod(i - j, 81) = 1 or mod(j - i, 81) = 1, 2, 0) for j in 0..80) for i in 0..80)
+s := trace(inv(A))
+answer [s < 27, s > 27]
+end
+
+question Q30
+note restated by hand: choose the a_i going down from 37; a chosen n forbids n-1. g(n, k, s, q, o) counts ways to choose k numbers from 1..n with sum s, square sum q mod 11 and o odd ones
+g(n, k, s, q, o) := cases(k = 0, cases(s = 0 and q = 0 and o = 0, 1, 0), n < 2k - 1 or s < k^2 or s > k*(n - k + 1) or o < 0 or o > k, 0, g(n - 1, k, s, q, o) + g(n - 2, k - 1, s - n, mod(q - n^2, 11), o - mod(n, 2)))
+answer g(37, 8, 148, 7, 4)
+end
+
+question Q31
+g(a, x) := 1 + 100(x - a)^2
+F(x) := 1000/g(-3, x) + 999/g(-1, x) + 999/g(1, x) + 1000/g(3, x) + x/(g(-3, x)*g(-1, x)*g(1, x)*g(3, x))
+var x in [-4, 4]
+find m = max F(x)
+M := localmaxima(F, -4, 4)
+answer [M, list(F(z) for z in M), m]
+end
+
+question Q32
+var x in [-1, 1]
+given (T(18, x) - T(6, x))/(T(12, x) - 1) = 2x
+find c = count x
+answer c
+end
+
+question Q32B
+note restated by hand: roots of T18 - T6 - 2x(T12 - 1) where the denominator is not zero
+R := realroots(T(18, x) - T(6, x) - 2x*(T(12, x) - 1), x)
+S := realroots(T(12, x) - 1, x)
+answer [countroots(T(18, x) - T(6, x) - 2x*(T(12, x) - 1), x, -1, 1), R, S]
+end
+
+question Q33
+m := [1, 51/40, 775/40, 1353/40, 22699/40, 59481/40, 732834/40]
+H := list(list(m[i + j] for j in 0..3) for i in 0..3)
+note moments exist only if every principal minor of the Hankel matrix is nonnegative
+given all(det(list(list(H[i][j] for j in I) for i in I)) >= 0 for k in 1..4 for I in subsets(0..3, k))
+answer m[6] - m[3]^2
+end
+
+question Q34
+note restated by hand: both ends -sqrt(3)/2 and sqrt(3)/2 are tested exactly; the rational ends 866/1000 are just inside, and the strip between 866/1000 and 8661/10000 is counted to show it holds only the end root
+h(x) := T(15, x) + T(9, x) - T(6, x) - 1
+answer [countroots(h(x), x, -866/1000, 866/1000), countroots(h(x), x, 866/1000, 8661/10000), countroots(h(x), x, -8661/10000, -866/1000), h(sqrt(3)/2) = 0, h(-sqrt(3)/2) = 0]
+end
+
+question Q35
+l := 400897174516048314119/137894717593360
+r := 2^22*ln(2)
+answer [l < r, l > r]
+end
+
+question Q36
+answer sum(count(1 for a in ceil(41b/112)..ceil(37b/98) - 1 if gcd(a, b) = 1 and mod(a + b, 9) = 0 and (mod(a, 5) = 0 or mod(b, 7) = 0)) for b in 1..1700)
+end
+
+question Q37
+var x in [-1, 1]
+given sqrt(1 + T(13, x)) + sqrt(1 - T(9, x)) = 1 + 2x
+find s = solutions x
+answer [len(s), s]
+end
+
+question Q37B
+note restated by hand: x = cos t, t in [0, pi] is one to one
+var t in [0, pi]
+given sqrt(1 + cos(13t)) + sqrt(1 - cos(9t)) = 1 + 2cos(t)
+find s = solutions t
+answer [len(s), list(cos(z) for z in s)]
+end
+
+question Q38
+note restated by hand: the maximum is at a critical point or an end; the critical points are the roots of the derivative polynomial
+h(x) := T(17, x) - (x - 41/100)^2/10^8
+note candidates near the peak of T17 closest to 0.41
+R := realroots(h'(x), x, 1/10^15)
+var x in [-96/100, 96/100]
+find m = max h(x)
+answer [list(r for r in R if r > 0.4 and r < 0.5), list(h(r) for r in R if r > 0.4 and r < 0.5), m]
+end
+
+question Q39
+var t in 0..137
+given t = 225 - 137 - 171 - 163 + 96 + 108 + 103
+given 96 - t >= 0 and 108 - t >= 0 and 103 - t >= 0
+given 137 - 96 - 103 + t >= 0 and 171 - 96 - 108 + t >= 0 and 163 - 108 - 103 + t >= 0
+find v = value 96 + 108 + 103 - 3t
+answer v
+end
+
+question Q40
+u(x) := x^3 - 3x + 1
+answer countroots(u(x)^18 - 2(1000u(x) - 1)^2, x, -2, 2)
+end
+
+question Q41
+note f(i, h, a, b, r) counts completions after i steps at height h with a visits to -3, b visits to 5 and height sum r mod 7
+f(i, h, a, b, r) := cases(h < -3 or h > 5 or a > 1 or b > 2, 0, i = 42, cases(h = 0 and a = 1 and b = 2 and r = 4, 1, 0), f(i + 1, h + 1, a, b + cases(h + 1 = 5, 1, 0), mod(r + h + 1, 7)) + f(i + 1, h - 1, a + cases(h - 1 = -3, 1, 0), b, mod(r + h - 1, 7)))
+answer f(0, 0, 0, 0, 0)
+end
+
+question Q42
+note the cubic is negative below its only real root above 2 and positive above it, so bisect with exact rationals
+p(x) := x^3 - 2x^2 - x - 1
+bis(lo, hi, k) := cases(k = 0, [lo, hi], p((lo + hi)/2) < 0, bis((lo + hi)/2, hi, k - 1), bis(lo, (lo + hi)/2, k - 1))
+I := bis(2, 3, 220)
+N := 2408806486974621065081095052377853760947
+answer [I[1]^97 < N, I[0]^97 > N]
+end
+
+question Q43
+p(x) := x^4 - 4x^2 + 3
+var x in [-4, 4]
+given p(x)^sqrt(x^3 - 3x + 2) = p(x)^(x^3 - 4x + 1)
+find s = solutions x
+answer [len(s), s]
+end
+
+question Q43B
+note restated by hand: with p > 0, e^(a ln p) = e^(b ln p) holds exactly when ln p = 0 or a = b
+p(x) := x^4 - 4x^2 + 3
+var x in [-4, 4]
+given p(x) > 0 and x^3 - 3x + 2 >= 0
+given (p(x) - 1)*(sqrt(x^3 - 3x + 2) - (x^3 - 4x + 1)) = 0
+find s = solutions x
+answer [len(s), s]
+end
+
+question Q44
+var x in [-0.95, 0.94581725]
+find v = max T(19, x) + (31x + 7x^2)/10^6
+answer v
+end
+
+question Q45
+note restated by hand: the set is closed, so components = points (zeros and nonnegative ends) minus intervals on which P > 0
+P(x) := (x^5 - 5x^3 + 5x - 1)^2*(x^6 - 6x^4 + 9x^2 - 2)*(x - 1)
+R := list(r for r in realroots(P(x), x, 1/10^12) if r >= -2 and r <= 2)
+pts := concat(concat(cases(P(-2) != 0, [-2], []), R), cases(P(2) != 0, [2], []))
+V := countroots(P(x), x, -2, 2) + cases(P(-2) > 0, 1, 0) + cases(P(2) > 0, 1, 0)
+E := count(1 for i in 0..len(pts) - 2 if P((pts[i] + pts[i + 1])/2) > 0)
+answer [V - E, V, E, len(pts)]
+end
+
+question Q46
+note a^4 - a^2 = a^2(a-1)(a+1) is divisible by 12 for every integer a (all residues are checked), so the two sums must agree modulo 12
+given all(mod(a^4 - a^2, 12) = 0 for a in 0..11)
+given mod(39996 - 486, 12) = 0
+answer (24^3 - 3*24*486 + 2*2448)/6
+end
+
+question Q47
+note alternating series with decreasing terms: partial sums ending on a negative term are below, on a positive term above
+S(q, m) := sum((-1)^k/((2k + 1)*q^(2k + 1)) for k in 0..m)
+a := 998031704696258
+b := 1562077382518603
+answer [a*S(7, 40) < b*S(11, 41), a*S(7, 41) > b*S(11, 40)]
+end
+
+question Q48
+R := list(t for t in tuples(0..3, 4) if sum(t) = 6)
+d(a, b, c) := list(6 - a[j] - b[j] - c[j] for j in 0..3)
+ok(a, b, c, z) := all(x >= 0 and x <= 3 for x in z) and a[0] + b[1] + c[2] + z[3] = 6 and a[3] + b[2] + c[1] + z[0] = 6 and count(1 for x in concat(concat(a, b), concat(c, z)) if x = 0) = 4 and a != b and a != c and a != z and b != c and b != z and c != z
+answer count(1 for a in R for b in R for c in R if ok(a, b, c, d(a, b, c)))
+end
+
+question Q49
+note restated by hand: the minimum of these piecewise linear functions takes its maximum at a breakpoint: a peak or zero k/(2m), or a crossing k/(m+n) or k/(n-m)
+M := [7, 13, 19, 31, 37, 52]
+dd(t) := min(frac(t), 1 - frac(t))
+h(x) := min(dd(m*x) for m in M)
+B := set(k/q for q in set(concat(concat(list(2m for m in M), list(m + n for m in M for n in M)), list(abs(m - n) for m in M for n in M if m != n))) for k in 0..q if 2k <= q)
+answer max(h(x) for x in B)
+end
+
+question Q50
+p(x) := x^4 - 5x^2 + 4
+q(x) := x^3 - 4x
+r(x) := 2x^3 + x^2 - 5x - 2
+var x in [-5, 5]
+given ln(abs(p(x)/q(x))) = ln(abs(q(x)/r(x)))
+find s = solutions x
+answer [len(s), sum(s), s]
+end
+
+question Q50B
+note restated by hand: with p, q, r all nonzero the equation is |p r| = q^2, that is p r = q^2 or p r = -q^2
+p(x) := x^4 - 5x^2 + 4
+q(x) := x^3 - 4x
+r(x) := 2x^3 + x^2 - 5x - 2
+R := concat(realroots(p(x)*r(x) - q(x)^2, x, 1/10^14), realroots(p(x)*r(x) + q(x)^2, x, 1/10^14))
+S := list(z for z in R if p(z) != 0 and q(z) != 0 and r(z) != 0 and z >= -5 and z <= 5)
+answer [len(S), sum(S), S]
+end
+
+question Q04B
+note pi = 16 atan(1/5) - 4 atan(1/239); alternating partial sums give exact rational bounds, so the comparison is exact
+S(q, m) := sum((-1)^k/((2k + 1)*q^(2k + 1)) for k in 0..m)
+lo := 16*S(5, 41) - 4*S(239, 12)
+hi := 16*S(5, 40) - 4*S(239, 11)
+n := 800
+l := 16^n/C(2n, n)^2
+r := n + 1/4 + 1/(32n) - 1/(128n^2) - 5/(2048n^3)
+answer [l < lo*r, l > hi*r]
+end
+
+question Q13B
+ab := 522
+ac := 179
+ad := 1252
+bc := 1209
+bd := 193
+cd := 2088
+u := (ab + ac - bc)/2
+v := (ab + ad - bd)/2
+w := (ac + ad - cd)/2
+G := [[ab, u, v], [u, ac, w], [v, w, ad]]
+answer [ab*ac - u^2, det(G)]
+end
+
+question Q26B
+X := [-5, -3, -1, 0, 2, 4, 6, 7]
+Y := [63278, 2062, 230, 223, 677, 2195, 44281, 140343]
+c := linsolve(list(list(X[i]^j for j in 0..6) for i in 0..6), list(Y[i] for i in 0..6))
+answer [sum(c[j]*X[7]^j for j in 0..6), sum(c[j]*9^j for j in 0..6), c]
+end
+
+question Q34B
+note restated by hand: T15, T9 vanish and T6 = -1 at both x = -sqrt(3)/2 and sqrt(3)/2 (cos of 15 pi/6, 9 pi/6, pi), so both ends are roots; the three counts are interior and the two end strips
+h(x) := T(15, x) + T(9, x) - T(6, x) - 1
+answer [countroots(h(x), x, -866/1000, 866/1000), countroots(h(x), x, 866/1000, 8661/10000), countroots(h(x), x, -8661/10000, -866/1000)]
+end
+
+question Q42B
+note the cubic is negative below its only real root above 2 and positive above it, so bisect with exact rationals
+p(x) := x^3 - 2x^2 - x - 1
+bis(lo, hi, k) := cases(k = 0, [lo, hi], p((lo + hi)/2) < 0, bis((lo + hi)/2, hi, k - 1), bis(lo, (lo + hi)/2, k - 1))
+I := bis(2, 3, 150)
+N := 2408806486974621065081095052377853760947
+answer [I[1]^97 < N, I[0]^97 > N]
+end
+
+question Q02B
+note restated by hand: the maximum of T13(x) - 137/100 |T7(x) - 1/3| is at an end, at a corner T7 = 1/3, or at a critical point of one of the two smooth forms
+h(x) := T(13, x) - 137/100*abs(T(7, x) - 1/3)
+up(x) := T(13, x) - 137/100*(T(7, x) - 1/3)
+dn(x) := T(13, x) + 137/100*(T(7, x) - 1/3)
+C := concat(concat(realroots(up'(x), x, 1/10^15), realroots(dn'(x), x, 1/10^15)), concat(realroots(T(7, x) - 1/3, x, 1/10^15), [-1, 1]))
+answer max(h(x) for x in C if x >= -1 and x <= 1)
+end
+
+question Q06B
+d := [15,15,15,14,14,13,13,13,11,11,10,10,9,4,4,3,2,2]
+answer [sum(d), list(k*(k - 1) + sum(min(d[i], k) for i in k..17) - sum(d[i] for i in 0..k - 1) for k in 1..18)]
+end
+
+question Q16C
+note restated by hand: with p, q > 0 and both different from 1, the equation is ln(p)^2 = ln(q)^2, that is p = q or p*q = 1
+p(x) := x^4 - 6x^2 + 1
+q(x) := x^3 - 3x + 1
+R := concat(realroots(p(x) - q(x), x), realroots(p(x)*q(x) - 1, x))
+S := list(z for z in R if z >= -5 and z <= 5 and p(z) > 0 and q(z) > 0 and p(z) != 1 and q(z) != 1)
+answer [len(S), S, R]
+end
+
+question Q42C
+p(x) := x^3 - 2x^2 - x - 1
+bis(lo, hi, k) := cases(k = 0, [lo, hi], p((lo + hi)/2) < 0, bis((lo + hi)/2, hi, k - 1), bis(lo, (lo + hi)/2, k - 1))
+I := bis(2, 3, 130)
+J := bis(I[0], I[1], 130)
+N := 2408806486974621065081095052377853760947
+answer [J[1]^97 < N, J[0]^97 > N]
+end
+
+question Q02C
+note restated by hand: the maximum is at an end, at a corner T7 = 1/3, or at a critical point of one of the two smooth forms; dT is the derivative of the sum for T
+dT(n, x) := n*sum(-k*(-2)^k*fact(n + k - 1)/(fact(n - k)*fact(2k))*(1 - x)^(k - 1) for k in 1..n)
+h(x) := T(13, x) - 137/100*abs(T(7, x) - 1/3)
+C := concat(concat(realroots(dT(13, x) - 137/100*dT(7, x), x, 1/10^15), realroots(dT(13, x) + 137/100*dT(7, x), x, 1/10^15)), concat(realroots(T(7, x) - 1/3, x, 1/10^15), [-1, 1]))
+answer max(h(x) for x in C if x >= -1 and x <= 1)
+end
+
+question Q38B
+note restated by hand: the maximum is at a critical point or an end; candidates near the peak of T17 closest to 0.41, and the values at all critical points and ends are compared
+dT(n, x) := n*sum(-k*(-2)^k*fact(n + k - 1)/(fact(n - k)*fact(2k))*(1 - x)^(k - 1) for k in 1..n)
+h(x) := T(17, x) - (x - 41/100)^2/10^8
+R := realroots(dT(17, x) - 2*(x - 41/100)/10^8, x, 1/10^15)
+C := concat(list(r for r in R if r >= -96/100 and r <= 96/100), [-96/100, 96/100])
+m := max(h(r) for r in C)
+answer [list(r for r in C if r > 0.4 and r < 0.5), list(h(r) for r in C if r > 0.4 and r < 0.5), m]
+end
+
+question Q44B
+note restated by hand: the maximum is at a critical point or an end
+dT(n, x) := n*sum(-k*(-2)^k*fact(n + k - 1)/(fact(n - k)*fact(2k))*(1 - x)^(k - 1) for k in 1..n)
+h(x) := T(19, x) + (31x + 7x^2)/10^6
+R := realroots(dT(19, x) + (31 + 14x)/10^6, x, 1/10^15)
+C := concat(list(r for r in R if r >= -95/100 and r <= 0.94581725), [-95/100, 0.94581725])
+answer [max(h(r) for r in C), h(0.94581725), list(r for r in R if r > 0.9)]
+end
+
+question Q02D
+note restated by hand: values at the corners cos(7t) = 1/3 of the t form, and at the ends t = 0, pi
+h(t) := cos(13t) - 137/100*abs(cos(7t) - 1/3)
+C := list((2pi*k + s*acos(1/3))/7 for k in 0..4 for s in [-1, 1])
+K := list(t for t in C if t >= 0 and t <= pi)
+answer [max(cos(13t) for t in K), list(cos(13t) for t in K), h(0), h(pi)]
+end

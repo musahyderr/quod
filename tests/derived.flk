@@ -1,0 +1,82 @@
+# Constants that a translator worked out by hand: `derived NAME := value because CONDITION`.
+# Without a proof in the program the answer is TESTED.
+
+question d1
+note proved: only c = 8 gives a cube root of 2
+derived c := 2^3 because cbrt(c) = 2
+answer c + 1
+end
+
+question d2
+note no reason at all
+derived c := 8
+answer c + 1
+end
+
+question d3
+note the reason does not decide c: 9 would pass too
+derived c := 8 because c > 5
+answer c + 1
+end
+
+question d4
+note c = -3 would pass too
+derived c := 3 because c^2 = 9
+answer c + 1
+end
+
+question d5
+derived c := 3 because c^2 = 9 and c > 0
+answer c + 1
+end
+
+question d6
+note the reason is false: refused
+derived c := 4 because c^2 = 9 and c > 0
+answer c + 1
+end
+
+question d7
+note a circular reason proves nothing
+derived c := 8 because c = 2^3
+answer c + 1
+end
+
+question d8
+note a sample-based reason is no proof
+derived c := 2 because identity(c*x = x + x, x)
+answer c + 1
+end
+
+question d9
+note the reason uses a value the engine found
+var x in [0, 10]
+given x^2 = 49
+find v = value x
+derived w := 14 because w = 2*v
+answer w + 1
+end
+
+question d10
+note a list: every entry must be decided
+derived r := [1, 2] because r[0] + r[1] = 3 and r[0]*r[1] = 2 and r[0] < r[1]
+answer r[1]
+end
+
+question d11
+note only the first entry is decided
+derived r := [1, 2] because r[0] = cbrt(1)
+answer r[1]
+end
+
+question d12
+note a mistake in the reason is found before anything runs
+derived c := 8 because cbrt(d) = 2
+answer c
+end
+
+question d13
+note true within a tolerance is not proved
+derived c := 8 because abs(c - 8) < 1/10
+answer c
+end

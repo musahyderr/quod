@@ -1,0 +1,295 @@
+# Guards against twisted readings: readings, expect, check, re-checking of the answer.
+# Expected results are worked out by hand; tests/run_tests.py compares them.
+
+# --- alternative readings ---
+
+# g1: both readings give the same answer. Expect 3.
+question g1
+var x in [0, 10]
+reading A: given x^2 = 9
+reading B: given x^3 = 27
+find v = value x
+answer v
+integer
+end
+
+# g2: exactly one reading matches an option. A: 12 (no option), B: 7. Expect option 2, reading B.
+question g2
+reading A: note "sum" includes both ends
+reading A: n := 3 + 4 + 5
+reading B: note "sum" excludes the last term
+reading B: n := 3 + 4
+answer n
+options 5 | 7 | 9 | 11
+end
+
+# g3: two readings match two different options. Expect INCONCLUSIVE.
+question g3
+reading A: n := 5
+reading B: n := 7
+answer n
+options 5 | 7 | 9 | 11
+end
+
+# g4: integer question; A has no solution, B has one. Expect 4, reading B.
+question g4
+var x in [0, 10]
+given x^2 = 16
+reading A: given x > 5
+reading B: given x > 3
+find v = value x
+answer v
+integer
+end
+
+# g5: a reading that is broken is NOT refuted, so B alone must not win. Expect INCONCLUSIVE.
+question g5
+reading A: n := nosuchfunction(2)
+reading B: n := 7
+answer n
+options 5 | 7 | 9 | 11
+end
+
+# g6: reading A is 1, which is no option, so only B is possible. Expect option 2 (until v0.2 the integral could not be decided; that case is g6b now).
+question g6
+reading A: n := integral(exp(-x), x, 0, inf)
+reading B: n := 7
+answer n
+options 5 | 7 | 9 | 11
+end
+
+# g7: one reading alone is not a comparison. Expect ERROR.
+question g7
+reading A: n := 7
+answer n
+end
+
+# g8: a reading replaces a shared definition, wherever it stands. Expect 10 in both readings.
+question g8
+reading A: k := 5
+k := 1
+reading B: k := 6
+reading B: m := -2
+m := 0
+answer 2k + m
+integer
+end
+
+# g9: two integers, both valid. Expect INCONCLUSIVE.
+question g9
+reading A: n := count(k for k in 1..10)
+reading B: n := count(k for k in 0..10)
+answer n
+integer
+end
+
+# g10: no reading survives. Expect INCONCLUSIVE.
+question g10
+reading A: n := 1
+reading B: n := 2
+answer n
+options 5 | 7 | 9 | 11
+end
+
+# --- sanity bounds ---
+
+# g11: a probability above 1. Expect OUT_OF_BOUNDS.
+question g11
+expect probability
+answer 7/5
+end
+
+# g12: every bound holds. Expect 1/2.
+question g12
+expect probability, positive
+expect in [0.4, 0.6]
+answer 3/6
+end
+
+# g13: not an integer. Expect OUT_OF_BOUNDS.
+question g13
+expect integer
+answer 7/2
+options 7/2 | 3 | 4 | 5
+end
+
+# g14: the enclosure of sin(pi) contains 0, so "positive" is undecidable. Expect INCONCLUSIVE.
+question g14
+expect positive
+answer sin(pi)
+end
+
+# g15: exactly on a closed bound, known only numerically. Expect 1 (accepted).
+question g15
+expect probability
+answer sin(1)^2 + cos(1)^2
+end
+
+# g16: a bound on another quantity. p = 5/3 is no probability. Expect OUT_OF_BOUNDS.
+question g16
+p := 5/3
+expect probability of p
+answer num(p) + den(p)
+integer
+end
+
+# g17: a bound refutes one reading. Expect option 1, reading B.
+question g17
+expect probability
+reading A: p := 6/4
+reading B: p := 4/6
+answer p
+options 2/3 | 3/2 | 1/3 | 1/2
+end
+
+# g18: open end excluded. Expect OUT_OF_BOUNDS.
+question g18
+expect in (0, 1)
+answer 1
+end
+
+# g19: an unknown bound is a syntax error, not silently ignored. Expect ERROR.
+question g19
+expect sensible
+answer 1
+end
+
+# --- re-checking the answer ---
+
+# g20: solved by search, re-checked exactly at x = 3. Expect 3, check passed.
+question g20
+var x in [0, 10]
+given x^2 - 5x + 6 = 0
+given x > 5/2
+find v = value x
+answer v
+end
+
+# g21: nothing to substitute into. Expect 4, check none.
+question g21
+answer 2 + 2
+end
+
+# g22: the translator restates a condition by hand (wrongly); the original condition, given
+# as a check, exposes it. x^2 = 16 with x > 0 gives 4, but the question said x^2 - x = 6. Expect ERROR.
+question g22
+var x in (0, 10)
+given x^2 = 16
+find v = value x
+check x^2 - x = 6
+answer v
+end
+
+# g23: same, with the condition restated correctly (x = 3). Expect 3, check passed.
+question g23
+var x in (0, 10)
+given (x - 3)*(x + 2) = 0
+find v = value x
+check x^2 - x = 6
+check ANS = x
+answer v
+end
+
+# g24: a check on the answer of a direct computation. Expect ERROR.
+question g24
+check ANS < 10
+answer 3*4
+end
+
+# g25: maximum re-checked at the point that attains it. max of x(4 - x) = 4. Expect 4, passed.
+question g25
+var x in [0, 5]
+find m = max x*(4 - x)
+answer m
+integer
+end
+
+# g26: integer unknowns, exact re-check. Expect 25, passed.
+question g26
+var a, b in 1..30
+given a^2 + b^2 = 25^2
+given a < b
+given a + b = 31
+find v = value 25
+answer v
+integer
+end
+
+# g27: a failed check refutes a reading. Expect 7, reading B.
+question g27
+reading A: n := 5
+reading B: n := 7
+check mod(ANS, 7) = 0
+answer n
+integer
+end
+
+# g28: every solution is substituted back. Expect 3, passed.
+question g28
+var x in R
+given x^3 - 4x = 0
+find n = count x
+answer n
+integer
+end
+
+# g29: pick questions: ANS is the chosen option. Option 2 chosen, 5 is odd. Expect ERROR.
+question g29
+pick OPT^2 = 25
+check mod(ANS, 2) = 0
+options 4 | 5 | 6 | 7
+end
+
+# g30: a condition hidden in the question's own function is re-checked too (try 5, Q3 and Q16).
+# x = sqrt(5) is irrational, so the check is numerical. Expect 5, check passed.
+question g30
+on(p) := p[0]^2 + p[1]^2 = 9
+var x in (0, 10)
+given on([x, 2])
+find v = value x^2
+check on([x, -2])
+answer v
+integer
+end
+
+# g31: the re-check must not reject a right answer because a limit is only an estimate (try 6).
+# lim sin(x)/(c x) = 1/c = 1/2. Expect 2.
+question g31
+var c in [-5, 5]
+given limit(sin(x)/(c*x), x, 0) = 1/2
+find v = value c
+answer v
+integer
+end
+
+# g6b: the same rule as g6 with an integral that is still out of reach (it converges only by oscillation). Expect INCONCLUSIVE.
+question g6b
+reading A: n := integral(sin(x)/x, x, 0, inf)
+reading B: n := 7
+answer n
+options 5 | 7 | 9 | 11
+end
+
+# gh1: (x^2 - 9)/(x - 3) = 6 has no solution: x = 3 is a hole, and the solver's point 3.0000011 is only close to it. Expect INCONCLUSIVE, never 1.
+question gh1
+var x in [0, 6]
+given (x^2 - 9)/(x - 3) = 6
+find k = count x
+answer k
+end
+
+# gh2: the same with the solutions listed. Expect INCONCLUSIVE.
+question gh2
+var x in [0, 6]
+given (x^2 - 9)/(x - 3) = 6
+find s = solutions x
+answer s
+end
+
+# gh3: (x^2 - 9)/(x + 3) = 1 at x = 4; the denominator has no zero in [0, 6]. Expect 1.
+question gh3
+var x in [0, 6]
+given (x^2 - 9)/(x + 3) = 1
+find k = count x
+answer k
+end

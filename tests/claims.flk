@@ -1,0 +1,312 @@
+# Claim verifiers (quod/claims.py): true is proved, false is refuted, everything else is refused
+
+question af1
+answer [antiderivative(x^3/3 - x, x^2 - 1, x), antiderivative(x*ln(x) - x, ln(x), x, 0, inf), antiderivative(exp(2x)*(2x - 1)/4, x*exp(2x), x)]
+end
+
+question af2
+note needs sin^2 + cos^2 = 1 and the double angle
+answer [antiderivative(x/2 - sin(2x)/4, sin(x)^2, x), antiderivative(-ln(cos(x)), tan(x), x, -pi/2, pi/2), antiderivative(sec(x) + tan(x), sec(x)*(sec(x) + tan(x)), x, -pi/2, pi/2)]
+end
+
+question af3
+note roots and inverse functions
+answer [antiderivative(asin(x), 1/sqrt(1 - x^2), x, -1, 1), antiderivative(x*sqrt(1 - x^2)/2 + asin(x)/2, sqrt(1 - x^2), x, -1, 1), antiderivative(ln(x + sqrt(x^2 + 1)), 1/sqrt(x^2 + 1), x), antiderivative(2/3*x^(3/2), sqrt(x), x, 0, inf)]
+end
+
+question af4
+note wrong claims: a factor 2, a sign, a forgotten chain rule, wrong only by 1/10^12
+answer [antiderivative(x^2, x, x), antiderivative(cos(x), sin(x), x), antiderivative(exp(3x), exp(3x), x), antiderivative(x^2/2, x + 1/10^12, x)]
+end
+
+question af5
+note 1/x has no value at 0, so nothing is claimed on the whole range
+answer antiderivative(ln(abs(x)), 1/x, x, -1, 1)
+end
+
+question af6
+note the same on one side of 0
+answer [antiderivative(ln(abs(x)), 1/x, x, 0, inf), antiderivative(ln(abs(x)), 1/x, x, -inf, 0)]
+end
+
+question af7
+note floor jumps inside the range
+answer antiderivative(x + floor(x), 1, x, 0, 3)
+end
+
+question af8
+note |x| has no derivative at 0; the formula is right everywhere else
+answer antiderivative(abs(x), x/abs(x), x, -1, 2)
+end
+
+question af9
+note definitions, a letter for a number, and the derivative of a defined function
+F(t) := t^n/n
+n := 5
+answer [antiderivative(F(x), x^4, x), antiderivative(F(x)^2, 2F(x)*F'(x), x)]
+end
+
+question af10
+note equal but outside the rules: refused, not guessed
+answer antiderivative(sqrt(1 - x)*sqrt(1 + x), -x/sqrt(1 - x^2) + 1/10^40, x, -1, 1)
+end
+
+question af11
+note a number that is only enclosed
+var c in [1, 2]
+given c^3 + c = 5
+find v = value c
+answer antiderivative(v*x, v, x)
+end
+
+question af12
+note the pole at sqrt(2) lies in the range, although no simple point meets it
+answer antiderivative(1/(x^2 - 2), -2x/(x^2 - 2)^2, x, 1, 2)
+end
+
+question af13
+note partial fractions; a power with a variable exponent
+answer [antiderivative(ln((x - 1)/(x + 1))/2, 1/(x^2 - 1), x, 1, inf), antiderivative(x^x, x^x*(ln(x) + 1), x, 0, inf), antiderivative(3^x/ln(3), 3^x, x), antiderivative(atan(x/2)/2, 1/(x^2 + 4), x)]
+end
+
+question af14
+note an empty range claims nothing
+answer antiderivative(x, 1, x, 2, 1)
+end
+
+question af15
+note F is x everywhere; the slope formula of its middle part says 0 at x = 1, which refutes nothing
+answer antiderivative(cases(x = 1, 1, x), 1, x)
+end
+
+question af16
+note traps of roots and logarithms: sqrt(x^2) = -x on the left; ln(x^2) = 2ln(-x) there; asin(sin(x)) is not x here
+answer [antiderivative(sqrt(x^2), -1, x, -inf, 0), antiderivative(sqrt(x^2), 1, x, -inf, 0), antiderivative(ln(x^2), 2/x, x, -inf, 0), antiderivative(asin(sin(x)), 1, x, 2, 3)]
+end
+
+question af17
+note x^(1/3) for x < 0 is refused, because it has no enclosure there; cbrt(x) has
+answer antiderivative(3x^(4/3)/4, x^(1/3), x, -inf, 0)
+end
+
+question af18
+answer [antiderivative(3cbrt(x)^4/4, cbrt(x), x, -inf, 0), antiderivative(3cbrt(x)^4/4, x^(1/3), x, 0, inf)]
+end
+
+question id1
+answer [identity(sin(x)^2 + cos(x)^2, 1, x), identity(sin(3x), 3sin(x) - 4sin(x)^3, x), identity(cosh(x)^2 - sinh(x)^2, 1, x), identity((x + 1)^3, x^3 + 3x^2 + 3x + 1, x)]
+end
+
+question id2
+note rules that need a sign
+answer [identity(sqrt(x^2), x, x, 0, inf), identity(sqrt(x^2), x, x, -inf, 0), identity(sqrt(x^2), abs(x), x), identity(ln(x^2), 2ln(x), x, 0, inf), identity(ln((x + 1)/x), ln(x + 1) - ln(x), x, 0, inf)]
+end
+
+question id3
+note equal except where a side has no value
+answer identity(x/x, 1, x)
+end
+
+question id4
+answer [identity(x/x, 1, x, 0, inf), identity((x^2 - 1)/(x - 1), x + 1, x, 1, inf), identity(tan(x)*cos(x), sin(x), x, -pi/2, pi/2)]
+end
+
+question id5
+note constant because the slope is 0, and right at one point
+answer [identity(atan(x) + atan(1/x), pi/2, x, 0, inf), identity(asin(x) + acos(x), pi/2, x, -1, 1), identity(atan(x) + atan(1/x), pi/2, x, -inf, 0)]
+end
+
+question id6
+note asin(sin(x)) = x only between -pi/2 and pi/2
+answer [identity(asin(sin(x)), x, x, 2, 3), identity(cos(x), 1 - x^2/2, x)]
+end
+
+question id7
+note not equal: 10^-30 and 0 are apart at x = 0
+answer identity(x + 1/10^30, x, x)
+end
+
+question id7b
+note the same without 0 in the range: no point can tell them apart, and equality is not proved
+answer identity(x + 1/10^30, x, x, 1, 2)
+end
+
+question id8
+note the sampled form with a condition is as before
+answer [identity(sin(x)^2 + cos(x)^2 = 1, x), identity((x + y)^2 = x^2 + 2x*y + y^2, x, y), identity(x > 0, x)]
+end
+
+question id9
+note a condition written as a function is a condition
+P(x) := x^2 >= 0
+answer identity(P(x), x)
+end
+
+question id10
+note a definition on one side; the matrix is still a matrix
+f(t) := (t^2 + t)/t
+g := 7
+answer [identity(f(x), x + 1, x, 0, 5), identity(g*x, 7x, x), det(identity(3)) = 1]
+end
+
+question id11
+note a number that is only enclosed
+var c in [1, 2]
+given c^3 + c = 5
+find v = value c
+answer identity(v*x, x*v, x)
+end
+
+question id12
+note products to sums, half angles, nested roots
+answer [identity(2sin(x)*cos(3x), sin(4x) - sin(2x), x), identity(tan(x/2), (1 - cos(x))/sin(x), x, 0, pi), identity(sqrt(x + 1 + 2sqrt(x)), 1 + sqrt(x), x, 0, inf), identity(1/(sqrt(x + 1) + sqrt(x)), sqrt(x + 1) - sqrt(x), x, 0, inf)]
+end
+
+question sb1
+note t = x^2; x = sin(t); t = x^2 with the wrong limits; the factor 2 forgotten
+answer [substitution(x^2, integral(2x*exp(x^2), x, 0, 1), integral(exp(t), t, 0, 1)), substitution(sin(t), integral(sqrt(1 - x^2), x, 0, 1), integral(cos(t)^2, t, 0, pi/2)), substitution(x^2, integral(2x*exp(x^2), x, 0, 2), integral(exp(t), t, 0, 2)), substitution(x^2, integral(x*exp(x^2), x, 0, 1), integral(exp(t), t, 0, 1))]
+end
+
+question sb2
+note a falling substitution keeps its limits in order; swapped limits are wrong
+answer [substitution(1 - x, integral(ln(1 - x), x, 0, 1), integral(-ln(t), t, 1, 0)), substitution(1 - x, integral(ln(1 - x), x, 0, 1), integral(-ln(t), t, 0, 1))]
+end
+
+question sb3
+note infinite ends: t = 1/x and t = tan(x)
+answer [substitution(1/x, integral(1/(1 + x^2), x, 1, inf), integral(-1/(1 + t^2), t, 1, 0)), substitution(tan(t), integral(1/(1 + x^2), x, 0, inf), integral(1, t, 0, pi/2)), substitution(ln(x), integral(ln(x)/x, x, 0, 1), integral(t, t, -inf, 0))]
+end
+
+question sb4
+note t = x^2 goes from 1 to 0 and back to 1; the rule holds, the root is another matter
+answer [substitution(x^2, integral(2x*cos(x^2), x, -1, 1), integral(cos(t), t, 1, 1)), substitution(x^2, integral(x^2, x, -1, 1), integral(sqrt(t)/2, t, 1, 1))]
+end
+
+question sb5
+note 1/x jumps at 0, inside the range
+answer substitution(1/x, integral(1, x, -1, 1), integral(-1/t^2, t, -1, 1))
+end
+
+question sb6
+note the same letter on both sides does not say which way u goes
+answer substitution(x^2, integral(2x, x, 0, 1), integral(1, x, 0, 1))
+end
+
+question sb7
+note the integrals named first; both ends pi multiples
+A := integral(sin(x)^3, x, 0, pi)
+B := integral(t^2 - 1, t, 1, -1)
+answer substitution(cos(x), A, B)
+end
+
+question sb8
+answer substitution(x^2, 3, integral(t, t, 0, 1))
+end
+
+question sb9
+note for x < 0 the slope of |x| is -1
+answer substitution(abs(x), integral(1, x, -1, 1), integral(1, t, 1, 1))
+end
+
+question sb10
+note 1/t has no value at t = 0, which x^2 reaches in between
+answer substitution(x^2, integral(2/x, x, -1, 1), integral(1/t, t, 1, 1))
+end
+
+question sb11
+note a parameter that is a number, and limits that need the rules for logarithms
+c := 3
+answer [substitution(exp(x), integral(exp(x)/(exp(x) + c), x, 0, ln(4)), integral(1/(t + c), t, 1, 4)), substitution(sqrt(t), integral(x*exp(-x), x, 0, 2), integral(exp(-sqrt(t))/2, t, 0, 4))]
+end
+
+question te1
+note k(k+1)/2, k^2, a rational function, a power, factorials
+answer [telescope(k*(k - 1)/2, k, k), telescope(k^2, 2k + 1, k), telescope(-1/k, 1/(k*(k + 1)), k), telescope(2^k, 2^k, k), telescope(fact(k), k*fact(k), k), telescope(-1/fact(k), k/fact(k + 1), k, 0)]
+end
+
+question te2
+note off by one, and a wrong factor
+answer [telescope(k*(k + 1)/2, k, k), telescope(3^k, 3^k, k)]
+end
+
+question te3
+note 1/k has no value at 0
+answer [telescope(1/k, -1/(k*(k + 1)), k, 0)]
+end
+
+question te4
+note signs that alternate, logarithms, binomials, arctangents need another idea
+answer [telescope((-1)^k*k, (-1)^(k + 1)*(2k + 1), k), telescope(ln(k), ln((k + 1)/k), k), telescope(C(k, 3), C(k, 2), k, 3), telescope((-1)^k, 0, k)]
+end
+
+question te5
+note abs((-1)^k) is 1 and not (-1)^k
+answer [telescope(k*abs((-1)^k), 1, k), telescope(k*abs((-1)^k), (-1)^k, k)]
+end
+
+question te6
+note (2k - 3) is never 0 for a whole k, although it changes its sign
+answer telescope(1/(2k - 3), -2/((2k - 1)*(2k - 3)), k, 0)
+end
+
+question te7
+note equal for k = 1..29 only
+answer telescope(0, prod((k - j) for j in 1..30), k)
+end
+
+question te8
+note the first whole number must be one
+answer telescope(k, 1, k, 1/2)
+end
+question te9
+note (k + 1)! exists from k = -1 on, k! does not, so the rule for factorials is not used
+answer [telescope(fact(k + 1), (k + 1)*fact(k + 1), k, -1), telescope(fact(k + 1)/fact(k + 1), 0, k, -1)]
+end
+
+question cf1
+note rational both ways; known by the rules for roots; two decimals apart
+answer [closed_form(sum(1/2^k for k in 1..10), 1023/1024), closed_form(sqrt(3 + 2sqrt(2)), 1 + sqrt(2)), closed_form(integral(x^2, x, 0, 1), 1/3), closed_form(suminf(1/2^k, k, 1), 1)]
+end
+
+question cf2
+note apart: 22/7 is not pi, and the sum of 1/k^2 is not 1.6449
+answer [closed_form(pi, 22/7), closed_form(series(1/k^2, k, 1), 16449/10000)]
+end
+
+question cf3
+note the enclosures overlap, which proves nothing
+answer closed_form(series(1/k^2, k, 1), pi^2/6)
+end
+
+question cf4
+note within a stated distance is proved, not equality
+answer [closed_form(series(1/k^2, k, 1), pi^2/6, 1/10^6), closed_form(series(1/k^2, k, 1), 1645/1000, 1/10^2), closed_form(series(1/k^2, k, 1), 1645/1000, 1/10^6)]
+end
+
+question cf5
+note equality is asked for: 10^-40 is not 0
+answer closed_form(sqrt(2), sqrt(2) + 1/10^40)
+end
+
+question cf6
+note a value that rests on sampling is no proved enclosure
+answer closed_form(roots(sin(x) - x/2, x, 1, 3)[0], 18954942670339809/10^16, 1/10^3)
+end
+
+question cf7
+answer closed_form(sqrt(2), 14142/10000, 0)
+end
+
+question cf8
+note integrals of polynomials are exact, also with a root as limit; an infinite limit is no number
+answer [closed_form(integral(3x^2 - 1, x, 0, sqrt(2)), sqrt(2)), closed_form(integral(x, x, 1, 0), -1/2), closed_form(integral(x^2, x, 0, 1), 1/3 + 1/10^3)]
+end
+
+question cf9
+answer closed_form(integral(x, x, 0, inf), 1)
+end
+
+question pr1
+note convention C21: the cube root of a negative number is real, cbrt(-8) = -2
+answer [identity(cbrt(x)^3, x, x), closed_form(cbrt(-8), -2), cbrt(-8) = -2]
+end

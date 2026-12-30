@@ -1,0 +1,113 @@
+# My translation (author of the engine) of the training half of Quod-probes/translation, written before its answers were read.
+
+question 1a
+var x in -100..100
+given x^2 - 5x + 4 < 0
+find n = count x
+answer n
+end
+
+question 1b
+var x in (0, 2]
+find m = max x^3 - 3x
+answer m
+end
+
+question 2a
+answer countroots((x^2 - 1)^2*(x - 1), x)
+end
+
+question 2b
+note all roots are real, so the first power sum is the sum of the real roots
+answer powersums((x - 2)^3*(x + 1), x, 1)[0]
+check countroots_mult((x - 2)^3*(x + 1), x) = 4
+end
+
+question 3a
+var x in -100..100
+given x^2 < 10
+find n = count x
+answer n
+end
+
+question 3b
+note natural numbers start at 1
+answer count(1 for m in 1..10 for n in 1..10 if m + n = 10)
+end
+
+question 4a
+answer 4*sin(pi/6)*cos(pi/3)
+end
+
+question 4b
+var x in [0, 360]
+given sin(pi*x/180) = 1/2
+find n = count x
+answer n
+end
+
+question 5a
+answer sum(C(4, k) for k in 3..4)/2^4
+end
+
+question 5b
+answer count(1 for a in 1..9 for b in 0..9 for c in 0..9 if len(set([a, b, c])) = 2)
+end
+
+question 6a
+answer asin(sin(5pi/6))
+end
+
+question 6b
+answer acos(cos(4pi/3))
+end
+
+question 7a
+answer 72*1000/3600*15
+end
+
+question 7b
+answer 200*50
+end
+
+question 8a
+var a in -10..10
+note positive for every real x: no real root, as the leading coefficient is 1
+given countroots(x^2 + a*x + 4, x) = 0
+find n = count a
+answer n
+end
+
+question 8b
+var a in -10..10
+given countroots(x^2 + a*x + 4, x) >= 1
+find n = count a
+answer n
+end
+
+question 9a
+var x in (1, inf)
+given log2(x - 1) + log2(x + 1) = 3
+find n = count x
+answer n
+end
+
+question 9b
+var x in [-2, inf)
+given sqrt(x + 2) = x
+find n = count x
+answer n
+end
+
+question 10a
+note checked for n = 1..60; 7^n leaves the same remainders for ever, since the next one depends only on the last
+answer cases(all(mod(7^n - 1, 6) = 0 for n in 1..60), 1, 0)
+end
+
+question 10b
+note the sequence rises and stays below 2, so its limit solves x = sqrt(2 + x)
+var x in [1, inf)
+given x = sqrt(2 + x)
+find v = value x
+answer v
+end

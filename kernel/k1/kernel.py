@@ -1,0 +1,779 @@
+"""K1. Pure replay. The caller selects the approved query independently."""
+import json
+import re
+import sys
+from fractions import Fraction as F
+from itertools import product
+from math import gcd, isqrt
+from pathlib import Path
+
+
+class Bad(Exception):
+    pass
+
+
+class Pending(Exception):
+    pass
+
+
+def check(condition, why="invalid certificate"):
+    if not condition:
+        raise Bad(why)
+
+
+def budget(condition, why="K1 size limit"):
+    if not condition:
+        raise Pending(why)
+
+
+def seq(x, n=None):
+    check(type(x) is list and (n is None or len(x) == n), "array shape")
+    return x
+
+
+def integer(x):
+    check(type(x) is int, "integer required")
+    return x
+
+
+def rat(x):
+    if type(x) is str:
+        check(re.fullmatch(r"-?[0-9]+/[1-9][0-9]*", x), "fraction syntax")
+        a, b = x.split("/")
+        return F(int(a), int(b))
+    return F(integer(x))
+
+
+def pair(x):
+    a, b = map(rat, seq(x, 2))
+    check(a <= b, "reversed bounds")
+    return a, b
+
+
+def contains(outer, inner):
+    return outer[0] <= inner[0] <= inner[1] <= outer[1]
+
+
+def sign(x):
+    return (x > 0) - (x < 0)
+
+
+def interval(op, A, B):
+    a, b = A
+    c, d = B
+    if op == "+":
+        return a+c, b+d
+    if op == "-":
+        return a-d, b-c
+    if op == "/":
+        check(c*d > 0, "interval divisor contains zero")
+        c, d = F(1)/d, F(1)/c
+    else:
+        check(op == "*")
+    v = a*c, a*d, b*c, b*d
+    return min(v), max(v)
+
+
+def series(name, x, n):
+    check(n >= 1)
+    budget(n <= 4096 and max(x.numerator.bit_length(), x.denominator.bit_length())*n <= 150000)
+    if name == "pi":
+        check(x == 0)
+        a, b = series("atan", F(1, 5), n)
+        c, d = series("atan", F(1, 239), n)
+        return 16*a-4*d, 16*b-4*c
+    if name == "exp":
+        y = abs(x)
+        check(y < n+1, "geometric ratio")
+        s, t = F(0), F(1)
+        for j in range(n):
+            s += t
+            t *= y/(j+1)
+        h = s+t/(1-y/(n+1))
+        return (1/h, 1/s) if x < 0 else (s, h)
+    if name == "ln":
+        check(x > 0, "log domain")
+        y = (x-1)/(x+1)
+        s, t = F(0), 2*y
+        for j in range(n):
+            s += t/(2*j+1)
+            t *= y*y
+        e = abs(t)/((2*n+1)*(1-y*y))
+        return s-e, s+e
+    if name not in ("cos", "sin", "atan"):
+        raise Pending("unknown series")
+    check(abs(x) <= 1, "alternation range")
+    s, t = F(0), F(1) if name == "cos" else x
+    for j in range(n):
+        s += t
+        if name == "atan":
+            t *= -x*x*(2*j+1)/(2*j+3)
+        else:
+            k = 2*j + (1 if name == "cos" else 2)
+            t *= -x*x/(k*(k+1))
+    return min(s, s+t), max(s, s+t)
+
+
+def field(literal):
+    tag, d, a, b = seq(literal, 4)
+    check(tag == "Q" and integer(d) > 1 and isqrt(d)**2 != d, "field")
+    return d, rat(a), rat(b)
+
+
+def qsign(d, a, b):
+    if a*b >= 0:
+        return sign(a) or sign(b)
+    return sign(a)*sign(a*a-d*b*b)
+
+
+def qop(op, X, Y):
+    d, a, b = X
+    e, c, f = Y
+    check(d == e, "mixed fields")
+    if op == "+":
+        return d, a+c, b+f
+    if op == "-":
+        return d, a-c, b-f
+    if op == "/":
+        norm = c*c-d*f*f
+        check(norm != 0, "zero norm")
+        c, f = c/norm, -f/norm
+    else:
+        check(op == "*")
+    return d, a*c+d*b*f, a*f+b*c
+
+
+def values(steps, query, evidence, result):
+    kind, expr = seq(query, 2)
+    nodes = {}
+    used = set()
+    cost = 0
+
+    def get(i, typ):
+        check(integer(i) in nodes, "forward or missing reference")
+        used.add(i)
+        term, value, size = nodes[i]
+        check(len(value) == typ, "reference type")
+        return term, value, size
+
+    for idx, (op, args, out) in enumerate(steps, 1):
+        size = 1
+        if op == "point":
+            x, = seq(args, 1)
+            val = pair(out)
+            check(val == (rat(x), rat(x)))
+            term = x
+        elif op == "series":
+            name, x, n = seq(args, 3)
+            val = pair(out)
+            check(contains(val, series(name, rat(x), integer(n))), "series enclosure")
+            term = [name] if name == "pi" else [name, x]
+        elif op == "field":
+            term, = seq(args, 1)
+            val = field(out)
+            check(field(term) == val)
+        elif op == "sqrt":
+            i, = seq(args, 1)
+            E, X, s = get(i, 3)
+            val = field(out)
+            check(qsign(*val) >= 0 and qop("*", val, val) == X, "principal square root")
+            term, size = ["sqrt", E], s+1
+        elif op in ("+", "-", "*", "/", "q+", "q-", "q*", "q/"):
+            i, j = seq(args, 2)
+            typ = 3 if op.startswith("q") else 2
+            E, X, s = get(i, typ)
+            G, Y, t = get(j, typ)
+            term, size = [op[-1], E, G], 1+s+t
+            if typ == 3:
+                val = field(out)
+                check(val == qop(op[-1], X, Y), "field arithmetic")
+            else:
+                val = pair(out)
+                check(contains(val, interval(op, X, Y)), "outward rounding")
+        else:
+            raise Pending("unknown value rule")
+        cost += size
+        budget(cost <= 200000)
+        nodes[idx] = term, val, size
+    last, = seq(evidence, 1)
+    check(integer(last) == len(steps) > 0 and used == set(range(1, last)), "unused step")
+    term, value, _ = nodes[last]
+    check(term == expr, "different expression")
+    if len(value) == 2:
+        l, h = value
+        if kind == "floor":
+            check(integer(result) <= l and h < result+1, "strict floor bound")
+        elif kind == "exact":
+            check(l == rat(result) == h, "non-singleton")
+        else:
+            check(contains(pair(result), value), "bound")
+    else:
+        d, a, b = value
+        if kind == "exact":
+            if type(result) is list:
+                check(value == field(result))
+            else:
+                check(b == 0 and a == rat(result))
+        else:
+            if kind == "floor":
+                l = integer(result)
+                h = l+1
+            else:
+                l, h = pair(result)
+            check(qsign(d, a-l, b) >= 0 and qsign(d, a-h, b) <= (-1 if kind == "floor" else 0),
+                  "field bound")
+
+
+# Polynomials in ascending coefficient order. Internal coefficients are fractions.
+def trim(p):
+    while len(p) > 1 and p[-1] == 0:
+        p.pop()
+    return p
+
+
+def poly(p):
+    check(seq(p) and (len(p) == 1 or p[-1] != 0), "polynomial form")
+    budget(len(p) <= 129)
+    return [F(integer(a)) for a in p]
+
+
+def add(p, q, scale=1):
+    r = p[:] + [F(0)]*max(0, len(q)-len(p))
+    for i, b in enumerate(q):
+        r[i] += scale*b
+    return trim(r)
+
+
+def mul(p, q):
+    r = [F(0)]*(len(p)+len(q)-1)
+    for i, a in enumerate(p):
+        for j, b in enumerate(q):
+            r[i+j] += a*b
+    return trim(r)
+
+
+def divide(p, q):
+    check(q != [0])
+    r = p[:]
+    s = [F(0)]*max(1, len(p)-len(q)+1)
+    while len(r) >= len(q) and r != [0]:
+        i = len(r)-len(q)
+        c = F(r[-1])/q[-1]
+        s[i] = c
+        for j, b in enumerate(q):
+            r[i+j] -= c*b
+        trim(r)
+    return trim(s), r
+
+
+def pgcd(p, q):
+    while q != [0]:
+        p, q = q, divide(p, q)[1]
+    return [F(c)/p[-1] for c in p]
+
+
+def at(p, x):
+    y = F(0)
+    for c in reversed(p):
+        y = y*x+c
+    return y
+
+
+def derivative(p):
+    return [i*p[i] for i in range(1, len(p))] or [F(0)]
+
+
+def sturm(p):
+    check(p != [0], "zero polynomial")
+    q, r = divide(p, pgcd(p, derivative(p)))
+    check(r == [0])
+    chain = [q]
+    s = derivative(q)
+    while s != [0]:
+        r = divide(chain[-1], s)[1]
+        chain.append(s)
+        s = [-x for x in r]
+    return chain
+
+
+def variation(chain, x):
+    signs = [sign(at(p, x)) for p in chain]
+    z = [v for v in signs if v]
+    return sum(a != b for a, b in zip(z, z[1:]))
+
+
+def count(chain, a, b, flags="()"):
+    check(a < b and flags in ("[]", "[)", "(]", "()"), "interval")
+    v = variation(chain, a)-variation(chain, b)
+    return v + (flags[0] == "[" and at(chain[0], a) == 0) - (
+        flags[1] == ")" and at(chain[0], b) == 0)
+
+
+def total(chain):
+    p = chain[0]
+    c = 1 + max((abs(v/p[-1]) for v in p[:-1]), default=F(0))
+    return count(chain, -c, c)
+
+
+def disjoint(brackets):
+    check(all(p[1] < q[0] for p, q in zip(brackets, brackets[1:])), "overlap")
+
+
+def isolation(chain, brackets, n):
+    check(len(brackets) == n, "missing root")
+    disjoint(brackets)
+    for a, b in brackets:
+        check(at(chain[0], a)*at(chain[0], b) != 0 and count(chain, a, b) == 1,
+              "isolating interval")
+
+
+def resultant(p, q):
+    m, n = len(p)-1, len(q)-1
+    check(m*n > 0)
+    rows = []
+    for r, t in ((p, n), (q, m)):
+        for i in range(t):
+            rows.append([F(0)]*i + r[::-1] + [F(0)]*(t-1-i))
+    det = F(1)
+    for j in range(m+n):
+        k = next((i for i in range(j, m+n) if rows[i][j]), None)
+        if k is None:
+            return 0
+        if k != j:
+            rows[k], rows[j] = rows[j], rows[k]
+            det = -det
+        det *= rows[j][j]
+        for i in range(j+1, m+n):
+            t = rows[i][j]/rows[j][j]
+            if t:
+                for k in range(j, m+n):
+                    rows[i][k] -= t*rows[j][k]
+    return det
+
+
+def polynomial(query, result):
+    op = query[0]
+    p = poly(query[1])
+    if op in ("sturm", "ivt", "monotone"):
+        seq(query, 5 if op == "sturm" else 4)
+        a, b = pair(query[2:4])
+        check(a < b)
+        if op == "sturm":
+            check(count(sturm(p), a, b, query[4]) == integer(result), "root count")
+        elif op == "ivt":
+            check(result == "EXISTS" and at(p, a)*at(p, b) < 0, "bracket")
+        else:
+            q = derivative(p)
+            check(count(sturm(q), a, b) == 0, "derivative zero")
+            check(result == ("increasing" if at(q, (a+b)/2) > 0 else "decreasing"))
+    elif op == "resultant":
+        seq(query, 3)
+        check(resultant(p, poly(query[2])) == integer(result), "determinant")
+    else:
+        seq(query, 2)
+        if op == "isolate":
+            chain = sturm(p)
+            isolation(chain, [pair(x) for x in seq(result)], total(chain))
+        else:
+            r = [F(1)]
+            check(seq(result))
+            for f in result:
+                q = poly(f)
+                check(len(q) > 1 and len(r)+len(q)-1 <= len(p))
+                r = mul(r, q)
+            check(r == p, "factor product")
+
+
+def congruences(query, result):
+    op = query[0]
+    seq(query, 2 if op == "crt" else 4)
+    r, m, ok = 0, 1, True
+    for condition in seq(query[1]):
+        s, n = map(integer, seq(condition, 2))
+        check(n > 0, "modulus")
+        g = gcd(m, n)
+        if (s-r) % g:
+            ok = False
+        elif ok and n != g:
+            step = ((s-r)//g * pow(m//g, -1, n//g)) % (n//g)
+            r += m*step
+            m *= n//g
+    if op == "crt":
+        check(result == ([r, m] if ok else "NONE"), "CRT")
+    else:
+        a, b = map(integer, query[2:])
+        check(a <= b)
+        check(integer(result) == ((b-r)//m - (a-1-r)//m if ok else 0), "count")
+
+
+def truth(op, s):
+    check(op in ("<", "<=", "=", "!=", ">=", ">"), "comparison")
+    return {"<": s < 0, "<=": s <= 0, "=": s == 0,
+            "!=": s != 0, ">=": s >= 0, ">": s > 0}[op]
+
+
+def power(bounds, n):
+    a, b = bounds
+    if n == 0:
+        return F(1), F(1)
+    if n % 2:
+        return a**n, b**n
+    return (0 if a <= 0 <= b else min(a**n, b**n)), max(a**n, b**n)
+
+
+def polynomial_signs(terms, box):
+    n = len(box)
+    bounds = F(0), F(0)
+    for term in seq(terms):
+        c, exps = seq(term, 2)
+        v = rat(c), rat(c)
+        for axis, k in zip(box, seq(exps, n)):
+            check(integer(k) >= 0)
+            budget(k <= 512)
+            v = interval("*", v, power(axis, k))
+        bounds = interval("+", bounds, v)
+    a, b = map(sign, bounds)
+    return range(a, b+1)
+
+
+def check_cover(domain, boxes):
+    n = len(domain)
+    grid, cost = [], len(boxes)
+    for j in range(n):
+        ends = sorted({x for b in boxes+[domain] for x in b[j]})
+        samples = ends + [(a+b)/2 for a, b in zip(ends, ends[1:])]
+        cost *= len(samples)
+        budget(cost <= 2000000)
+        grid.append(samples)
+    for z in product(*grid):
+        check(any(all(l <= x <= h for x, (l, h) in zip(z, b)) for b in boxes),
+              "uncovered cell")
+
+
+def claim(query, evidence, result):
+    _, mode, raw, terms, op = seq(query, 5)
+    check(mode in ("all", "some") and result in ("TRUE", "FALSE"))
+    domain = [pair(v) for v in seq(raw)]
+    n = len(domain)
+    check(n > 0)
+    budget(n <= 12)
+    target = result == "TRUE"
+    how, data = seq(evidence, 2)
+    witness = (mode == "some") == target
+    if witness:
+        check(how == "witness")
+        boxes = [[(rat(x), rat(x)) for x in seq(data, n)]]
+    else:
+        check(how == "cover")
+        boxes = [[pair(x) for x in seq(b, n)] for b in seq(data)]
+    check(boxes, "empty proof")
+    for box in boxes:
+        check(all(contains(d, b) for d, b in zip(domain, box)), "outside domain")
+        check(all(truth(op, s) == target for s in polynomial_signs(terms, box)),
+              "predicate uncertain or false")
+    if not witness:
+        check_cover(domain, boxes)
+
+
+COMPLEMENT = {"<": ">=", "<=": ">", "=": "!=", "!=": "=", ">=": "<", ">": "<="}
+
+
+def given_key(query):
+    """Validate every atom before using any reason. Sort only inside each sum."""
+    tag, mode, raw, givens, terms, op = seq(query, 6)
+    check(tag == "claim_given" and mode in ("all", "some"))
+    n = len(seq(raw))
+    check(n and seq(givens), "missing domain or givens")
+    budget(n <= 12)
+    for axis in raw:
+        pair(axis)
+
+    def atom_key(atom):
+        poly_terms, cmp = seq(atom, 2)
+        check(type(cmp) is str and cmp in COMPLEMENT, "comparison")
+        for term in seq(poly_terms):
+            coeff, exps = seq(term, 2)
+            rat(coeff)
+            for k in seq(exps, n):
+                check(integer(k) >= 0, "negative exponent")
+                budget(k <= 512)
+        # Keep repetitions, zero terms and the original coefficient tokens.
+        return sorted(poly_terms, key=lambda t: (t[1], str(t[0]))), cmp
+
+    return mode, raw, [atom_key(g) for g in givens], atom_key([terms, op])
+
+
+def claim_given(query, evidence, result):
+    _, mode, raw, givens, terms, op = query
+    check(result in ("TRUE", "FALSE"))
+    domain = [pair(axis) for axis in raw]
+    n = len(domain)
+    # H is the same conjunction for either proof direction within a mode.
+    H = givens + [[terms, op if mode == "some" else COMPLEMENT[op]]]
+    how, data = seq(evidence, 2)
+    if (mode == "some") == (result == "TRUE"):
+        check(how == "witness", "witness required")
+        point = [rat(x) for x in seq(data, n)]
+        check(all(l <= x <= h for (l, h), x in zip(domain, point)), "outside domain")
+        box = [(x, x) for x in point]
+        for poly_terms, cmp in H:
+            check(all(truth(cmp, s) for s in polynomial_signs(poly_terms, box)),
+                  "witness fails condition")
+        return
+
+    check(how == "cover" and seq(data), "nonempty cover required")
+    boxes, work = [], 0
+    for entry in data:
+        raw_box, reason = seq(entry, 2)
+        box = [pair(axis) for axis in seq(raw_box, n)]
+        check(all(contains(d, b) for d, b in zip(domain, box)), "outside domain")
+        name, i = seq(reason, 2)
+        check(type(name) is str, "reason name")
+        if name != "impossible":
+            raise Pending("unsupported cover reason")
+        check(1 <= integer(i) <= len(H), "reason index")
+        poly_terms, cmp = H[i-1]
+        work += n*(1+len(poly_terms))
+        budget(work <= 2000000)
+        check(not any(truth(cmp, s) for s in polynomial_signs(poly_terms, box)),
+              "condition not excluded throughout box")
+        boxes.append(box)
+    check_cover(domain, boxes)
+
+
+def chart(polys, l, h, raw):
+    """Signs of a list of polynomials at ordered cuts and across intervening gaps."""
+    cuts = [pair(c) if type(c) is list else (rat(c), rat(c)) for c in seq(raw)]
+    check(l < h and cuts and cuts[0] == (l, l) and cuts[-1] == (h, h), "coverage")
+    disjoint(cuts)
+    chains = [sturm(p) if len(p) > 1 else None for p in polys]
+    combined = None
+    atoms = []
+    for i, (a, b) in enumerate(cuts):
+        check((a == b) == (type(raw[i]) is not list), "cut representation")
+        if i:
+            prev = cuts[i-1][1]
+            check(all(not s or count(s, prev, a) == 0 for s in chains), "missing breakpoint")
+            atoms.append([sign(at(p, (prev+a)/2)) for p in polys])
+        if a == b:
+            atoms.append([sign(at(p, a)) for p in polys])
+            continue
+        if combined is None:
+            prod = [F(1)]
+            for p in polys:
+                if len(p) > 1:
+                    prod = mul(prod, p)
+            budget(len(prod) <= 129)
+            combined = sturm(prod)
+        isolation(combined, [(a, b)], 1)
+        atoms.append([0 if s and count(s, a, b) else sign(at(p, a))
+                      for p, s in zip(polys, chains)])
+    return atoms
+
+
+def trig(name, k, l, h, raw):
+    check(integer(k) > 0)
+    # z = k*x/pi for real x. Iterating integer phases includes all full periods.
+    lo, hi = (k*l)//1-1, (k*h)//1+1
+    budget(hi-lo <= 10000)
+    offset = F(1, 2) if name == "cos" else F(0)
+    cuts = {l, h}
+    for j in range(lo, hi+1):
+        for z in ((j+offset)/k, F(2*j, k)):
+            if l <= z <= h:
+                cuts.add(z)
+    cuts = sorted(cuts)
+    check([rat(x) for x in seq(raw)] == cuts, "translated zeros or seams")
+    signs = []
+    for i, x in enumerate(cuts):
+        samples = [(cuts[i-1]+x)/2, x] if i else [x]
+        for y in samples:
+            z = (k*y+offset) % 2
+            signs.append(0 if z in (0, 1) else (1 if z < 1 else -1))
+    return signs
+
+
+def sets(query, evidence, result):
+    _, pred, a, b, flags, op = seq(query, 6)
+    l, h = pair([a, b])
+    check(l < h and flags in ("[]", "[)", "(]", "()"))
+    truth(op, 0)
+    raw, reported = seq(evidence, 2)
+    name = seq(pred)[0]
+    if name == "ratio":
+        _, p, q = seq(pred, 3)
+        p, q = poly(p), poly(q)
+        check(q != [0], "identically undefined")
+        signs = [a*b if b else None for a, b in chart([p, q], l, h, raw)]
+    elif name in ("cos", "sin"):
+        _, k = seq(pred, 2)
+        signs = trig(name, k, l, h, raw)
+    else:
+        raise Pending("unsupported predicate")
+    labels = {None: "X", 0: "0", -1: "-", 1: "+"}
+    check(reported == [labels[s] for s in signs], "sign chart")
+    answer = [i for i, s in enumerate(signs) if s is not None and truth(op, s)
+              and (i != 0 or flags[0] == "[")
+              and (i != len(signs)-1 or flags[1] == "]")]
+    check(result == answer, "set membership")
+
+
+def parameters(query, evidence, result):
+    _, A, B, C, l, h = seq(query, 6)
+    a, b, c = map(poly, (A, B, C))
+    disc = add(mul(b, b), mul(a, c), -4)
+    raw, = seq(evidence, 1)
+    values = []
+    for x, y, z, d in chart([a, b, c, disc], rat(l), rat(h), raw):
+        if x:
+            values.append(d+1)
+        elif y:
+            values.append(1)
+        else:
+            values.append(0 if z else "ALL")
+    check(result == values, "parameter counts")
+
+
+def trace(p):
+    budget(len(p) >= 3 and len(p) % 2 == 1 and p[-1] == 1 and p == p[::-1],
+           "requires monic even degree reciprocal")
+    d = (len(p)-1)//2
+    t = [p[d]]
+    prev, cur = [F(2)], [F(0), F(1)]
+    for j in range(1, d+1):
+        t = add(t, cur, p[d+j])
+        prev, cur = cur, add([F(0)]+cur, prev, -1)
+    chain = sturm(t)
+    budget(total(chain) == d and at(t, 2)*at(t, -2) != 0, "trace roots outside K1 class")
+    return chain, d-count(chain, F(-2), F(2))
+
+
+def mahler(query, evidence, result):
+    op, raw = seq(query, 2)
+    p = poly(raw)
+    if op == "noCyclotomic":
+        check(evidence == [] and result == "TRUE" and len(p) > 1)
+        v = [F(1)]
+        for m in range(1, 2*(len(p)-1)**2+1):
+            v = divide([F(0)]+v, p)[1]
+            check(len(pgcd(p, add(v, [F(-1)]))) == 1, "cyclotomic divisor at order dividing "+str(m))
+        return
+    chain, n = trace(p)
+    if op == "outside":
+        check(evidence == [] and integer(result) == n, "outside count")
+        return
+    brackets = []
+    lower, upper = F(1), F(1)
+    for entry in seq(evidence, n):
+        s, L, H = seq(entry, 3)
+        l, h = rat(L), rat(H)
+        check(integer(s) in (-1, 1) and 1 < l < h, "modulus bracket")
+        brackets.append(tuple(sorted((s*(l+1/l), s*(h+1/h)))))
+        lower *= l
+        upper *= h
+    isolation(chain, sorted(brackets), n)
+    check(contains(pair(result), (lower, upper)), "measure bounds")
+
+
+def unique(pairs):
+    obj = {}
+    for k, v in pairs:
+        check(k not in obj, "duplicate key")
+        obj[k] = v
+    return obj
+
+
+def noninteger(_):
+    raise Bad("JSON number must be integral")
+
+
+def decode(line):
+    data = json.loads(line, object_pairs_hook=unique, parse_float=noninteger,
+                      parse_constant=noninteger)
+
+    def validate(x, depth):
+        budget(depth < 100)
+        if type(x) in (list, dict):
+            for y in (x if type(x) is list else x.values()):
+                validate(y, depth+1)
+        else:
+            check(type(x) in (int, str), "forbidden JSON type")
+
+    validate(data, 0)
+    return data
+
+
+def replay(approved, proof):
+    query = seq(decode(approved))
+    lines = proof.split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    check(lines, "empty proof")
+    budget(len(lines) <= 1000)
+    steps = []
+    for i, line in enumerate(lines, 1):
+        row = decode(line)
+        check(type(row) is dict and set(row) == {"rule", "inputs", "result"}, "step schema")
+        check(type(row["rule"]) is str, "rule name")
+        steps.append((row["rule"], seq(row["inputs"]), row["result"]))
+    op, args, result = steps.pop()
+    requested, evidence = seq(args, 2)
+    if op == "claim_given":
+        check(not steps, "unexpected prefix")
+        check(given_key(query) == given_key(requested), "approved query mismatch")
+        claim_given(query, evidence, result)
+        return
+    check(requested == query and op == query[0], "approved query mismatch")
+    if op in ("floor", "exact", "bound"):
+        values(steps, query, evidence, result)
+        return
+    check(not steps, "unexpected prefix")
+    if op == "claim":
+        claim(query, evidence, result)
+    elif op == "set":
+        sets(query, evidence, result)
+    elif op == "parameters":
+        parameters(query, evidence, result)
+    elif op in ("outside", "mahler", "noCyclotomic"):
+        mahler(query, evidence, result)
+    elif op in ("sturm", "isolate", "ivt", "monotone", "resultant", "factor"):
+        check(evidence == [])
+        polynomial(query, result)
+    elif op in ("crt", "count"):
+        check(evidence == [])
+        congruences(query, result)
+    else:
+        raise Pending("unlisted judgement")
+
+
+def verify(approved, proof):
+    try:
+        budget(len(approved)+len(proof) <= 1000000)
+        replay(approved, proof)
+        return "ACCEPT", "replayed"
+    except Pending as exc:
+        return "OPEN", str(exc)
+    except (RecursionError, MemoryError):
+        return "OPEN", "resource limit"
+    except (Bad, ValueError, TypeError, IndexError, KeyError, ArithmeticError) as exc:
+        return "REJECT", str(exc) or "malformed proof"
+
+
+def main():
+    if len(sys.argv) != 3:
+        print("usage: python3 -I kernel.py approved.json proof.jsonl")
+        return 2
+    try:
+        texts = []
+        for path in sys.argv[1:]:
+            with Path(path).open("rb") as stream:
+                texts.append(stream.read(1000001).decode("utf-8"))
+        verdict, reason = verify(*texts)
+    except (OSError, UnicodeError) as exc:
+        verdict, reason = "OPEN", str(exc)
+    print(verdict, reason)
+    return {"ACCEPT": 0, "REJECT": 1, "OPEN": 2}[verdict]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

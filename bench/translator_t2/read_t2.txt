@@ -1,0 +1,212 @@
+Q01  39
+    Proved by checking every case
+    Independently confirmed
+
+Q02  [1.0, -18 (+/- 3.6e-14), 76 (+/- 2.8e-13)]
+    Numerically tested, not proved
+
+Q03  945
+    Proved by checking every case
+
+Q04  64
+    Proved exactly
+
+Q05  5/54
+    Proved by checking every case
+    Independently confirmed
+
+Q06  No solution
+    The conditions cannot all hold at once.
+    Proved
+
+Q07  ≈ -2.25
+    Proved to 8 decimal places
+
+Q08  ≈ 0.5
+    Numerically tested, not proved
+
+Q09  43.0
+    Proved
+    Independently confirmed
+
+Q10  Could not establish an answer
+    Could not show that a greatest value is reached.
+
+Q11  4320
+    Proved by checking every case
+    Independently confirmed
+
+Q12  1446/25
+    Proved exactly
+    Independently confirmed
+
+Q13  ≈ 0.57079633
+    Proved to 8 decimal places
+    Independently confirmed
+
+Q14  [6 (+/- 5.1e-9)]
+    Numerically tested, not proved
+
+Q15  19
+    Proved by checking every case
+    Independently confirmed
+
+Q16  38
+    Proved by checking every case
+    Independently confirmed
+
+Q17  ≈ 7
+    Proved to 12 decimal places
+
+Q18  3/19
+    Proved by checking every case
+    Independently confirmed
+
+Q19  Could not establish an answer
+    No finite error bar
+
+Q20  []
+    Proved exactly
+    Independently confirmed
+
+Q21  6
+    Proved by checking every case
+    Independently confirmed
+
+Q22  [[6 (+/- 5.1e-9), 5 (+/- 4.1e-9)]]
+    Numerically tested, not proved
+
+Q23  Could not establish an answer
+    The search limit was reached before every case was settled.
+
+Q24  27/4
+    Proved exactly
+    Independently confirmed
+
+Q25  [1.6487212707 (+/- 8.3e-10)]
+    Numerically tested, not proved
+
+Q26  [3 (+/- 2.1e-9)]
+    Numerically tested, not proved
+
+Q27  5.0
+    Proved
+    Independently confirmed
+
+Q28  Could not establish an answer
+    No certified feasible point found
+
+Q29  12/17
+    Proved by checking every case
+    Independently confirmed
+
+Q30  138
+    Proved by checking every case
+    Independently confirmed
+
+Q31  ≈ 17
+    Proved to 7 decimal places
+
+Q32  5
+    Proved by checking every case
+    Independently confirmed
+
+Q33  No solution
+    The conditions cannot all hold at once.
+    Proved
+
+Q34  ≈ 0.71828183
+    Proved to 8 decimal places
+    Independently confirmed
+
+Q35  No solution
+    The conditions cannot all hold at once.
+    Proved
+    Independently confirmed
+
+Q36  Could not establish an answer
+    No certified feasible point found
+
+Q37  160
+    Proved by checking every case
+    Independently confirmed
+
+Q38  Could not establish an answer
+    No finite error bar
+
+Q39  ≈ 9.3
+    Proved to 1 decimal places
+
+Q40  7
+    Proved by checking every case
+    Independently confirmed
+
+Q41  3
+    Proved exactly
+
+Q42  [3 (+/- 2.1e-9), 4 (+/- 3.1e-9)]
+    Numerically tested, not proved
+
+Q43  6 + 5 i
+    Proved exactly
+
+Q44  5
+    Proved exactly
+    Independently confirmed
+
+Q45  Could not establish an answer
+    The search limit was reached before every case was settled.
+
+Q46  [4 (+/- 3.1e-9)]
+    Numerically tested, not proved
+
+Q47  ≈ -0.251929636413
+    Numerically tested, not proved
+
+Q48  No solution
+    The conditions cannot all hold at once.
+    Proved
+
+Q49  20
+    Proved by checking every case
+    Independently confirmed
+
+Q50  []
+    Proved exactly
+    Independently confirmed
+
+Q51  9
+    Proved by checking every case
+    Independently confirmed
+
+Q52  [42, -35]
+    Proved exactly
+
+Q53  [2.45170000117e-22 (+/- 2.5e-22), 135 (+/- 1.2e-12), 180 (+/- 1.8e-13), 315 (+/- 1.4e-12)]
+    Numerically tested, not proved
+
+Q54  ≈ 486
+    Proved to 9 decimal places
+
+Q55  294
+    Proved by checking every case
+    Independently confirmed
+
+Q56  9920
+    Proved by checking every case
+    Independently confirmed
+
+Q57  13/3
+    Proved exactly
+
+Q58  Could not establish an answer
+    The search limit was reached before every case was settled.
+
+Q59  208
+    Proved exactly
+    Independently confirmed
+
+Q60  80/9
+    Proved by checking every case
+    Independently confirmed
+

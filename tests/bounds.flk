@@ -1,0 +1,106 @@
+# Comparisons in which an extreme value is equal to the bound (quod/bounds.py)
+
+question b1
+note the greatest value is 1/e, at x = 1
+f(t) := t*exp(-t)
+var x in R
+given x >= 0
+find m = max f(x)
+answer m = 1/e and f(1) = m
+end
+
+question b2
+note the least value is 3
+var x in R
+find m = min x^2 - 2x + 4
+answer [m >= 3, m <= 3, m = 3, 3 = m, m > 3, m < 3, m != 3]
+end
+
+question b3
+note not equal, but closer than any enclosure: never true
+var x in R
+find m = min x^2 - 2x + 4
+answer m = 3 + 1/10^30
+end
+
+question b4
+note an unknown in three quotients: 3 at a = b = c
+var a, b, c in (0, inf)
+find m = inf a/b + b/c + c/a
+answer m >= 3
+end
+
+question b5
+var a, b, c in (0, inf)
+find m = inf a/b + b/c + c/a
+answer m >= 3 + 1/10^30
+end
+
+question b6
+note reached at x = e
+var x in (0, inf)
+find m = sup ln(x)/x
+answer m = 1/e
+end
+
+question b7
+note the bound 2 belongs to the excluded end: not proved, so refused
+var x in (0, 1)
+find m = inf x + 1/x
+answer m = 2
+end
+
+question b8
+note the point a = b = 1 is excluded here, so 2 is not the bound
+var a, b in (0, inf)
+given a >= 2b
+given b >= 1
+given a <= 4
+find m = min a/b + b/a
+answer m = 2
+end
+
+question b9
+note a = b = 1 fulfils the condition
+var a, b in (0, inf)
+given a + b = 2
+find m = min a/b + b/a
+answer m = 2
+end
+
+question b10
+note a negative coefficient: not convex in the logarithms, and -1/4 is the least value
+var a, b in (0, inf)
+find m = inf a^2*b^2 - a*b
+answer m >= 0
+end
+
+question b11
+note reached at sqrt(2), where 2/sqrt(2) is sqrt(2)
+var x in (0, inf)
+find m = inf x + 2/x
+answer m >= 2*sqrt(2)
+end
+
+question b12
+note reached at ln(2)
+var x in R
+find m = inf exp(x) - 2x
+answer m = 2 - 2ln(2)
+end
+
+question b13
+note 1/e is left of the allowed range, and the bound is smaller
+var x in R
+given x >= 2
+find m = max x*exp(-x)
+answer m = 1/e
+end
+
+question b14
+note the same with an excluded point: the bound is not proved
+var x in (0, inf)
+given x != sqrt(3)
+find m = inf x + 3/x
+answer m = 2*sqrt(3) + 1/10^25
+end

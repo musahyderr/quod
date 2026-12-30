@@ -1,0 +1,5 @@
+FINITE RANGE question TB18: j in -1000..1000. The answer covers this range only. If the question means all integers or sets no bound, this program does not say so; if it does bound j, prove the bound (derived).
+FINITE RANGE question TB47: n in 0..100. The answer covers this range only. If the question means all integers or sets no bound, this program does not say so; if it does bound n, prove the bound (derived).
+FINITE RANGE question TB36: k in -1000..1000. The answer covers this range only. If the question means all integers or sets no bound, this program does not say so; if it does bound k, prove the bound (derived).
+FINITE RANGE question TB04: n in 0..2000. The answer covers this range only. If the question means all integers or sets no bound, this program does not say so; if it does bound n, prove the bound (derived).
+FINITE RANGE question TB03: m in 1..28037. The answer covers this range only. If the question means all integers or sets no bound, this program does not say so; if it does bound m, prove the bound (derived).

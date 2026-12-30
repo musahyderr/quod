@@ -1,0 +1,526 @@
+# Robustness regressions (expected results in comments).
+
+# r1: a syntax error breaks only its own question. Expect ERROR "syntax: ...".
+question r1
+answer 1 +* 2
+end
+
+# r2: the paper keeps running after a broken question. Expect 3.
+question r2
+answer 3
+end
+
+# r3: a closed := value is evaluated once, not per candidate. Expect 39, well under 5 s.
+question r3
+J := integral(1/((x - 11)^(11/13)(x + 15)^(15/13)), x, 24, 37)
+var b, c in 1..150
+given 1/4*(b^(-1/13) - c^(-1/13)) = J
+find v = value 3(b + c)
+answer v
+end
+
+# r4: a := value that reads an unknown is NOT cached. Expect -6 (t = 2 and t = 3 both give -6).
+question r4
+var t in [0, 10]
+s := t^2 - 5t
+given s = -6
+find v = value s
+answer v
+end
+
+# --- regressions from try 5 ---
+
+# r5: a vector equation as a condition (Q11). The lines meet at s = 1, t = 0. Expect 1.
+question r5
+var s, t in R
+given [1, 4, 0] + s*[1, 2, 3] = [2, 6, 3] + t*[2, 3, 4]
+find v = value s
+answer v
+end
+
+# r6: skew lines never meet, so the vector equation has no solution. Expect ERROR (refuted).
+question r6
+var s, t in [-10, 10]
+given [0, 0, 0] + s*[1, 0, 0] = [0, 0, 1] + t*[0, 1, 0]
+find v = value s
+answer v
+end
+
+# r7: the integrand's derivatives blow up at the end point (Q1). Expect Gamma(5/4) sqrt(pi)/(2 Gamma(7/4)).
+question r7
+answer integral(sqrt(cos(x))^3, x, 0, pi/2)
+end
+
+# r8: solver results in later arithmetic: sort and abs. Expect -2 + 2 = 0.
+question r8
+var x in [-5, 5]
+given x^2 = 4
+find L = solutions x
+answer sort(L)[0] + abs(L[1])
+end
+
+# r9: vector-valued solutions. |2*2| + |2*(-2)| = 8. Expect 8.
+question r9
+var x in [-5, 5]
+given x^2 = 4
+find L = solutions [x, 2x]
+answer sum(abs(q[1]) for q in L)
+end
+
+# --- regressions from try 6 ---
+
+# r10: a closed count behind a helper function (Q12). h = 2/16, p = 2h. Expect 1/4.
+question r10
+g(n) := count(1 for a in 1..4 for b in 1..4 if a + b = n)/16
+h := g(3)
+var p in [0, 1]
+given p = h + p/2
+find v = value p
+answer v
+end
+
+# r11: the same count inside an infinite sum: (1/8)(1 + 1/2 + 1/4 + ...). Expect 1/4.
+question r11
+h := count(1 for a in 1..4 for b in 1..4 if a + b = 3)/16
+answer suminf(h*(1/2)^k, k, 0)
+end
+
+# r12: linear vector equations on all of R (Q21): p + q = 3, r - p = 1, 2p + q = 4, r - q = 0.
+# p = 1, q = 2, r = 2. Expect 122, exactly.
+question r12
+var p, q, r in R
+A := [[0, p, q], [-p, 0, r], [-q, -r, 0]]
+given A*[0, 1, 1] = [3, 2, -2]
+given A*[1, 0, 1] = [2, 1, -2]
+find v = value 100p + 10q + r
+answer v
+integer
+end
+
+# r13: an inconsistent linear system. Expect ERROR (refuted).
+question r13
+var p, q in R
+given p + q = 1
+given p - q = 1
+given p = 2
+find v = value p
+answer v
+end
+
+# r14: the linear solution violates another condition. Expect ERROR (refuted).
+question r14
+var p, q in R
+given p + q = 1
+given p - q = 1
+given p < 0
+find v = value p
+answer v
+end
+
+# r15: not linear although it looks so: p*q = 2, p + q = 3 has two solutions. Expect 2.
+question r15
+var p, q in [-10, 10]
+given p*q = 2
+given p + q = 3
+find n = count
+answer n
+end
+
+# r16: product and sum of a plain list. Expect 24 + 10 = 34.
+question r16
+L := [1, 2, 3, 4]
+answer prod(L) + sum(L)
+end
+
+# r17: the linear solution lies outside the declared domain. Expect ERROR (refuted).
+question r17
+var p, q in [0, 1]
+given p + q = 5
+given p - q = 1
+find v = value p
+answer v
+end
+
+# r18 to r26: faults found by tries 7 to 9 (fixed after all three papers were scored).
+# r18: geometric series ran into the time limit. 5/(1 - 1/7) + (1/7)/(1 - 1/7)^2 = 35/6 + 7/36. Expect 217/36.
+question r18
+answer suminf(5/7^k, k, 0) + suminf(k/7^k, k, 0)
+end
+
+# r19: a function the engine cannot differentiate must cost this question only, not stop the run. Expect INCONCLUSIVE.
+question r19
+f(x) := cases(x < 0, -x, 2x)
+answer localminima(f, -1, 1)
+end
+
+# r20: exact values that agree in their first 16 digits. Expect option 2.
+question r20
+a := (3/2)^100
+answer 3a - 100
+options 3a + 100 | 3a - 100 | 2a - 100 | 2a + 100
+end
+
+# r21: a root at the end of the domain, where the square root has infinite slope. Expect 0 and 1.
+question r21
+answer roots(sqrt(x)*(sqrt(x) - 1), x, 0, 5)
+end
+
+# r22: the same with find: x = 0 and x = 1 both solve it, so there is no single value. Expect ERROR (refuted).
+question r22
+var x in [0, 5]
+given sqrt(x)*(sqrt(x) - 1) = 0
+find v = value x
+answer v
+end
+
+# r23: the end point is excluded from the domain, so only x = 1 is left. Expect 1.
+question r23
+var x in (0, 5]
+given sqrt(x)*(sqrt(x) - 1) = 0
+find n = count x
+answer n
+end
+
+# r24: a double root written out. It was counted four times. Expect the single root -2.
+question r24
+answer roots(x^2 + 3x + 2 + (x + 2), x, -10, 11)
+end
+
+# r25: two different roots that are close together stay two. Expect 1 and 1.0000005.
+question r25
+answer roots((x - 1)*(x - 1 - 1/2000000), x, 0, 3)
+end
+
+# r26: 0/0 of third order: the smallest steps lose all digits. e^x - e^y = e^y (e^(x - y) - 1), so the limit is e^0. Expect 1.
+question r26
+answer limit((exp(x) - exp(tan(x)))/(x - tan(x)), x, 0)
+integer
+end
+
+# r27 to r37: solutions that were dropped without a word (foundations round, part 5).
+# r27: a root where the function starts, inside the search range. Expect 1 and 3.
+question r27
+answer roots(sqrt(x - 1)*(x - 3), x, 0, 5)
+end
+
+# r28: so there is no single value. It used to answer 3. Expect ERROR (refuted).
+question r28
+var x in [0, 5]
+given sqrt(x - 1)*(x - 3) = 0
+find v = value x
+answer v
+end
+
+# r29: the start of the domain is irrational. Expect sqrt(2) and 3.
+question r29
+answer roots(sqrt(x^2 - 2)*(x - 3), x, 0, 5)
+end
+
+# r30: a cusp and a cube root inside the range. Expect 1 and 3, twice.
+question r30
+answer concat(roots(sqrt(abs(x - 1))*(x - 3), x, 0, 5), roots(cbrt(x - 1)*(x - 3), x, 0, 5))
+end
+
+# r31: a root at the end of the domain of acos, and of sqrt(ln). Expect 1 and 1.
+question r31
+answer concat(roots(acos(x), x, 0, 5), roots(sqrt(ln(x)), x, 0, 5))
+end
+
+# r32: a cube root at an irrational point. Expect 2 roots.
+question r32
+answer len(roots(cbrt(x^2 - 2)*(x - 3), x, 0, 5))
+end
+
+# r33: two different vectors are two values. It used to answer [0 +/- 1, 2]. Expect ERROR (refuted).
+question r33
+var x in [-5, 5]
+given x^2 = 1
+find v = value [x, 2]
+answer v
+end
+
+# r34: near the start of the domain, but not a root: 1/1000 below zero. Expect only 3.
+question r34
+answer roots((sqrt(x - 1) + 1/1000)*(x - 3), x, 0, 5)
+end
+
+# r35: x = 2 solves the equation but not the strict condition. Expect ERROR (refuted).
+question r35
+var x in [0, 5]
+given sqrt(x - 2) = 0
+given x > 2
+find v = value x
+answer v
+end
+
+# r36: two unknowns, the solution lies on the edge of the square root. Expect 1 + 2 = 3.
+question r36
+var x, y in [0, 5]
+given sqrt(x - 1) = 0
+given x + y = 3
+find v = value x + y
+answer v
+end
+
+# r37: one vector, found in many small boxes, is still one value. Expect [1, 2].
+question r37
+var x in [0, 5]
+given x^3 = 1
+find v = value [x, 2x]
+answer v
+end
+
+# r38: a pole is not a root: 1/x changes sign at 0 but never vanishes; only x = 2 solves it. Expect 2.
+question r38
+answer roots((x - 2)/x, x, -5, 5)
+end
+
+# r39: a pole at the start of the square root's domain: sqrt(x)/x = 1/sqrt(x) grows there. Expect 3.
+question r39
+answer roots(sqrt(x)*(x - 3)/x, x, -1, 5)
+end
+
+# r40: four unknowns with a false cluster at A = B = 0, where 2*sqrt(A^2 + B^2) is 0 and not 2*sqrt(3). By hand: a = 3, A = 1,
+# so b^2 = 6, B^2 = 2 and the value is 4 + 4. Expect 8.
+question r40
+var a, b, A, B in (0, 100)
+given a > b
+given 2a*sqrt(1 - b^2/a^2) = 2sqrt(3)
+given 2A*sqrt(1 + B^2/A^2) = 2sqrt(3)
+given a - A = 2
+given sqrt(1 - b^2/a^2)/sqrt(1 + B^2/A^2) = 1/3
+find s = value 2b^2/a + 2B^2/A
+answer s
+end
+
+# r41: 1/sqrt(x - 1) blows up at x = 1; undecided there is not a root. By hand sqrt(x - 1) = 1/10. Expect only 1.01.
+question r41
+answer roots(1 - 1/(10sqrt(x - 1)), x, 0, 3)
+end
+
+# r42: a minimum so flat that f' underflows beside it. It was left out. It may be refused, never left out. Expect INCONCLUSIVE.
+question r42
+f(x) := (x - 1/3)^200
+answer len(localminima(f, -1, 1))
+end
+
+# r43 to r51: a complex side against a real side (fundamentals round).
+# r43: two square roots of -4. The real right side has no imaginary part: it used to count 0. Expect 2 (x + yi = 2i, -2i).
+question r43
+var x, y in [-5, 5]
+given (x + y*i)^2 = -4
+find n = count x
+answer n
+end
+
+# r44: the same solutions, sum of x^2 + y^2. Expect 4 + 4 = 8.
+question r44
+var x, y in [-5, 5]
+given (x + y*i)^2 = -4
+find S = solutions [x, y]
+answer sum(s[0]^2 + s[1]^2 for s in S)
+end
+
+# r45: one complex number equals a real one. Expect 1.
+question r45
+var x, y in [-5, 5]
+given x + y*i = 2
+find n = count x
+answer n
+end
+
+# r46: (x + i)(x - i) = x^2 + 1 = 5. Expect 2.
+question r46
+var x in [-5, 5]
+given (x + i)*conj(x + i) = 5
+find n = count x
+answer n
+end
+
+# r47: i comes in through definitions: (2xi)^2 = -4x^2 = -4. Expect 2.
+question r47
+c := 2i
+w(t) := t*c
+var x in [-5, 5]
+given w(x)^2 = -4
+find n = count x
+answer n
+end
+
+# r48: complex and real entries in one vector. Expect 1.
+question r48
+var x, y in [-5, 5]
+given [x + y*i, x] = [2, 2]
+find n = count x
+answer n
+end
+
+# r49: x^2 + 1 = 1/2 has no real solution. Expect 0.
+question r49
+var x in [-5, 5]
+given (x + i)*conj(x + i) = 1/2
+find n = count x
+answer n
+end
+
+# r50: no complex number is written, so sqrt(x) needs x >= 0 and x = -4 does not count. Expect 1.
+question r50
+var x in [-5, 5]
+given sqrt(x)^4 = 16
+find n = count x
+answer n
+end
+
+# r51: here i is only a loop counter, so the same holds. Expect 1.
+question r51
+var x in [-5, 5]
+given sqrt(x)^4 = sum(4i for i in 1..2) + 4
+find n = count x
+answer n
+end
+
+# r52 to r59: the solution of a differential equation over a range, not at a point (fundamentals round).
+# r52: e^x integrated from 0 to 1 is e - 1. It used to be a midpoint sum with a false error bar: 1.71821.
+question r52
+ode y(x): y' = y, y(0) = 1
+answer integral(y(x), x, 0, 1)
+end
+
+# r53: e - sqrt(e) = 1.0695605578.
+question r53
+ode y(x): y' = y, y(0) = 1
+answer integral(y(x), x, 1/2, 1)
+end
+
+# r54: e^x = 2 at x = ln 2 = 0.6931471806. It used to give an empty list.
+question r54
+ode y(x): y' = y, y(0) = 1
+answer roots(y(x) - 2, x, 0, 1)
+end
+
+# r55: second order, y = 100 sin x, so the integral from 0 to 1/2 is 100(1 - cos(1/2)) = 12.2417438110.
+question r55
+ode y(x): y'' = -y, y(0) = 0, y'(0) = 100
+answer integral(y(x), x, 0, 1/2)
+end
+
+# r56: y = x^2, and x^4 integrated from 0 to 2 is 32/5.
+question r56
+ode y(x): y' = 2x, y(0) = 0
+answer integral(y(x)^2, x, 0, 2)
+end
+
+# r57: y = 1/(1 - x), so the integral from 0 to 1/2 is ln 2.
+question r57
+ode y(x): y' = y^2, y(0) = 1
+answer integral(y(x), x, 0, 1/2)
+end
+
+# r58: the same y is infinite at x = 1, so there is no integral from 0 to 2. No answer may be given.
+question r58
+ode y(x): y' = y^2, y(0) = 1
+answer integral(y(x), x, 0, 2)
+end
+
+# r59: e^x = 2 once in [-1, 1]. Expect 1.
+question r59
+ode y(x): y' = y, y(0) = 1
+var x in [-1, 1]
+given y(x) = 2
+find n = count x
+answer n
+end
+
+# r60: second order, sin x = 1/2 at x = pi/6 = 0.5235987756. It used to give an empty list.
+question r60
+ode y(x): y'' = -y, y(0) = 0, y'(0) = 1
+answer roots(y(x) - 1/2, x, 0, 1)
+end
+
+# r61: second order over a longer range: sin x from 0 to 3 gives 1 - cos 3 = 1.9899924966. It used to be 1.99072 +/- 1.3e-10.
+question r61
+ode y(x): y'' = -y, y(0) = 0, y'(0) = 1
+answer integral(y(x), x, 0, 3)
+end
+
+# r62: a range on both sides of the starting point: e - 1/e = 2.3504023873.
+question r62
+ode y(x): y' = y, y(0) = 1
+answer integral(y(x), x, -1, 1)
+end
+
+# r63: coeffs with its own start and step (exam 2c, 2 April S1 Q19). It used to raise a TypeError. Expect 7.
+question r63
+answer coeffs(4x^2 + 7x + 2, x, 2, 5, 1/2)[1]
+end
+
+# r64: a step of 0 gives one point again and again: a clear refusal.
+question r64
+answer coeffs(4x^2 + 7x + 2, x, 2, 5, 0)[1]
+end
+
+# r65: start and step must be known exactly.
+question r65
+answer coeffs(4x^2 + 7x + 2, x, 2, 5, sqrt(2))[1]
+end
+
+# r66: find value of a matrix (exam 2c, 2 April S1 Q1). It used to raise a TypeError. x = 3: option 2.
+question r66
+var x in [-10, 10]
+given x > 0
+given x^2 = 9
+find M = value [[x, 1], [2, x^2]]
+answer M
+options [[3, 1], [2, 8]] | [[3, 1], [2, 9]] | [[-3, 1], [2, 9]]
+end
+
+# r67: the matrix differs between the solutions x = 3 and x = -3: no single value.
+question r67
+var x in [-10, 10]
+given x^2 = 9
+find M = value [[1, 2], [3, x]]
+answer M[0][0]
+end
+
+# r68: lists of different length are different values, also when the shorter one is the start of the longer one.
+question r68
+var n in 1..2
+find L = value list(k for k in 1..n)
+answer L[0]
+end
+
+# r69: the same for rows of a matrix: [[1], [2, 3]] and [[1, 2], [3]] have equal entries in order, but they are different.
+question r69
+var n in 1..2
+find L = value [list(k for k in 1..n), list(k for k in n + 1..3)]
+answer L[0][0]
+end
+
+# r70: signs pasted from a paper: the minus U+2212 and the signs for at most, at least, not equal. Expect 5: x = -2, -1, 0, 2, 3.
+question r70
+answer count(x for x in −2..6 if x ≤ 3 and x ≥ −4 and x − 1 ≠ 0)
+end
+
+# r71 to r75: log(x, b) as the guide states it: base b; no value for x <= 0 or b <= 0; b = 1 is refused.
+question r71
+answer [log(8, 2), log(1/4, 2), log(8, 1/2)]
+end
+
+question r72
+answer log(-8, 2)
+end
+
+question r73
+answer log(8, -2)
+end
+
+question r74
+answer log(8, 1)
+end
+
+question r75
+var k in -3..6
+given log(k, 2) <= 1
+find s = solutions k
+answer s
+end

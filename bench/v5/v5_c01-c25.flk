@@ -1,0 +1,184 @@
+# Blind test v5, batch 1 (C01-C25). Questions by ChatGPT, 30 December 2026; translated by Claude without the key.
+# Frozen in git before any answer is seen.
+
+question C01
+answer limit((ln(1 + 3x) - 3ln(1 + x) + 3x^2)/x^3, x, 0)
+end
+
+question C02
+note reading: "exactly one pair of consecutive integers" = exactly one k with both k and k + 1 in the subset (a run of three holds two pairs)
+pairs1(s) := count(k for k in s if (k + 1) in s)
+answer count(s for s in subsets(1..22, 5) if pairs1(s) = 1)
+integer
+end
+
+question C03
+note the line y = 2x + c meets the parabola at x1 < x2; the chord is the segment between the two points
+var c, x1, x2 in R
+given x1 < x2
+given x1^2 - 3x1 + 7 = 2x1 + c
+given x2^2 - 3x2 + 7 = 2x2 + c
+given (x2 - x1)^2 + (2x2 - 2x1)^2 = 125
+find v = value c
+answer v
+end
+
+question C04
+note restated by hand: exactly k rolls precede the first six, each of them one of 1..5, with probability (5/6)^k (1/6); none of them is a one with probability (4/6)^k (1/6). The condition sums this over k >= 0
+num := (4/6)^2*(1/6)
+den := suminf((4/6)^k*(1/6), k, 0)
+answer num/den
+options 2/27 | 4/27 | 1/9 | 2/9
+end
+
+question C05
+note p(x) = x^3 + a x^2 + b x + c with integers a, b, c; p(2) = 11 fixes c = 11 - 8 - 4a - 2b. Searched over a in -100..100, b in -400..400 only: a finite search; an empty search is an error, not an answer
+p0(a, b) := 11 - 8 - 4a - 2b
+p5(a, b) := 125 + 25a + 5b + p0(a, b)
+answer min(abs(p0(a, b)) for a in -100..100 for b in -400..400 if p5(a, b) = 24)
+integer
+end
+
+question C06
+note letters A = 0, B = 1, C = 2. h(a, b, c, l, f) counts the ways to finish a string with a, b, c letters still to place, last letter l and first letter f, ending in a letter other than f, with no equal neighbours
+h(a, b, c, l, f) := cases(a + b + c = 0, cases(l = f, 0, 1), cases(l != 0 and a > 0, h(a - 1, b, c, 0, f), 0) + cases(l != 1 and b > 0, h(a, b - 1, c, 1, f), 0) + cases(l != 2 and c > 0, h(a, b, c - 1, 2, f), 0))
+answer h(5, 5, 4, 0, 0) + h(6, 4, 4, 1, 1) + h(6, 5, 3, 2, 2)
+check h(1, 1, 0, 0, 0) + h(2, 0, 0, 1, 1) = 0
+integer
+end
+
+question C07
+a(n) := cases(n = 1, 2, (5a(n - 1) + 3)/(a(n - 1) + 3))
+answer limseq(3^(n - 1)*(3 - a(n)), n)
+end
+
+question C08
+note restated by hand: a real symmetric matrix is orthogonally diagonalisable with real eigenvalues l1..l4; tr(A) = l1 + l2 + l3 + l4 and tr(A^2) = l1^2 + ... + l4^2, and every real 4-tuple occurs (diagonal matrices)
+var l1, l2, l3, l4 in R
+given l1^2 + l2^2 + l3^2 + l4^2 = 9
+find m = max abs(l1 + l2 + l3 + l4)
+answer m < 6
+end
+
+question C09
+answer count(n for n in 1..420 if gcd(n, 420) = gcd(n + 6, 420))
+integer
+end
+
+question C10
+note restated by hand: sorted points u < v < w; with gaps a = v - u, b = w - v the ordered triple has density 6 on its region, and u ranges over an interval of length 1 - a - b. Range = a + b. So E = (integral of min(a, b)(1 - a - b)) / (integral of (1 - a - b)) over a, b > 0, 1/2 < a + b < 1
+num := integral(integral(min(a, b)*(1 - a - b), b, max(0, 1/2 - a), 1 - a), a, 0, 1)
+den := integral(integral(1 - a - b, b, max(0, 1/2 - a), 1 - a), a, 0, 1)
+answer num/den
+expect in [0, 1/2]
+end
+
+question C11
+note g'(1) = 1/f'(x) at the point x with f(x) = 1; refused unless every such x gives the same value
+f(x) := x^3 - 12x + 1
+var x in R
+given f(x) = 1
+find v = value 1/f'(x)
+answer v
+end
+
+question C12
+answer coeffs((1 + x + x^3)^8*(1 - x)^2, x, 26)[11]
+integer
+end
+
+question C13
+note basis 1, x, ..., x^8; N = matrix of D^2 (column c maps to row c - 2 with factor c(c - 1)). X is a 9 x 9 matrix; (NX - XN)[i][j] = sum N[i][k] X[k][j] - sum X[i][l] N[l][j]. M is the 81 x 81 matrix of X -> NX - XN on the entries X[k][l]; nullity = 81 - rank
+Nm(r, c) := cases(r = c - 2, c*(c - 1), 0)
+E(i, j, k, l) := cases(l = j, Nm(i, k), 0) - cases(k = i, Nm(l, j), 0)
+M := list(list(E(i, j, k, l) for k in 0..8 for l in 0..8) for i in 0..8 for j in 0..8)
+answer 81 - rank(M)
+options 9 | 16 | 17 | 25
+end
+
+question C14
+answer area2(abs(x - 1) <= y and y <= 6 - (x - 1)^2, x, -5, 7, y, 0, 6)
+end
+
+question C15
+N := 7^103 + 3^103
+answer max(k for k in 0..150 if mod(N, 10^k) = 0)
+integer
+end
+
+question C16
+answer integral(ln(x)^2*(1 + 2x)/(1 + x + x^2), x, 0, 1)
+end
+
+question C17
+note restated by hand: a leaf has degree 1, so leaves are among the odd-degree vertices (at most 5). By the handshake lemma the degree sum is 2*19, which is even, so the number of odd degrees is even. P counts the parity patterns of the 14 degrees with exactly five odd ones and an even sum
+note reading: only these necessary conditions are stated: should they hold, 5 would be an upper bound only, not shown to be reached
+P := count(w for w in tuples(0..1, 14) if sum(w) = 5 and mod(sum(w), 2) = 0)
+var L in 0..14
+given L <= 5
+given P > 0
+find m = max L
+answer m
+integer
+end
+
+question C18
+note the first head is on toss k with probability (1/2)^k, with k - 1 tails before it; an even toss is k = 2j
+num := suminf((2j - 1)*(1/4)^j, j, 1)
+den := suminf((1/4)^j, j, 1)
+answer num/den
+end
+
+question C19
+N := 2^5*3^3*5^2
+sq(g) := count(t for t in divisors(g) if t*t = g) > 0
+D := divisors(N)
+answer count(w for w in tuples(D, 2) if lcm(w[0], w[1]) = N and sq(gcd(w[0], w[1])))
+integer
+end
+
+question C20
+note restated by hand: steps down are -1, so reaching -2 means reaching -1 and then, from there, one level lower again: P = q^2 with q = P(ever one level lower). First step -1 (done) or +2 (then three levels lower): q = 1/2 + q^3/2, and q is the least solution in [0, 1] (the hitting probability)
+var q in [0, 1]
+given q = 1/2 + q^3/2
+find m = min q
+answer m^2
+expect probability
+end
+
+question C21
+var x in (0, inf)
+given x + ln(x) = 3
+find v = value x
+pick OPT[0] < v and v < OPT[1]
+options [1, 3/2] | [3/2, 2] | [2, 5/2] | [5/2, 3]
+end
+
+question C22
+var x in [0, 6pi]
+given x < 6pi
+given sin(3x) = cos(2x)
+find c = count x
+answer c
+integer
+end
+
+question C23
+note the planes at t = -1 and t = 3 along an axis through the centre; the cross-section at t has area pi(25 - t^2)
+answer integral(pi*(25 - t^2), t, -1, 3)
+end
+
+question C24
+note the sum over permutations is the permanent of the 9 x 9 matrix (i + j). Ryser's formula: perm = (-1)^n sum over nonempty S of (-1)^|S| prod_i sum_{j in S} a_ij. The check compares it with the sum over all permutations for n = 6
+R(n) := (-1)^n*sum(sum((-1)^k*prod(sum(i + j for j in s) for i in 1..n) for s in subsets(1..n, k)) for k in 1..n)
+answer mod(R(9), 1009)
+check R(6) = sum(prod(i + w[i - 1] for i in 1..6) for w in permutations(1..6))
+integer
+end
+
+question C25
+F(s) := integral(abs(x^2 - s), x, 0, 2)
+var s in R
+find m = min F(s)
+answer m
+end

@@ -1,0 +1,202 @@
+# Blind test v5, batch 2 (C26-C50). Questions by ChatGPT, 30 December 2026; translated by Claude without the key.
+# Frozen in git before any answer is seen. The key's SHA-256 is in KEY_SHA256.txt.
+
+question C26
+note a(n) for n >= 2 is 3a(n - 1) - 2a(n - 2) + (n - 2)
+a(n) := cases(n = 0, 4, n = 1, 7, 3a(n - 1) - 2a(n - 2) + (n - 2))
+answer a(12)
+integer
+end
+
+question C27
+note centre (r, r) with r > 0 touches both axes in the first quadrant; refused unless one radius fits
+var r in (0, inf)
+given (6 - r)^2 + (3 - r)^2 = r^2
+find v = value r
+answer v
+end
+
+question C28
+note z = cos(t) + i sin(t) with t uniform on [0, 2pi]; |2 + z|^2 = (2 + cos t)^2 + sin(t)^2
+answer integral(((2 + cos(t))^2 + sin(t)^2)^2, t, 0, 2pi)/(2pi)
+options 25 | 29 | 33 | 41
+end
+
+question C29
+note vertices 0..11; T(i, j) counts triangulations of the polygon i, i + 1, ..., j over its edge (i, j) by the apex k of the triangle on that edge. A diagonal (a, b), a < b, joins opposite vertices when b - a = 6; sides are always allowed. The check is the unrestricted hexagon (Catalan 14)
+ok(a, b) := b - a != 6
+T(i, j) := cases(j = i + 1, 1, sum(cases(ok(i, k) and ok(k, j), T(i, k)*T(k, j), 0) for k in (i + 1)..(j - 1)))
+U(i, j) := cases(j = i + 1, 1, sum(U(i, k)*U(k, j) for k in (i + 1)..(j - 1)))
+answer T(0, 11)
+check U(0, 5) = 14
+integer
+end
+
+question C30
+answer series((2k + 3)/(k*(k + 1)*(k + 2)), k, 1)
+end
+
+question C31
+answer count(x for x in 0..944 if mod(x^2 - 9, 945) = 0)
+integer
+end
+
+question C32
+note a finite search for a counterexample among 2 x 2 integer matrices with entries -2..2. image(A) = column space of A, image(A^T) = row space of A; both have dimension rank(A), so they are equal iff stacking the rows of A^T and of A keeps the rank. A counterexample proves false; finding none proves nothing, so then there is no answer
+m2(X, Y) := [[X[0][0]*Y[0][0] + X[0][1]*Y[1][0], X[0][0]*Y[0][1] + X[0][1]*Y[1][1]], [X[1][0]*Y[0][0] + X[1][1]*Y[1][0], X[1][0]*Y[0][1] + X[1][1]*Y[1][1]]]
+mat(w) := [[w[0], w[1]], [w[2], w[3]]]
+cube_ok(A) := m2(m2(A, A), A) = [[4A[0][0], 4A[0][1]], [4A[1][0], 4A[1][1]]]
+differ(A) := rank(concat(transpose(A), A)) != rank(A)
+found := any(cube_ok(mat(w)) and differ(mat(w)) for w in tuples(-2..2, 4))
+answer require(found, false)
+end
+
+question C33
+note restated by hand: the region uv > 1/4 in the unit square is 1/4 < u < 1, 1/(4u) < v < 1. The inner integral of (u + v) dv from 1/(4u) to 1 is G(u) = u(1 - 1/(4u)) + (1 - 1/(16u^2))/2; the check compares it with a numeric inner integral at u = 3/5
+G(u) := u*(1 - 1/(4u)) + (1 - 1/(16u^2))/2
+num := integral(G(u), u, 1/4, 1)
+den := integral(1 - 1/(4u), u, 1/4, 1)
+answer num/den
+check abs(integral(3/5 + v, v, 1/(4*3/5), 1) - G(3/5)) < 1/10^9
+end
+
+question C34
+note restated by hand (Vieta): s = a + b + c = 4, ab + bc + ca = 7, abc = 11, and (a + b)(b + c)(c + a) = s(ab + bc + ca) - abc. The check multiplies the numerically found roots
+s := 4
+e2 := 7
+e3 := 11
+R := complexroots(x^3 - 4x^2 + 7x - 11, x, 1/10^12)
+z(k) := R[k][0] + i*R[k][1]
+answer s*e2 - e3
+check len(R) = 3 and abs(re((z(0) + z(1))*(z(1) + z(2))*(z(2) + z(0))) - ANS) < 1/10^6
+integer
+end
+
+question C35
+var k in R
+given integral(x^4 + k*x^3 - 2x + 1, x, -1, 1) = 2
+find v = value k
+answer v
+end
+
+question C36
+note restated by hand: the number N(d) of monic irreducible polynomials of degree d over F_3 satisfies sum over e | d of e N(e) = 3^d (Gauss). A polynomial with exactly two distinct monic irreducible factors is P^a Q^b with P != Q, a, b >= 1, a deg P + b deg Q = 8; W counts the exponent pairs. Pairs of the same degree d: N(d)(N(d) - 1)/2 unordered pairs, each with every ordered (a, b)
+N(d) := (3^d - sum(e*N(e) for e in divisors(d) if e < d))/d
+W(d1, d2) := count(w for w in tuples(1..8, 2) if w[0]*d1 + w[1]*d2 = 8)
+answer sum(N(d1)*N(d2)*W(d1, d2) for d1 in 1..8 for d2 in 1..8 if d1 < d2) + sum(N(d)*(N(d) - 1)/2*W(d, d) for d in 1..8)
+check N(1) = 3 and N(2) = 3 and N(3) = 8
+integer
+end
+
+question C37
+note velocity (2t - 4, 4t + 1)
+var t in R
+given t >= 0
+find m = min sqrt((2t - 4)^2 + (4t + 1)^2)
+answer m
+end
+
+question C38
+var x in (0, inf)
+find m = min x^2 + 12/x
+answer m
+options 3cbrt(36) | 6cbrt(3) | 9 | 2cbrt(72)
+end
+
+question C39
+note a seven-digit number: the first digit is not 0
+val(w) := sum(w[j]*10^(6 - j) for j in 0..6)
+answer count(w for w in permutations(0..6) if w[0] != 0 and mod(val(w), 12) = 0)
+integer
+end
+
+question C40
+note restated by hand (Kolmogorov backward equations): v(x) = E_x[tau] = (x + 2)(3 - x) solves v''/2 = -1 with v = 0 at -2 and 3; U(x) = E_x[tau^2] solves U''/2 = -2v with U = 0 at -2 and 3, so U is a polynomial of degree 4. A degree-2 polynomial that vanishes at 0, 1, 2 is zero, so three points state the equation
+var c0, c1, c2, c3, c4 in R
+U(x) := c0 + c1*x + c2*x^2 + c3*x^3 + c4*x^4
+v(x) := (x + 2)*(3 - x)
+given U(-2) = 0
+given U(3) = 0
+given deriv(U(x), x, 0, 2)/2 = -2v(0)
+given deriv(U(x), x, 1, 2)/2 = -2v(1)
+given deriv(U(x), x, 2, 2)/2 = -2v(2)
+find w = value U(0)
+answer w
+end
+
+question C41
+answer min(m for m in 1..1000 if mod(13^m, 1000) = 1)
+integer
+end
+
+question C42
+note masses p0..p3 >= 0 summing to 1; mean 3/2; E[X^2] = 0.2 + (3/2)^2
+var p0, p1, p2, p3 in [0, 1]
+given p0 + p1 + p2 + p3 = 1
+given p1 + 2p2 + 3p3 = 3/2
+given p1 + 4p2 + 9p3 = 1/5 + 9/4
+find v = value p2
+answer v
+end
+
+question C43
+note the projection of a vector d onto a plane with normal n has length sqrt(|d|^2 - (d.n)^2/|n|^2)
+P := [1, 4, -2]
+Q := [6, -1, 5]
+d := list(Q[j] - P[j] for j in 0..2)
+n := [2, -1, 2]
+answer sqrt(dot(d, d) - dot(d, n)^2/dot(n, n))
+end
+
+question C44
+note vertices 0..4 form the part of size 5, 5..10 the part of size 6; the two edges are (0, 5) and (0, 6). Trees containing both = by inclusion-exclusion over deleting them; tau counts spanning trees by the matrix-tree theorem (Laplacian without row and column 0). The check is K_{5,6}: 5^5*6^4
+base(i, j) := cases(i <= 4 and j >= 5, 1, i >= 5 and j <= 4, 1, 0)
+drop(i, j, a, b) := cases(i = a and j = b, 1, i = b and j = a, 1, 0)
+Adj(x, y) := list(list(base(i, j) - x*drop(i, j, 0, 5) - y*drop(i, j, 0, 6) for j in 0..10) for i in 0..10)
+tau(A) := det(list(list(cases(i = j, sum(A[i]), -A[i][j]) for j in 1..10) for i in 1..10))
+answer tau(Adj(0, 0)) - tau(Adj(1, 0)) - tau(Adj(0, 1)) + tau(Adj(1, 1))
+check tau(Adj(0, 0)) = 5^5*6^4
+integer
+end
+
+question C45
+note not expressible: a statement about every continuous function on [0, 1]; the language has no unknown functions. Left without an answer on purpose
+answer not_expressible
+end
+
+question C46
+answer deriv(x^(1/x), x, e, 2)
+end
+
+question C47
+note a finite search over n in 1..100000; positive divisibility test
+answer sum(n for n in 1..100000 if mod(n^2 + 3n + 20, n + 8) = 0)
+integer
+end
+
+question C48
+note reading: the ranks 7, 5, 3, 1 of the powers fix the Jordan form; J4 + J3 is one matrix with them (the check confirms the ranks and A^4 = 0), and the rank of the induced map does not depend on the basis. The induced matrix on e_p ^ e_q (p < q) has the 2 x 2 minors of A as entries
+A := list(list(cases(j = i + 1 and i != 3, 1, 0) for j in 0..6) for i in 0..6)
+mm(X, Y) := list(list(sum(X[i][k]*Y[k][j] for k in 0..6) for j in 0..6) for i in 0..6)
+Pp := list([p, q] for p in 0..6 for q in 0..6 if p < q)
+W := list(list(A[a[0]][b[0]]*A[a[1]][b[1]] - A[a[0]][b[1]]*A[a[1]][b[0]] for b in Pp) for a in Pp)
+answer rank(W)
+options 3 | 6 | 10 | 15
+check rank(A) = 5 and rank(mm(A, A)) = 3 and rank(mm(mm(A, A), A)) = 1 and rank(mm(mm(A, A), mm(A, A))) = 0
+end
+
+question C49
+note tangency at a point (x, y) of the ellipse with y = mx + 4: the gradient (x/8, 2y/25) is normal to the direction (1, m), i.e. 25x + 16ym = 0
+var m, x in R
+given x^2/16 + (m*x + 4)^2/25 = 1
+given 25x + 16(m*x + 4)*m = 0
+find v = value m^2
+answer v
+end
+
+question C50
+note people 1..16; couple c is the people 2c - 1 and 2c
+couples(s) := count(c for c in 1..8 if (2c - 1) in s and (2c) in s)
+answer count(s for s in subsets(1..16, 6) if couples(s) = 2)
+integer
+end

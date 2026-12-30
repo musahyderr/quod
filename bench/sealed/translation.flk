@@ -1,0 +1,116 @@
+question 1c
+note the interval is open; min is refused if no point of it reaches the least value
+var x in (0, 1)
+find m = min x + 1/x
+answer m
+end
+
+question 1d
+answer count(k for k in -3..2 if -3 <= k < 3 and k^2 >= 4)
+expect integer, nonnegative
+end
+
+question 2c
+note reading: C4, distinct real solutions
+answer countroots(x^4 - 2x^2 + 1, x)
+expect integer, nonnegative
+end
+
+question 2d
+answer countroots_mult(x^3 - 3x + 2, x)
+expect integer, nonnegative
+end
+
+question 3c
+note 2^n > n for every n >= 0, so every n with 2^n < 1000 is below 1000; n = 0 satisfies the condition, so negative n cannot be the largest
+answer max(n for n in 0..1000 if 2^n < 1000)
+expect integer
+end
+
+question 3d
+answer count(n for n in 1..100 if mod(n^2 + n, 6) = 0)
+expect integer, nonnegative
+end
+
+question 4c
+note reading: C10, angle between two vectors; radians are turned into degrees
+answer angle([1, 0], [1, 1])*180/pi
+expect in [0, 180]
+end
+
+question 4d
+note x is in degrees; tan x = 1 is written as sin x = cos x, which is the same because sin and cos are never both 0; the check uses tan
+var x in (0, 360)
+given sin(x*pi/180) = cos(x*pi/180)
+find S = solutions x
+answer sum(t for t in S)
+check all(tan(t*pi/180) = 1 for t in S)
+end
+
+question 5c
+answer count([a, b] for a in 1..6 for b in 1..6 if a = 6 or b = 6)/count([a, b] for a in 1..6 for b in 1..6)
+expect probability
+end
+
+question 5d
+answer count(S for S in subsets([1, 2, 3, 4, 5]) if len(S) >= 2)
+expect integer, nonnegative
+end
+
+question 6c
+note reading: C19, principal value
+answer atan(tan(3pi/4))
+end
+
+question 6d
+note reading: C32, principal value in (-pi, pi]
+answer arg(-1 - i)
+end
+
+question 7c
+note units: 1 m is 10 dm and 1 litre is 1 dm^3; 1 hour is 60 minutes
+derived litres_per_m3 := 1000 because cbrt(litres_per_m3) = 10
+minutes := 0.45*litres_per_m3/3
+answer minutes/60
+expect positive
+end
+
+question 7d
+note units: 1 litre is the volume of a cube of side 1 dm = 10 cm, in cm^3
+derived cm3_per_litre := 1000 because cbrt(cm3_per_litre) = 10
+answer 10^3/cm3_per_litre
+expect positive
+end
+
+question 8c
+note n^2 - n modulo k depends only on n modulo k, so the k residues n = 0..k-1 cover every integer n
+answer count(k for k in 1..20 if all(mod(n^2 - n, k) = 0 for n in 0..k - 1))
+expect integer, nonnegative
+end
+
+question 8d
+answer count(m for m in -5..5 if countroots(x^2 - 2m*x + m + 2, x) >= 1)
+expect integer, nonnegative
+end
+
+question 9c
+note the square roots need x <= 5 and x >= -5, so the range -5..5 holds every candidate; the logarithm needs x^2 - 4 > 0
+answer count(k for k in -5..5 if k^2 - 4 > 0 and 5 - k >= 0 and k + 5 >= 0)
+expect integer, nonnegative
+end
+
+question 9d
+note log_x 4 = 2 means x^2 = 4 for a base x > 0, x != 1; the check uses the logarithm itself
+S := list(r for r in realroots(x^2 - 4, x) if r > 0 and r != 1)
+answer sum(r for r in S)
+check all(log(4, r) = 2 for r in S)
+end
+
+question 10c
+answer 6/pi^2*series(1/k^2, k, 1)
+end
+
+question 10d
+note cannot express: whether there are infinitely many twin primes is a claim about all primes; only finitely many could be checked
+answer 0
+end

@@ -1,0 +1,32 @@
+# Frozen Phase 4 gate set. Keys are by hand in tests/strategy_tests.py. Do not edit a question to make it pass.
+question g1
+answer sum(1/(k*(k+1)) for k in 1..10^7) + sum(cos(pi*k/3)^2 for k in 1..10^7)
+end
+question g2
+answer sum(1/(sqrt(k) + sqrt(k+1)) for k in 1..9999999)
+end
+question g3
+answer sum(1/(k*(k+2)) for k in 1..10^6)
+end
+question g4
+answer sum(ln(1 + 1/k) for k in 1..10^6) + sum(k^2 for k in 1..10^8)/10^20
+end
+question g5
+note symmetry, then an antiderivative that the translator proposes (tests/strategy.hints.json)
+answer integral(x*sin(x)/(1 + cos(x)^2), x, 0, pi)
+end
+question g6
+answer integral(sin(x)^4/(sin(x)^4 + cos(x)^4), x, 0, pi/2) + integral(ln(1 + tan(x)), x, 0, pi/4)
+end
+question g7
+answer integral(sin(x)^6, x, 0, pi) + integral(cos(x)^4*sin(x)^2, x, 0, 2pi)
+end
+question g8
+answer integral(x*sin(x)^4, x, 0, pi)
+end
+question g9
+answer sum(sin(pi*k/4)^2 for k in 1..10^9) + sum(1/((k+1)*(k+2)) for k in 0..10^9)
+end
+question g10
+answer integral(1/(1 + tan(x)^sqrt(2)), x, 0, pi/2)
+end

@@ -1,0 +1,50 @@
+# Slips of writing (suite `slips`). Each question names its own fault; every other question still runs.
+question ok1
+answer 2
+end
+question noanswer
+var x in [0, 10]
+given 2x = 6
+find v = value x
+options 1 | 2 | 3 | 4
+end
+question after
+v := 3
+end
+answer v
+question twice
+answer 1
+answer 2
+end
+question both
+answer 1
+pick OPT = 2
+options 1 | 2 | 3 | 4
+end
+question onereading
+reading A: answer 1
+reading B: note the other reading has no answer line
+end
+question unknown
+var p, q in R
+term(n) := p + q*(3/2)^n
+given term(0) = 0
+given term(1) = 1/2
+find v = value term(2)
+answer v
+options term(3) | 5/4 | 3 | 4
+end
+question noend
+answer 1
+question ok2
+var x in [0, 10]
+given 2x = 6
+find v = value x
+answer v + limit(x + 1, x, 2)
+check x = 3
+end
+question okreadings
+answer 7
+reading A: answer 5
+reading B: answer 5
+end

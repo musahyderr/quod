@@ -1,0 +1,176 @@
+# Blind test v6, batch 2 (D26-D50). Questions by ChatGPT, 30 December 2026; translated by Claude without the key.
+# Frozen in git before any answer is seen.
+
+question D26
+r := realroots(x^2 - 7x + 9, x)
+answer floor(r[0]^5) + floor(r[1]^5)
+check len(r) = 2
+integer
+end
+
+question D27
+note reading: "precisely three tickets are larger than every ticket to their left" = exactly three left-to-right records, the first ticket counting as one
+S := permutations(1..8)
+place(w, v) := min(i for i in 0..7 if w[i] = v)
+records(w) := 1 + count(i for i in 1..7 if w[i] > max(w[j] for j in 0..i - 1))
+A := list(w for w in S if records(w) = 3)
+B := list(w for w in S if place(w, 1) < place(w, 8))
+answer prob_given(A, B, S)
+expect probability
+end
+
+question D28
+note restated by hand: y = -2x + c meets x^2 + 4y^2 = 20 where 17x^2 - 16c x + 4c^2 - 20 = 0; it is a tangent when the discriminant 256c^2 - 68(4c^2 - 20) is 0. The two tangents y = -2x + c1, y = -2x + c2 are 2x + y - c = 0, at distance |c1 - c2|/sqrt(5)
+var c1, c2 in R
+given c1 < c2
+given 256c1^2 - 68(4c1^2 - 20) = 0
+given 256c2^2 - 68(4c2^2 - 20) = 0
+find d = value (c2 - c1)/sqrt(5)
+answer d
+end
+
+question D29
+note restated by hand: differentiating f(x) + f(1 - x) = x^2 + 2 gives f'(x) - f'(1 - x) = 2x; at x = 1/2 this says d - d = 1 with d = f'(1/2)
+var d in R
+given d - d = 2*(1/2)
+find v = value d
+answer v
+end
+
+question D30
+answer integral(sin(2x)/(2 + cos(x)^2)^3, x, 0, pi/2)
+end
+
+question D31
+inversions(w) := count(1 for i in 0..7 for j in 0..7 if i < j and w[i] > w[j])
+answer count(w for w in permutations(1..8) if all(w[i] != i + 1 for i in 0..7) and inversions(w) = 9)
+integer
+end
+
+question D32
+note restated by hand: the numerator is odd in x and tends to 0; if (sin(3x) - 3x + a x^3)/x^3 tends to a nonzero number the limit over x^5 is infinite, so a finite limit needs that limit over x^3 to be 0; the check confirms that the limit over x^5 is then finite
+pick limit((sin(3x) - 3x + OPT*x^3)/x^3, x, 0) = 0
+options 3/2 | 9/2 | 27/5 | -9/2
+check abs(limit((sin(3x) - 3x + ANS*x^3)/x^5, x, 0)) < 10^6
+end
+
+question D33
+note restated by hand: the larger of two independent uniform numbers on [0, 1] has density 2x, the smaller 2(1 - x); the expected difference of squares is E[max^2] - E[min^2]
+answer integral(2x*x^2, x, 0, 1) - integral(2(1 - x)*x^2, x, 0, 1)
+end
+
+question D34
+note restated by hand: the incircle meets a side only at its point of contact, which lies s - 12 from the vertex between the sides 10 and 7 (s the semiperimeter); it passes through the midpoint of the side 10 only if s - 12 = 10/2. The inradius is the area over s (Heron)
+s := (7 + 10 + 12)/2
+var r in R
+given s - 12 = 10/2
+given r = sqrt(s(s - 7)(s - 10)(s - 12))/s
+find v = value r
+answer v
+end
+
+question D35
+note restated by hand: roots in (-4, 5) give a = -(sum) in (-10, 8) and b = product in (-20, 25); searched over a in -10..10 and b in -25..25
+p(a, b, x) := x^2 + a*x + b
+answer count(w for w in tuples(-25..25, 2) if -10 <= w[0] and w[0] <= 10 and countroots(p(w[0], w[1], x), x) = 2 and countroots(p(w[0], w[1], x), x, -4, 5) = 2 and p(w[0], w[1], -4) != 0 and p(w[0], w[1], 5) != 0)
+integer
+end
+
+question D36
+var x in [0, 2pi)
+given sin(5x) = cos(2x)
+find n = count x
+answer n
+integer
+end
+
+question D37
+note restated by hand: the normal to y = x^2 at (t, t^2) is y - t^2 = -(x - t)/(2t)
+var px, py in R
+given py - 1 = -(px - 1)/2
+given py - 9 = -(px - 3)/6
+find v = value area3([px, py], [1, 1], [3, 9])
+answer v
+end
+
+question D38
+note restated by hand: trace 3 and determinant 2 give the characteristic polynomial x^2 - 3x + 2 with the distinct roots 1 and 2, and every such A satisfies A^2 = 3A - 2I. Then q(A) = 0 for q(x) = x^5 - 31x + 30 exactly when x^2 - 3x + 2 divides q, that is when q(1) = q(2) = 0 (the remainder r0 + r1 x vanishes at both roots)
+q(x) := x^5 - 31x + 30
+answer q(1) = 0 and q(2) = 0
+end
+
+question D39
+S := tuples(0..1, 12)
+X := list(count(i for i in 0..10 if w[i] = 1 and w[i + 1] = 1) for w in S)
+ps := list(1/4096 for w in S)
+answer variance_of(X, ps)
+end
+
+question D40
+var x in R
+given log(x - 1, 2) + log(1 - x, 2) = 0
+find v = value x^2
+answer v
+end
+
+question D41
+note restated by hand: a monic cubic with three distinct integer roots is fixed by its set of roots
+answer count(w for w in tuples(-11..11, 3) if w[0] < w[1] and w[1] < w[2] and abs(w[0]) + abs(w[1]) + abs(w[2]) = 11)
+integer
+end
+
+question D42
+var x, y in (0, inf)
+given 1/x + 2/y = 1
+find m = min 3x + 2y
+answer m
+end
+
+question D43
+answer count(n for n in 1..5000 if len(divisors(n)) = 6 and ((mod(n, 3) = 0 and mod(n, 5) != 0) or (mod(n, 3) != 0 and mod(n, 5) = 0)))
+integer
+end
+
+question D44
+answer suminf((n^2 + 3n)/4^n, n, 1)
+end
+
+question D45
+answer count(w for w in tuples(0..5, 4) if w[0] + w[1] + w[2] + w[3] = 11 and count(i for i in 0..3 if w[i] = 0) = 1)
+integer
+end
+
+question D46
+S := tuples(0..1, 5)
+B := list(w for w in S if count(i for i in 0..4 if w[i] = 1) = 2 and count(i for i in 0..4 if w[i] = 0) = 2)
+A := list(w for w in S if w[4] = 1)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question D47
+note restated by hand: for x >= 0 the curves meet where x^3 - 3x = x (x = 0, 2), for x < 0 where x^3 - 3x = -x (x = -sqrt(2)); so from x = -sqrt(2) to 2, split at the corner x = 0
+answer integral(abs(x^3 - 3x - abs(x)), x, -sqrt(2), 0) + integral(abs(x^3 - 3x - abs(x)), x, 0, 2)
+check (-sqrt(2))^3 - 3(-sqrt(2)) = abs(-sqrt(2)) and 2^3 - 3*2 = 2
+end
+
+question D48
+note restated by hand: n + 7 divides n^2 + 17 - (n - 7)(n + 7) = 66, so n + 7 <= 66; searched over n in 1..200
+answer sum(n for n in 1..200 if mod(n^2 + 17, n + 7) = 0)
+integer
+end
+
+question D49
+note restated by hand: z = x + iy; (1 + i)z - 4 = (x - y - 4) + i(x + y)
+var x, y in R
+given (x - 2)^2 + (y + 1)^2 = 9
+find m = max sqrt((x - y - 4)^2 + (x + y)^2)
+answer m
+end
+
+question D50
+note restated by hand: S_n = n a + n(n - 1)/2 d, so S_10 = 10a + 45d and S_18 = 18a + 153d; searched for n in 1..1000
+s := linsolve([[10, 45], [18, 153]], [145, 477])
+answer min(n for n in 1..1000 if ap_sum(s[0], s[1], n) > 2000)
+integer
+end

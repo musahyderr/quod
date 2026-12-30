@@ -1,0 +1,7 @@
+question Q24
+note f(i, last, used, s, r) counts completions of i digits: used is the bit mask of digits seen, s the digit sum, r the number mod 37
+bit(m, d) := mod(floor(m/2^d), 2)
+size(m) := sum(bit(m, d) for d in 0..9)
+f(i, last, used, s, r) := cases(s > 44 or s + 9*(10 - i) < 44 or size(used) > 7 or size(used) + 10 - i < 7, 0, i = 10, cases(s = 44 and size(used) = 7 and r = 0, 1, 0), sum(f(i + 1, d, used + (1 - bit(used, d))*2^d, s + d, mod(10r + d, 37)) for d in 0..9 if abs(d - last) >= 2))
+answer sum(f(1, d, 2^d, d, d) for d in 1..9)
+end

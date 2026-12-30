@@ -1,0 +1,53 @@
+note v1.3: the inequality questions of translator tests T1 and T2 written with find set (not blind: keys seen)
+
+question T1_Q10
+var x in R
+given abs(3x - 7) <= 5
+find s = set x
+answer s
+end
+
+question T1_Q19
+note restated by hand: x^2 - 2kx + k + 6 has leading coefficient 1, so it is positive for every real x iff its discriminant (2k)^2 - 4(k + 6) is negative
+var k in R
+given (2k)^2 - 4*(k + 6) < 0
+find s = set k
+answer s
+end
+
+question T1_Q28
+var x in R
+given abs(2x - 3) + abs(2x + 5) < 8
+find s = set x
+answer s
+end
+
+question T1_Q38
+note 3^(x^2 - 4x) is not a rational function: refused, as it should be
+var x in R
+given (1/3)^(x^2 - 4x) >= 27
+find s = set x
+answer s
+end
+
+question T1_Q49
+var x in R
+given (x + 3)/(x - 2) >= 2
+find s = set x
+answer s
+end
+
+question T2_Q19
+note 4^x is not a rational function: refused, as it should be
+var x in R
+given 4^x - 5*2^x + 4 < 0
+find s = set x
+answer s
+end
+
+question T2_Q38
+var x in R
+given x^2 - 4x < 2*abs(x) + 7
+find s = set x
+answer s
+end

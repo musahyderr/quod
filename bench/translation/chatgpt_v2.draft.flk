@@ -1,0 +1,394 @@
+# Translation of ChatGPT benchmark v2, written from questions.jsonl before the key was opened.
+# Sets that are intervals are reported as a sign chart:
+#   [boundary points, is each point in the set, is each gap in the set (below, between, above)]
+
+question TB46
+note reading: C37, every chip is equally likely
+answer prob(4, 7 + 4)
+expect probability
+end
+
+question TB56
+note reading: C18, the degree sign is written, so sin(t degrees) = sin(t*pi/180)
+f(t) := sin(t*pi/180)
+answer f'(0)
+end
+
+question TB18
+note reading: j is any integer; one counterexample makes the claim false, so a finite range can only settle it as false
+var j in -1000..1000
+find t = forall 7j + 43 >= j
+answer t
+end
+
+question TB52
+note reading: C29, terms count from 1, so a_1 = 16; counting from a_0 = 16 is the other possible indexing
+answer ap(16, 9, 6)
+end
+
+question TB54
+note reading: the last decimal digit; one n that works settles the existence claim
+answer any(mod(3^n, 10) = 7 for n in 1..20)
+end
+
+question TB30
+note reading: the set of all real t; C21, sqrt is the non-negative root
+c(t) := cases(t < 1, 1 = 0, sqrt(t - 1) < 2)
+r := realroots((t - 1)*(t - 1 - 2^2), t)
+g := concat(concat([r[0] - 1], list((r[k] + r[k + 1])/2 for k in 0..len(r) - 2)), [r[len(r) - 1] + 1])
+answer [r, list(c(v) for v in r), list(c(v) for v in g)]
+end
+
+question TB26
+var x in [0, 4], y in [-2, 3]
+find m = max (x - 1)^2 + y^2
+answer m
+expect nonnegative
+end
+
+question TB47
+note reading: the question says natural numbers start at 0 here; one n that works settles the existence claim
+var n in 0..100
+find t = exists n^2 + 4n + 1 = 1
+answer t
+end
+
+question TB44
+note reading: answer [is there a greatest value, the supremum]; if the first entry is false there is no greatest value
+f(x) := x^3 - 3x
+K := concat([-2], list(c for c in realroots(f'(x), x) if -2 <= c and c < 3))
+best := max(f(c) for c in K)
+answer [best >= f(3), max(best, f(3))]
+end
+
+question TB16
+note reading: C1, natural numbers start at 1, so k is 1 to 14; starting at 0 is the other convention
+answer min(2k + 7 for k in 1..14)
+end
+
+question TB08
+note reading: all real y in [-4, 5]
+c(y) := -4 <= y and y <= 5 and (y + 2)^2*(y - 1)*(y - 3) <= 0
+r := realroots((y + 2)^2*(y - 1)*(y - 3)*(y + 4)*(y - 5), y)
+g := concat(concat([r[0] - 1], list((r[k] + r[k + 1])/2 for k in 0..len(r) - 2)), [r[len(r) - 1] + 1])
+answer [r, list(c(v) for v in r), list(c(v) for v in g)]
+end
+
+question TB36
+note reading: all integers k; the product is positive far from the roots 2 and 3, so the range -1000..1000 holds every solution
+var k in -1000..1000
+given (k - 2)*(k - 3) <= 0
+find S = solutions k
+answer S
+end
+
+question TB04
+note reading: C1 not used, the question says nonnegative integers; one counterexample makes the claim false
+var n in 0..2000
+find t = forall (n - 1501)*(n - 1503) >= 0
+answer t
+end
+
+question TB38
+note reading: the set of all real t; floor(3t - 1) can only change the condition where 3t - 1 is an integer from 2 to 6
+c(t) := 2 <= floor(3t - 1) and floor(3t - 1) <= 5
+r := list((k + 1)/3 for k in 2..6)
+g := concat(concat([r[0] - 1], list((r[k] + r[k + 1])/2 for k in 0..len(r) - 2)), [r[len(r) - 1] + 1])
+answer [r, list(c(v) for v in r), list(c(v) for v in g)]
+end
+
+question TB60
+note reading: greatest height over 0 <= t <= 8
+f(t) := cases(t <= 4, 6 - (t - 2)^2, 2t - 6)
+var t in [0, 8]
+find m = max f(t)
+answer m
+end
+
+question TB19
+reading A: note C18, no degree sign is written, so 60 is in radians
+reading A: answer cos(60)
+reading B: note the rig is in degree mode, as the request for an exact number suggests
+reading B: answer cos(60*pi/180)
+end
+
+question TB40
+var x in [-3, 1]
+find m = max 12 - (x^2 - 4)^2
+answer m
+end
+
+question TB05
+answer min((j - 3)^2*(j - 8)^2 + j for j in 0..10)
+end
+
+question TB42
+note reading: for every positive integer b the integer n = b + 1 gives n^2 > b; if that holds for every real b >= 1 then no such b exists
+var b in [1, inf)
+find t = forall (b + 1)^2 > b
+answer not t
+end
+
+question TB41
+note reading: every integer n; whether n(n - 1) is even depends only on n mod 2
+answer all(mod(n*(n - 1), 2) = 0 for n in 0..1)
+end
+
+question TB53
+var t in [-2, 3]
+find m = min t^4 - 2t^2
+answer m
+end
+
+question TB29
+note reading: the sheet says log is the natural logarithm, C17
+answer ln(343)/ln(7)
+end
+
+question TB58
+note reading: the set of all real z where the quotient has a value (z != 2) and is at most 6
+c(z) := cases(z = 2, 1 = 0, (z^2 - 4)/(z - 2) <= 6)
+r := realroots((z - 2)*(z^2 - 4 - 6(z - 2)), z)
+g := concat(concat([r[0] - 1], list((r[k] + r[k + 1])/2 for k in 0..len(r) - 2)), [r[len(r) - 1] + 1])
+answer [r, list(c(v) for v in r), list(c(v) for v in g)]
+end
+
+question TB57
+note reading: a square is at most 0 only where it is 0
+S := realroots(x^2 - 6x + 8, x)
+answer S
+check all((x^2 - 6x + 8)^2 <= 0 for x in ANS)
+end
+
+question TB45
+note reading: decimal display, one display for each of 0 to 31
+answer count(k for k in 0..31)
+expect integer, nonnegative
+end
+
+question TB15
+note reading: the question asks for the argument in [0, 2pi), not the principal value of C32
+a := arg(4 - 4i)
+answer cases(a < 0, a + 2pi, a)
+expect in [0, 2pi]
+end
+
+question TB13
+note reading: the set of all real s
+c(s) := 2 < abs(s + 1) and abs(s + 1) <= 5
+r := realroots(((s + 1)^2 - 2^2)*((s + 1)^2 - 5^2), s)
+g := concat(concat([r[0] - 1], list((r[k] + r[k + 1])/2 for k in 0..len(r) - 2)), [r[len(r) - 1] + 1])
+answer [r, list(c(v) for v in r), list(c(v) for v in g)]
+end
+
+question TB24
+note reading: every n >= 0; the partial sum to n is F(n+1) - F(0) = 2 - 1/2^n with F(k) = 2 - 2/2^k, and 1/2^n > 0 for every real n >= 0
+var n in [0, inf)
+find t = forall 1/2^n > 0
+answer telescope(2 - 2/2^k, 1/2^k, k, 0) and t
+end
+
+question TB59
+answer 2*(8 + 11)
+expect positive
+end
+
+question TB50
+note reading: the set of all real x
+c(x) := (x - 4)*(x + 1) >= 0
+r := realroots((x - 4)*(x + 1), x)
+g := concat(concat([r[0] - 1], list((r[k] + r[k + 1])/2 for k in 0..len(r) - 2)), [r[len(r) - 1] + 1])
+answer [r, list(c(v) for v in r), list(c(v) for v in g)]
+end
+
+question TB25
+v := [5, -5, 8, 13]
+answer abs(v[1])
+end
+
+question TB11
+S := list(0..12)
+A := list(w for w in S if mod(w, 4) = 0)
+answer prob_of(A, S)
+expect probability
+end
+
+question TB27
+note reading: the set of all real t
+c(t) := max(0, abs(t - 2) - 3) = 0
+r := realroots((t - 2)^2 - 3^2, t)
+g := concat(concat([r[0] - 1], list((r[k] + r[k + 1])/2 for k in 0..len(r) - 2)), [r[len(r) - 1] + 1])
+answer [r, list(c(v) for v in r), list(c(v) for v in g)]
+end
+
+question TB51
+note reading: every integer u is at most 4 or at least 5, so the claim is proved on those real values
+var u in R
+given u <= 4 or u >= 5
+find t = forall (2u - 9)^2 >= 1
+answer t
+end
+
+question TB21
+answer 31 + 4*17
+end
+
+question TB39
+reading A: note C17, log without a base is the natural logarithm
+reading A: h(x) := ln(x)
+reading B: note on a calculator the log key is the base 10 logarithm
+reading B: h(x) := log10(x)
+answer h(100)
+end
+
+question TB20
+note reading: the eighth sample collected has label 7, because the first is labelled 0
+answer 23 - 3*7
+end
+
+question TB23
+note reading: C32, principal argument in (-pi, pi]
+answer arg(-8i)
+end
+
+question TB01
+note reading: all x in (-5, 5] with x^2 - 1 < 0
+c(x) := -5 < x and x <= 5 and x^2 - 1 < 0
+r := realroots((x^2 - 1)*(x + 5)*(x - 5), x)
+g := concat(concat([r[0] - 1], list((r[k] + r[k + 1])/2 for k in 0..len(r) - 2)), [r[len(r) - 1] + 1])
+answer [r, list(c(v) for v in r), list(c(v) for v in g)]
+end
+
+question TB34
+note reading: the question says strictly between 24 and 60
+answer count(k for k in 25..59 if mod(k, 6) = 0)
+expect integer, nonnegative
+end
+
+question TB49
+var x in [-6, 4]
+given x <= -3 or x >= 2
+find m = min (x - 1)^2
+answer m
+end
+
+question TB33
+note reading: the set of all real x where the quotient has a value
+c(x) := cases(x = -2, 1 = 0, (x - 3)/(x + 2) > 0)
+r := realroots((x - 3)*(x + 2), x)
+g := concat(concat([r[0] - 1], list((r[k] + r[k + 1])/2 for k in 0..len(r) - 2)), [r[len(r) - 1] + 1])
+answer [r, list(c(v) for v in r), list(c(v) for v in g)]
+end
+
+question TB17
+var x in [-2, 4]
+find m = max 3x^3 - 9x^2 + 6
+answer m
+end
+
+question TB48
+note reading: the root is i*y with y > 0 and (i*y)^2 = -9, so y^2 = 9
+y := maxrealroot(9 - y^2, y)
+answer y^2
+end
+
+question TB32
+note reading: strictly between excludes both ends
+answer count(k for k in 13..32 if mod(k, 5) = 0)
+expect integer, nonnegative
+end
+
+question TB35
+var t in [-4, 5]
+find m = min min((t + 2)^2 + 4, (t - 3)^2 + 1)
+answer m
+end
+
+question TB14
+reading A: note C5, between includes 15 and 27
+reading A: s := sum(k for k in 15..27 if mod(k, 3) = 0)
+reading B: note C5, between excludes 15 and 27
+reading B: s := sum(k for k in 16..26 if mod(k, 3) = 0)
+answer s
+end
+
+question TB03
+note reading: a positive integer solution cannot exceed 28037, since 14m - 5 >= m for m >= 1
+var m in 1..28037
+find t = exists 14m - 5 = 28037
+answer t
+end
+
+question TB43
+answer gcd(84, 126)
+end
+
+question TB07
+note reading: for a given r an integer s exists exactly when 5 divides 5r + 2, which depends only on r mod 5
+answer all(mod(5r + 2, 5) = 0 for r in 0..4)
+end
+
+question TB22
+note reading: the sheet defines log to mean base 2
+answer log(8*11, 2) - log(11, 2)
+end
+
+question TB12
+note reading: every point of [-3, 4] where the least value is reached; candidates are the ends and the stationary points
+p(x) := (x + 2)^2*(x - 3)^2
+K := concat([-3, 4], list(c for c in realroots(p'(x), x) if -3 <= c and c <= 4))
+m := min(p(c) for c in K)
+answer sort(list(c for c in K if p(c) = m))
+end
+
+question TB02
+p(x) := 2x^3 + 5x
+answer p'(2)
+end
+
+question TB37
+var w in R
+given 9w - 14 = 40
+find v = value w
+answer v
+end
+
+question TB55
+note reading: m = n + 1 is an integer with n < m <= n + 1 for every positive integer n; checked on all real n >= 1
+var n in [1, inf)
+find t = forall n + 1 > n and n + 1 <= n + 1
+answer t
+end
+
+question TB09
+var t in [-3, 2]
+find m = min t^3 - 3t
+answer m
+end
+
+question TB10
+note reading: the zeros of sin in [0, 2pi] are 0, pi, 2pi; radians
+c(q) := 0 <= q and q <= 2pi and sin(q) >= 0
+r := list(k*pi for k in 0..2)
+g := concat(concat([r[0] - 1], list((r[k] + r[k + 1])/2 for k in 0..len(r) - 2)), [r[len(r) - 1] + 1])
+answer [r, list(c(v) for v in r), list(c(v) for v in g)]
+end
+
+question TB06
+var u in [-1, 8]
+find m = min abs(u - 1) + abs(u - 6) - u/2
+answer m
+end
+
+question TB28
+note reading: divisibility of 12k + 8 by 18 depends only on k mod 18
+answer any(mod(12k + 8, 18) = 0 for k in 0..17)
+end
+
+question TB31
+var x in [0, 8]
+given cos(x) = 1/2
+find num_angles = count x
+answer num_angles
+expect integer, nonnegative
+end

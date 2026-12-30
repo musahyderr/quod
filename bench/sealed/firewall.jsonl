@@ -1,0 +1,10 @@
+{"q": "H01", "defects": [], "value": "false", "status": "ANSWERED", "option": null, "answer": "false", "level": "BOUNDED", "time": 0.92, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "H02", "defects": [], "status": "INCONCLUSIVE", "option": null, "answer": null, "level": "TESTED", "time": 0.01, "detail": "the truth of the answer could not be decided"}
+{"q": "H04", "defects": [], "value": "false", "status": "ANSWERED", "option": null, "answer": "false", "level": "TESTED", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "H06", "defects": [], "value": "true", "status": "ANSWERED", "option": null, "answer": "true", "level": "EXACT", "time": 0.01, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "H07", "defects": [], "value": "false", "status": "ANSWERED", "option": null, "answer": "false", "level": "EXACT", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "H11", "defects": [], "status": "INCONCLUSIVE", "option": null, "answer": null, "level": "TESTED", "time": 10.53, "detail": "the truth of the answer could not be decided"}
+{"q": "H14", "defects": [], "status": "INCONCLUSIVE", "option": null, "answer": null, "level": "EXACT", "time": 0.0, "detail": "the truth of the answer could not be decided"}
+{"q": "H15", "defects": [], "value": "0", "status": "ANSWERED", "option": null, "answer": "0", "level": "EXACT", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "H17", "defects": [], "value": "true", "status": "ANSWERED", "option": null, "answer": "true", "level": "EXACT", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "H18", "defects": [], "value": "false", "status": "ANSWERED", "option": null, "answer": "false", "level": "EXACT", "time": 0.01, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}

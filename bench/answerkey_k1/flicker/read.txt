@@ -1,0 +1,218 @@
+Q01  ≈ 0.382716049383
+    Numerically tested, not proved
+
+Q02  [58]
+    Proved by checking every case
+    Independently confirmed
+
+Q03  [13 (+/- 1.3e-8)]
+    Numerically tested, not proved
+
+Q04  550
+    Proved exactly
+    Independently confirmed
+    Depends on convention C29
+
+Q05  [3, 1]
+    Proved exactly
+    Independently confirmed
+
+Q06  ≈ 24
+    Proved to 10 decimal places
+
+Q07  [-2.2360679775 (+/- 1.3e-9), 2.2360679775 (+/- 1.3e-9), 4 (+/- 3.1e-9)]
+    Numerically tested, not proved
+
+Q08  13
+    Proved by checking every case
+    Independently confirmed
+
+Q09  -1
+    Proved exactly
+    Independently confirmed
+
+Q10  ≈ 1.8121879
+    Proved to 7 decimal places
+
+Q11  ≈ -20
+    Numerically tested, not proved
+
+Q12  ≈ 8.2
+    Proved to 1 decimal places
+    Independently confirmed
+
+Q13  ≈ 0.13333333
+    Proved to 8 decimal places
+    Independently confirmed
+
+Q14  ≈ -0.518518518519
+    Numerically tested, not proved
+
+Q15  ≈ 32
+    Proved to 10 decimal places
+
+Q16  ≈ 14.256354525
+    Proved to 10 decimal places
+    Independently confirmed
+
+Q17  65/9
+    Proved exactly
+
+Q18  ≈ 4.19452805
+    Proved to 8 decimal places
+    Independently confirmed
+
+Q19  1440
+    Proved by checking every case
+
+Q20  459
+    Proved by checking every case
+    Independently confirmed
+
+Q21  150
+    Proved by checking every case
+    Independently confirmed
+
+Q22  36
+    Proved by checking every case
+    Independently confirmed
+
+Q23  240
+    Proved by checking every case
+    Independently confirmed
+
+Q24  215
+    Proved by checking every case
+    Independently confirmed
+
+Q25  495
+    Proved by checking every case
+    Independently confirmed
+
+Q26  37
+    Proved by checking every case
+    Independently confirmed
+
+Q27  3600
+    Proved by checking every case
+    Independently confirmed
+
+Q28  1/3
+    Proved by checking every case
+    Independently confirmed
+
+Q29  55/84
+    Proved by checking every case
+    Independently confirmed
+
+Q30  3/8
+    Proved exactly
+    Independently confirmed
+
+Q31  6/13
+    Proved by checking every case
+    Independently confirmed
+
+Q32  2/3
+    Proved by checking every case
+    Independently confirmed
+
+Q33  6/23
+    Proved by checking every case
+    Independently confirmed
+
+Q34  49/9
+    Proved by checking every case
+    Independently confirmed
+
+Q35  3/4
+    Proved by checking every case
+    Independently confirmed
+
+Q36  ≈ 81.6814089933
+    Proved to 10 decimal places
+
+Q37  4
+    Proved exactly
+    Independently confirmed
+
+Q38  ≈ 60
+    Proved to 7 decimal places
+
+Q39  ≈ 19.6977156036
+    Proved to 10 decimal places
+
+Q40  ≈ 15
+    Numerically tested, not proved
+
+Q41  No solution
+    The conditions cannot all hold at once.
+    Proved
+
+Q42  ≈ 10.9087121146
+    Proved to 10 decimal places
+
+Q43  32
+    Proved exactly
+    Independently confirmed
+
+Q44  ≈ 7.79422863406
+    Proved to 12 decimal places
+    Independently confirmed
+
+Q45  -1/5 + -8/5 i
+    Proved exactly
+
+Q46  0 + 512 i
+    Proved exactly
+
+Q47  ≈ 5
+    Proved to 11 decimal places
+
+Q48  4.00000000118 (+/- 1.8e-9) + -3.00000000032 (+/- 3.5e-9) i
+    Numerically tested, not proved
+
+Q49  [[-1.41421356237 (+/- 3.1e-12), 1.41421356237 (+/- 3.1e-12)], [1.41421356237 (+/- 3.1e-12), 1.41421356237 (+/- 3.1e-12)]]
+    Numerically tested, not proved
+
+Q50  -46/27
+    Proved exactly
+    Independently confirmed
+
+Q51  ≈ -2.87979326579
+    Proved to 11 decimal places
+    Depends on convention C32
+
+Q52  [[2 (+/- 2.1e-13), -1 (+/- 2.1e-13)], [3 (+/- 3.1e-13), 2 (+/- 3.1e-13)]]
+    Numerically tested, not proved
+
+Q53  43
+    Proved exactly
+    Independently confirmed
+
+Q54  72
+    Proved by checking every case
+
+Q55  166
+    Proved by checking every case
+    Independently confirmed
+
+Q56  154
+    Proved by checking every case
+    Independently confirmed
+
+Q57  238
+    Proved by checking every case
+
+Q58  8
+    Proved by checking every case
+    Independently confirmed
+
+Q59  157
+    Proved by checking every case
+    Independently confirmed
+
+Q60  98
+    Proved by checking every case
+    Independently confirmed
+

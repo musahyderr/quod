@@ -1,0 +1,11 @@
+# caches and temporary output
+__pycache__/
+*.pyc
+*.tmp
+*.stderr.tmp
+.cache/
+*.ckpt
+build/
+dist/
+*.egg-info/
+.venv/

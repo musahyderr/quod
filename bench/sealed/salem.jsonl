@@ -1,0 +1,12 @@
+{"q": "1", "defects": [], "value": "101320.0", "status": "ANSWERED", "option": null, "answer": "101320", "level": "TESTED", "time": 0.03, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "2", "defects": [], "value": "4", "status": "ANSWERED", "option": null, "answer": "4", "level": "TESTED", "time": 0.01, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "3", "defects": [], "value": "2", "status": "ANSWERED", "option": null, "answer": "2", "level": "TESTED", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "4", "defects": [], "value": "0", "status": "ANSWERED", "option": null, "answer": "0", "level": "TESTED", "time": 0.01, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "5", "defects": [], "value": "7", "status": "ANSWERED", "option": null, "answer": "7", "level": "TESTED", "time": 0.07, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "6", "defects": [], "value": "5", "status": "ANSWERED", "option": null, "answer": "5", "level": "TESTED", "time": 0.03, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "7", "defects": [], "value": "10845.0", "status": "ANSWERED", "option": null, "answer": "10845", "level": "TESTED", "time": 0.04, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "8", "defects": [], "value": "2", "status": "ANSWERED", "option": null, "answer": "2", "level": "TESTED", "time": 0.05, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "9", "defects": [], "value": "7 (+/- 6.1e-14)", "status": "ANSWERED", "option": null, "answer": "7", "level": "TESTED", "time": 0.01, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "10", "defects": [], "value": "16 (+/- 2.1e-13)", "status": "ANSWERED", "option": null, "answer": "16", "level": "TESTED", "time": 0.01, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "11", "defects": [], "value": "2053.0", "status": "ANSWERED", "option": null, "answer": "2053", "level": "TESTED", "time": 0.01, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "12", "defects": [], "value": "1", "status": "ANSWERED", "option": null, "answer": "1", "level": "TESTED", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}

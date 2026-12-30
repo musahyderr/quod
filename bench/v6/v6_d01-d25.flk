@@ -1,0 +1,186 @@
+# Blind test v6, batch 1 (D01-D25). Questions by ChatGPT, 30 December 2026; translated by Claude without the key.
+# Frozen in git before any answer is seen. Key SHA-256 committed first (7c95a6b).
+
+question D01
+answer integral(x^7/(x^7 + (1 - x)^7)*(3x^2 - 3x + 2), x, 0, 1)
+end
+
+question D02
+note reading: a five-digit number has a nonzero first digit; its five digits are different and come from 0..7
+val(w) := sum(w[i]*10^(4 - i) for i in 0..4)
+odd(w) := count(i for i in 0..4 if mod(w[i], 2) = 1)
+answer count(w for w in tuples(0..7, 5) if len(set(w)) = 5 and w[0] != 0 and mod(val(w), 12) = 0 and odd(w) = 2)
+integer
+end
+
+question D03
+note restated by hand: the tangent to y^2 = 12x at its point (y0^2/12, y0) is y*y0 = 6(x + y0^2/12); it passes through (2, 9) when 9y0 = 6(2 + y0^2/12). The two points of contact have y-values u < v
+var u, v in R
+given u < v
+given 9u = 6(2 + u^2/12)
+given 9v = 6(2 + v^2/12)
+find L = value sqrt((v^2/12 - u^2/12)^2 + (v - u)^2)
+answer L
+end
+
+question D04
+note f(N, x, y, k): paths from (x, y) to (N, N) with east and north unit steps in y <= x that meet y = x at exactly k more vertices before (N, N)
+f(N, x, y, k) := cases(x = N and y = N, cases(k = 0, 1, 0), k < 0, 0, cases(x < N, f(N, x + 1, y, k), 0) + cases(y + 1 <= x, f(N, x, y + 1, cases(y + 1 = x and x < N, k - 1, k)), 0))
+answer f(9, 0, 0, 3)
+check f(2, 0, 0, 1) = 1 and f(2, 0, 0, 0) = 1
+integer
+end
+
+question D05
+note p(x) = c0 + c1 x + c2 x^2 + c3 x^3 + c4 x^4 with real coefficients
+p(x) := c0 + c1*x + c2*x^2 + c3*x^3 + c4*x^4
+var c0, c1, c2, c3, c4 in R
+given c0 + c1*0 + c2*0 + c3*0 + c4*0 = 1
+given c0 + c1 + c2 + c3 + c4 = 2
+given c0 + 2c1 + 4c2 + 8c3 + 16c4 = 4
+given c0 + 3c1 + 9c2 + 27c3 + 81c4 = 8
+given c0 + 4c1 + 16c2 + 64c3 + 256c4 = 16
+given c0 + 5c1 + 25c2 + 125c3 + 625c4 = 32
+find v = value c0 + 6c1 + 36c2 + 216c3 + 1296c4
+answer v
+end
+
+question D06
+a(n) := cases(n = 1, 3, (5a(n - 1) + 4)/(a(n - 1) + 5))
+answer limseq((7/3)^n*(a(n) - 2), n)
+end
+
+question D07
+var x in [0, 2pi)
+given 2cos(2x)^2 = 1 + sin(2x)
+find n = count x
+answer n
+options 4 | 5 | 6 | 8
+end
+
+question D08
+note restated by hand: p_v is the probability of stopping on two sixes when the last roll was v. The next roll w (each 1/6) stops with two sixes if v = w = 6, stops otherwise if |v - w| = 3, else continues from w. So p_v - (1/6) sum of p_w over the continuing w = (1/6)[v = 6]. The first roll has no predecessor: the answer is the mean of p_1..p_6. Index i = 0..5 stands for the face i + 1
+stops(i, j) := abs(i - j) = 3 or (i = 5 and j = 5)
+M := list(list(cases(i = j, 1, 0) - cases(stops(i, j), 0, 1/6) for j in 0..5) for i in 0..5)
+b := list(cases(i = 5, 1/6, 0) for i in 0..5)
+p := linsolve(M, b)
+answer sum(p)/6
+expect probability
+end
+
+question D09
+note restated by hand: a prime other than 2, 3, 5 in n would need an exponent that is even and a multiple of 3, so leaving it out gives a smaller n; n = 2^a 3^b 5^c, searched over exponents 0..12 (a finite search; an empty search is an error)
+sq(m) := all(mod(vp(m, q), 2) = 0 for q in [2, 3, 5])
+cube(m) := all(mod(vp(m, q), 3) = 0 for q in [2, 3, 5])
+answer min(2^a*3^b*5^c for a in 0..12 for b in 0..12 for c in 0..12 if sq(72*2^a*3^b*5^c) and cube(50*2^a*3^b*5^c))
+integer
+end
+
+question D10
+note restated by hand: for 0 <= x <= 2 the parabola y = x^2 lies under y = 4 and under y = 2x, and 2x <= 4, so the given region has area integral of 4 - x^2 and the wanted part integral of 2x - x^2, both over [0, 2]
+den := integral(4 - x^2, x, 0, 2)
+num := integral(2x - x^2, x, 0, 2)
+answer num/den
+expect probability
+end
+
+question D11
+var b1, r in R
+given b1*r = 12
+given b1*r^5 = 972
+find v = value b1*r^2
+answer v
+end
+
+question D12
+answer count(w for w in tuples(divisors(360), 3) if w[0] < w[1] and w[1] < w[2] and lcm(lcm(w[0], w[1]), w[2]) = 360 and gcd(gcd(w[0], w[1]), w[2]) = 1)
+integer
+end
+
+question D13
+note restated by hand: for an inverse g of f, g''(y) = -f''(x)/f'(x)^3 at x = g(y); "near f(0)" puts x near 0
+f(x) := x*exp(2x) + 3x
+var x in [-1/10, 1/10]
+given f(x) = 0
+find v = value -f''(x)/f'(x)^3
+answer v
+end
+
+question D14
+answer coeffs((1 + x + x^2)^8*(1 - x)^3, x, 19)[13]
+integer
+end
+
+question D15
+note restated by hand: putting y = tx + s, s = sqrt(9t^2 + 4), into 4x^2 + 9y^2 = 36 gives (4 + 9t^2) x^2 + 18 t s x + 9s^2 - 36 = 0, a quadratic with positive leading coefficient; it has exactly one real root iff its discriminant is 0
+disc(t) := (18t*sqrt(9t^2 + 4))^2 - 4(4 + 9t^2)*(9(9t^2 + 4) - 36)
+answer identity(disc(t), 0, t)
+end
+
+question D16
+note restated by hand: at x = 0 the inequality holds for every k. For x > 0 it says k <= (x^2 + 3)^2/(x(x^2 + 1)); for x < 0, with x = -u, it says k >= -(u^2 + 3)^2/(u(u^2 + 1)). So the k that work form [-m, m], m the least value of (x^2 + 3)^2/(x(x^2 + 1)) over x > 0, and the largest k is m
+var x in (0, inf)
+find m = min (x^2 + 3)^2/(x*(x^2 + 1))
+answer m
+end
+
+question D17
+var t in (0, 1/3)
+given floor(5t) = ceil(5t) - 1
+find m = min t
+answer m
+end
+
+question D18
+note reading: "blue occurs twice" = exactly two blue counters. Counters 1..4 red, 5..9 blue, 10..12 green
+colour(k) := cases(k <= 4, 0, k <= 9, 1, 2)
+S := subsets(1..12, 4)
+three := list(s for s in S if all(any(colour(k) = c for k in s) for c in 0..2))
+twoblue := list(s for s in S if count(k for k in s if colour(k) = 1) = 2)
+answer prob_given(twoblue, three, S)
+expect probability
+end
+
+question D19
+note restated by hand: with roots x1, x2, x3 the product is -m, so roots in (-4, 3) give |m| < 64; searched over m in -64..64
+p(m, x) := x^3 - 12x + m
+answer count(m for m in -64..64 if countroots(p(m, x), x) = 3 and countroots(p(m, x), x, -4, 3) = 3 and p(m, -4) != 0 and p(m, 3) != 0)
+integer
+end
+
+question D20
+note reading: 12 places on a circle, 0..11; colours 0 black, 1 white, 2 gold; an arrangement is a colouring, two are the same when a rotation maps one to the other (reflections are not used). Each class is counted once by its least code over the 12 rotations
+col(B, W, i) := cases(i in B, 0, i in W, 1, 2)
+ok(B, W) := all(col(B, W, i) != col(B, W, mod(i + 1, 12)) for i in 0..11)
+code(B, W, r) := sum(col(B, W, mod(i + r, 12))*3^i for i in 0..11)
+answer len(set(min(code(B, W, r) for r in 0..11) for B in subsets(0..11, 6) for W in subsets(list(i for i in 0..11 if not (i in B)), 4) if ok(B, W)))
+integer
+end
+
+question D21
+note restated by hand: for x > 0, |x^2 - 4| = 3 at x = 1 and x = sqrt(7); between them the line y = 3 lies above the curve; the integral is split at the corner x = 2
+answer integral(3 - abs(x^2 - 4), x, 1, 2) + integral(3 - abs(x^2 - 4), x, 2, sqrt(7))
+check abs(1^2 - 4) = 3 and abs(sqrt(7)^2 - 4) = 3
+end
+
+question D22
+answer powersums(z^6 - 3z^3 + 1, z, 12)[11]
+integer
+end
+
+question D23
+var a, b, c in R
+A := [[0, a, b], [-a, 0, c], [-b, -c, 0]]
+given det(A) = 8
+find v = value det([[1, 0, 0], [0, 1, 0], [0, 0, 1]] + inv(A))
+answer v
+end
+
+question D24
+answer limseq(n*(sum(1/(2n + j) for j in 1..n) - ln(3/2)), n)
+end
+
+question D25
+answer count(s for s in subsets(1..15, 5) if all(not ((k + 1) in s) for k in s) and mod(sum(s), 2) = 1)
+integer
+end

@@ -1,0 +1,82 @@
+# docs/CONVENTIONS.md, checked against what the engine's names actually do. Values by hand.
+
+# C17: log is the natural logarithm; a written base is used. Expect [1, 3].
+question v1
+answer [log(exp(1)), log(8, 2)]
+end
+
+# C18: radians. sin(pi/6) = 1/2, and 30 degrees is 30*pi/180. Expect [0.5, 0.5].
+question v2
+answer [sin(pi/6), sin(30*pi/180)]
+end
+
+# C19: principal values, over pi. Expect [5/6, -1/4, 3/4, 2/3, -1/6].
+question v3
+answer [acos(-sqrt(3)/2), atan(-1), acot(-1), asec(-2), acsc(-2)]/pi
+end
+
+# C21: real cube root of a negative number; non-negative square root. Expect [-2, 3].
+question v4
+answer [cbrt(-8), sqrt(9)]
+end
+
+# C3: floor and fractional part of -3/2. Expect [-2, 1/2].
+question v5
+answer [floor(-3/2), frac(-3/2)]
+end
+
+# C39: population variance of 1, 2, 3, 4 = 5/4. Expect 5/4.
+question v6
+answer variance([1, 2, 3, 4])
+end
+
+# C40: the empty relation on {1, 2}. Expect [true, true, false].
+question v7
+answer [symmetric([]), transitive([]), reflexive([], [1, 2])]
+end
+
+# C33: zero determinant with an inconsistent system is not "infinitely many". Expect false.
+question v8
+answer infinitely_many([[1, 1], [1, 1]], [1, 2])
+end
+
+# the example of docs/LANGUAGE.md on readings: A counts 10 (no option), B counts 8. Expect option 2.
+question v9
+reading A: note "between" includes both ends
+reading A: n := count(k for k in 1..10)
+reading B: note "between" excludes the ends
+reading B: n := count(k for k in 2..9)
+answer n
+options 7 | 8 | 9 | 11
+end
+
+# the example of docs/LANGUAGE.md on check: 2k = 4. Expect 2, check passed.
+question v10
+var k in [-10, 10]
+given 2deriv(sin(k*x), x, 0) = 4
+find v = value k
+check limit(2sin(k*x)/x, x, 0) = 4
+answer v
+integer
+end
+
+# the same check exposes a wrong restatement (factor 2 forgotten: k = 4, limit 8). Expect ERROR.
+question v11
+var k in [-10, 10]
+given deriv(sin(k*x), x, 0) = 4
+find v = value k
+check limit(2sin(k*x)/x, x, 0) = 4
+answer v
+integer
+end
+
+# reading A has 2 roots, 1e-11 apart; counting roots is TESTED and can merge them. A TESTED result proves nothing, so it
+# must not rule reading A out and hand the question to reading B. Expect INCONCLUSIVE.
+question v12
+var x in [-5, 5]
+reading A: given (x-1)*(x-1-1/10^11) = 0
+reading A: find n = count
+reading B: find n = value 7
+answer n
+options 2 | 7
+end

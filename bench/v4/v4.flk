@@ -1,0 +1,401 @@
+# Benchmark v4 (blind). Questions written by ChatGPT on 29 December 2026; translated by Claude without the key.
+
+question F01a
+note P = c0 + c1 x + ... + c4 x^4; the five conditions are the linear system P(j) = 60/(j + 1)
+M := list(list(j^m for m in 0..4) for j in 1..5)
+b := list(60/(j + 1) for j in 1..5)
+answer linsolve(M, b)[0]
+end
+
+question F01b
+note P = x^5 + c4 x^4 + ... + c0; the conditions are c0 + ... + c4 j^4 = 60/(j + 1) - j^5
+M := list(list(j^m for m in 0..4) for j in 1..5)
+b := list(60/(j + 1) - j^5 for j in 1..5)
+answer linsolve(M, b)[0]
+end
+
+question F01c
+note P = c0 + ... + c5 x^5 with five conditions; P(0) = c0 must be the same for every solution
+var c0, c1, c2, c3, c4, c5 in R
+given 2*(c0 + c1 + c2 + c3 + c4 + c5) = 60
+given 3*(c0 + 2c1 + 4c2 + 8c3 + 16c4 + 32c5) = 60
+given 4*(c0 + 3c1 + 9c2 + 27c3 + 81c4 + 243c5) = 60
+given 5*(c0 + 4c1 + 16c2 + 64c3 + 256c4 + 1024c5) = 60
+given 6*(c0 + 5c1 + 25c2 + 125c3 + 625c4 + 3125c5) = 60
+find v = value c0
+answer v
+end
+
+question F02a
+note both sides are homogeneous of degree 2 and x^2 + 2xy + 3y^2 > 0 for (x, y) != (0, 0), so the least C is the sup of the ratio on the unit circle
+var x, y in [-1, 1]
+given x^2 + y^2 = 1
+find m = sup (2x - y)^2/(x^2 + 2x*y + 3y^2)
+answer m
+options 4 | 9/2 | 5 | 17/2
+end
+
+question F02b
+note as F02a; the condition |x| <= |y| is homogeneous too
+var x, y in [-1, 1]
+given x^2 + y^2 = 1
+given abs(x) <= abs(y)
+find m = sup (2x - y)^2/(x^2 + 2x*y + 3y^2)
+answer m
+options 4 | 9/2 | 5 | 17/2
+end
+
+question F02c
+note as F02a; the condition xy >= 0 is homogeneous too
+var x, y in [-1, 1]
+given x^2 + y^2 = 1
+given x*y >= 0
+find m = sup (2x - y)^2/(x^2 + 2x*y + 3y^2)
+answer m
+options 4 | 9/2 | 5 | 17/2
+end
+
+question F03a
+note a path is the set s of the 5 steps (of 12) that go north; after i steps y = count of s up to i and x = i - y
+up(s, i) := count(p for p in s if p <= i)
+answer count(s for s in subsets(1..12, 5) if all(up(s, i) <= i - up(s, i) for i in 0..12))
+end
+
+question F03b
+up(s, i) := count(p for p in s if p <= i)
+answer count(s for s in subsets(1..12, 5) if all(up(s, i) < i - up(s, i) for i in 1..12))
+end
+
+question F03c
+up(s, i) := count(p for p in s if p <= i)
+answer count(s for s in subsets(1..12, 5) if all(up(s, i) <= i - up(s, i) + 1 for i in 0..12) and any(up(s, i) = i - up(s, i) + 1 for i in 0..12))
+end
+
+question F04a
+a(k) := cases(k = 1, 1/3, a(k - 1) - a(k - 1)^2)
+answer limseq(sum(a(k) for k in n..3n), n)
+end
+
+question F04b
+a(k) := cases(k = 1, 1/3, a(k - 1) - a(k - 1)^2)
+answer limseq(n*sum(a(k)^2 for k in n..3n), n)
+end
+
+question F04c
+a(k) := cases(k = 1, 1/3, a(k - 1) - a(k - 1)^2)
+answer limseq(n^2*sum(a(k)^3 for k in n..3n), n)
+end
+
+question F05a
+note z = x + iy; taking absolute values |z|^5 = 8|z|^3, so |z| = 0 or |z| = sqrt(8) < 3
+var x, y in [-3, 3]
+given re((x + i*y)^5 - 8*conj(x + i*y)^3) = 0
+given im((x + i*y)^5 - 8*conj(x + i*y)^3) = 0
+given x > 2
+find n = count x
+answer n
+options 1 | 3 | 5 | 6
+end
+
+question F05b
+note as F05a
+var x, y in [-3, 3]
+given re((x + i*y)^5 - 8*conj(x + i*y)^3) = 0
+given im((x + i*y)^5 - 8*conj(x + i*y)^3) = 0
+given x >= 2
+find n = count x
+answer n
+options 1 | 3 | 5 | 6
+end
+
+question F05c
+note as F05a
+var x, y in [-3, 3]
+given re((x + i*y)^5 - 8*conj(x + i*y)^3) = 0
+given im((x + i*y)^5 - 8*conj(x + i*y)^3) = 0
+given x >= 0
+find n = count x
+answer n
+options 1 | 3 | 5 | 6
+end
+
+question F06a
+note chain rule: for F_(n+1) = f(F_n), the vector [F'^2, F''] at 0 changes by [[f'(p)^2, 0], [f''(p), f'(p)]] with p = F_n(0); F_0 is the identity, [1, 0], and p runs 0, 1, 0, 1, ... since f(0) = 1, f(1) = 0
+A0 := [[2^2, 0], [4, 2]]
+A1 := [[(-1/2)^2, 0], [3, -1/2]]
+note 2025 = 2*1012 + 1: F_2025 = A0 (A1 A0)^1012 applied to [1, 0]
+answer (A0*(A1*A0)^1012*[[1], [0]])[1][0]
+end
+
+question F06b
+A0 := [[2^2, 0], [4, 2]]
+A1 := [[(-1/2)^2, 0], [3, -1/2]]
+note 2026 = 2*1013: (A1 A0)^1013 applied to [1, 0]
+answer ((A1*A0)^1013*[[1], [0]])[1][0]
+end
+
+question F06c
+A0 := [[2^2, 0], [4, 2]]
+A1 := [[(-1/2)^2, 0], [3, -1/2]]
+note 2027 = 2*1013 + 1
+answer (A0*(A1*A0)^1013*[[1], [0]])[1][0]
+end
+
+question F07a
+note x < y forces 72 < x < 144, and y = 72x/(x - 72) must be a whole number
+answer count(x for x in 73..143 if mod(72x, x - 72) = 0 and mod(x, 2) = 1)
+end
+
+question F07b
+answer count(x for x in 73..143 if mod(72x, x - 72) = 0 and mod(72x/(x - 72), x) = 0)
+end
+
+question F07c
+answer count(x for x in 73..143 if mod(72x, x - 72) = 0 and mod(x, 6) = 0 and mod(72x/(x - 72), 6) = 0)
+end
+
+question F08a
+note state s = longest end of the tosses that begins the pattern; E_s - p E_h(s) - q E_t(s) = 1, E_4 = 0; for HHTT h = [1, 2, 2, 1], t = [0, 0, 3, 4]
+p := 2/3
+q := 1/3
+h := [1, 2, 2, 1]
+t := [0, 0, 3, 4]
+M := list(list(cases(s = j, 1, 0) - p*cases(h[s] = j, 1, 0) - q*cases(t[s] = j, 1, 0) for j in 0..3) for s in 0..3)
+answer linsolve(M, [1, 1, 1, 1])[0]
+end
+
+question F08b
+note as F08a; for HTTH h = [1, 1, 1, 4], t = [0, 2, 3, 0]
+p := 2/3
+q := 1/3
+h := [1, 1, 1, 4]
+t := [0, 2, 3, 0]
+M := list(list(cases(s = j, 1, 0) - p*cases(h[s] = j, 1, 0) - q*cases(t[s] = j, 1, 0) for j in 0..3) for s in 0..3)
+answer linsolve(M, [1, 1, 1, 1])[0]
+end
+
+question F08c
+note as F08a; for HTHT h = [1, 1, 3, 1], t = [0, 2, 0, 4]
+p := 2/3
+q := 1/3
+h := [1, 1, 3, 1]
+t := [0, 2, 0, 4]
+M := list(list(cases(s = j, 1, 0) - p*cases(h[s] = j, 1, 0) - q*cases(t[s] = j, 1, 0) for j in 0..3) for s in 0..3)
+answer linsolve(M, [1, 1, 1, 1])[0]
+end
+
+question F09a
+note the integral is at least |8/3 - 2a|, so every allowed a lies in [5/12, 9/4]
+var a in [5/12, 9/4]
+given integral(abs(x^2 - a), x, 0, 2) <= 11/6
+find m = max a
+answer m
+end
+
+question F09b
+note as F09a: every allowed a lies in [1/3, 7/3]
+var a in [1/3, 7/3]
+given integral(abs(x^2 - a), x, 0, 2) <= 2
+find m = max a
+answer m
+end
+
+question F09c
+note as F09a: every allowed a lies in [0, 8/3]
+var a in [0, 8/3]
+given integral(abs(x^2 - a), x, 0, 2) <= 8/3
+find m = max a
+answer m
+end
+
+question F10a
+answer area2(x^2 + y^2 <= 1, x, 0, 1, y, 0, 1)
+expect probability
+end
+
+question F10b
+note the probability is the length of the set of x in [0, 1] with x^2 + (2x - 1)^2 <= 1
+answer integral(cases(x^2 + (2x - 1)^2 <= 1, 1, 0), x, 0, 1)
+expect probability
+end
+
+question F10c
+note the joint law of X and Y is not given
+reading A: note X and Y independent
+reading A: P := area2(x^2 + y^2 <= 1, x, 0, 1, y, 0, 1)
+reading B: note Y = X
+reading B: P := integral(cases(2x^2 <= 1, 1, 0), x, 0, 1)
+answer P
+expect probability
+end
+
+question F11a
+note convergence over a set of x cannot be stated in Quod; not translated
+end
+
+question F11b
+note convergence over a set of x cannot be stated in Quod; not translated
+end
+
+question F11c
+note convergence over a set of x cannot be stated in Quod; not translated
+end
+
+question F12a
+answer sum(floor(sqrt(k^2 + 6k + 8)) for k in 1..40)
+end
+
+question F12b
+answer sum(floor(sqrt(k^2 + 6k + 30)) for k in 1..40)
+end
+
+question F12c
+answer sum(floor(sqrt(k^2 + 6k - 7)) for k in 1..40)
+end
+
+question F13a
+note the tangent at t passes through (0, c) when f(t) - t f'(t) = c; two points give the same line when their slopes f'(t) agree
+f(x) := x^4 - 6x^2 - 2x + 2
+R := realroots(f(t) - t*f'(t) - 2, t, 1/10^12)
+same := sum(count(j for j in 0..len(R) - 1 if j > k and f'(R[k]) = f'(R[j])) for k in 0..len(R) - 1)
+answer len(R) - same
+options 1 | 2 | 3 | 4
+end
+
+question F13b
+f(x) := x^4 - 6x^2 - 2x + 2
+R := realroots(f(t) - t*f'(t) - 4, t, 1/10^12)
+same := sum(count(j for j in 0..len(R) - 1 if j > k and f'(R[k]) = f'(R[j])) for k in 0..len(R) - 1)
+answer len(R) - same
+options 1 | 2 | 3 | 4
+end
+
+question F13c
+f(x) := x^4 - 6x^2 - 2x + 2
+R := realroots(f(t) - t*f'(t) + 7, t, 1/10^12)
+same := sum(count(j for j in 0..len(R) - 1 if j > k and f'(R[k]) = f'(R[j])) for k in 0..len(R) - 1)
+answer len(R) - same
+options 1 | 2 | 3 | 4
+end
+
+question F14a
+note u1 is unknown and positive; the condition on the limit decides it
+var v in (0, inf)
+u(n) := cases(n = 0, 1, n = 1, v, 5u(n - 1) - 6u(n - 2))
+given limseq(u(n + 1)/u(n), n) = 2
+find w = value u(5)
+answer w
+end
+
+question F14b
+var v in (0, inf)
+u(n) := cases(n = 0, 1, n = 1, v, 5u(n - 1) - 6u(n - 2))
+given limseq(u(n + 1)/u(n), n) = 3
+find w = value u(5)
+answer w
+end
+
+question F14c
+var v in (0, inf)
+u(n) := cases(n = 0, 1, n = 1, v, 5u(n - 1) - 6u(n - 2))
+given limseq(u(n)/3^n, n) = 2
+find w = value u(5)
+answer w
+end
+
+question F15a
+note rounded to five decimals
+v := integral(1/(5 + 3cos(t)), t, 0, 2pi/3)
+answer floor(10^5*v + 1/2)/10^5
+end
+
+question F15b
+v := integral(1/(5 + 3cos(t)), t, 0, 4pi/3)
+answer floor(10^5*v + 1/2)/10^5
+end
+
+question F15c
+v := integral(1/(5 + 3cos(t)), t, 0, 8pi/3)
+answer floor(10^5*v + 1/2)/10^5
+end
+
+question F16a
+note 12 = 2^2 * 3, so the trailing zeros are min(floor(v2/2), v3); they never decrease with n, and the check shows they exceed 17 at 300
+zeros(n) := min(floor(vp(fact(n), 2)/2), vp(fact(n), 3))
+answer max(n for n in 1..300 if zeros(n) = 15)
+check zeros(300) > 17
+end
+
+question F16b
+zeros(n) := min(floor(vp(fact(n), 2)/2), vp(fact(n), 3))
+answer max(n for n in 1..300 if zeros(n) = 17)
+check zeros(300) > 17
+end
+
+question F16c
+zeros(n) := min(floor(vp(fact(n), 2)/2), vp(fact(n), 3))
+answer max(n for n in 1..300 if zeros(n) = 16)
+check zeros(300) > 17
+end
+
+question F17a
+answer limseq(n*integral(x^n/(1 + x^n), x, 0, 1 - 1/sqrt(n)), n)
+end
+
+question F17b
+answer limseq(n*integral(x^n/(1 + x^n), x, 0, 1 - 1/n), n)
+end
+
+question F17c
+answer limseq(n*integral(x^n/(1 + x^n), x, 0, 1 - 1/n^2), n)
+end
+
+question F18a
+note zeta^m = cis(2 pi m/18)
+answer prod(1 + cis(2pi*2k/18) for k in 1..17)
+options 0 | 2 | 32 | 64
+end
+
+question F18b
+answer prod(1 + cis(2pi*3k/18) for k in 1..17)
+options 0 | 2 | 32 | 64
+end
+
+question F18c
+answer prod(1 + cis(2pi*6k/18) for k in 1..17)
+options 0 | 2 | 32 | 64
+end
+
+question F19a
+note w[i - 1] is sigma(i); sigma^2(i) = w[w[i - 1] - 1]
+answer count(w for w in permutations(1..9) if all(w[i - 1] != i and w[w[i - 1] - 1] != i for i in 1..9))
+end
+
+question F19b
+answer count(w for w in permutations(1..9) if all(w[i - 1] != i and w[w[i - 1] - 1] != i and w[w[w[i - 1] - 1] - 1] != i for i in 1..9))
+end
+
+question F19c
+answer count(w for w in permutations(1..9) if all(w[i - 1] != i and w[w[i - 1] - 1] != i and w[w[w[i - 1] - 1] - 1] != i and w[w[w[w[i - 1] - 1] - 1] - 1] != i for i in 1..9))
+end
+
+question F20a
+note tr(A^5) is the sum of the fifth powers of the eigenvalues, the roots of x^2 - (tr A) x + det A with multiplicity; a real matrix with this trace and determinant exists (the companion matrix)
+answer powersums(x^2 - 4x + 5, x, 5)[4]
+end
+
+question F20b
+note A = [[a, b], [b, 4 - a]]; det A = a(4 - a) - b^2
+var a, b in R
+given a*(4 - a) - b^2 = 5
+find v = value trace([[a, b], [b, 4 - a]]^5)
+answer v
+end
+
+question F20c
+note A = [[a, b], [b, 6 - a]]; det A = a(6 - a) - b^2
+var a, b in R
+given a*(6 - a) - b^2 = 5
+find v = value trace([[a, b], [b, 6 - a]]^5)
+answer v
+end

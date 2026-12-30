@@ -1,0 +1,181 @@
+# Blind test v6, batch 3 (D51-D75). Questions by ChatGPT, 30 December 2026; translated by Claude without the key.
+# Frozen in git before any answer is seen.
+
+question D51
+var h, k in R
+given h - 2k = 1
+given h^2 + k^2 = (h - 6)^2 + (k - 2)^2
+find r = value sqrt(h^2 + k^2)
+answer r
+end
+
+question D52
+answer count(n for n in 1..600 if mod(n, floor(sqrt(n))) = 0)
+integer
+end
+
+question D53
+note h(a, b, c, l, k): ways to finish a string with a zeros, b ones and c twos still to place after the symbol l, with exactly k more neighbouring pairs that agree
+h(a, b, c, l, k) := cases(k < 0, 0, a + b + c = 0, cases(k = 0, 1, 0), cases(a > 0, h(a - 1, b, c, 0, k - cases(l = 0, 1, 0)), 0) + cases(b > 0, h(a, b - 1, c, 1, k - cases(l = 1, 1, 0)), 0) + cases(c > 0, h(a, b, c - 1, 2, k - cases(l = 2, 1, 0)), 0))
+answer h(3, 4, 4, 0, 2) + h(4, 3, 4, 1, 2) + h(4, 4, 3, 2, 2)
+check h(1, 0, 0, 0, 1) = 1 and h(1, 0, 0, 0, 0) = 0
+integer
+end
+
+question D54
+note u = (cos a, sin a), v = (cos b, sin b)
+var a, b in [0, 2pi)
+given norm(2[cos(a), sin(a)] - 3[cos(b), sin(b)]) = 6
+find v = value cos(a)*cos(b) + sin(a)*sin(b)
+answer v
+end
+
+question D55
+note restated by hand: by the fundamental theorem of calculus f'(x) = 2x ln(1 + (x^2)^3)
+f1(x) := 2x*ln(1 + x^6)
+answer f1'(1)
+end
+
+question D56
+var x in (0, inf)
+given exp(x*ln(x)) = 17
+find s = value x
+pick OPT[0] < s and s < OPT[1]
+options [1, 2] | [2, 5/2] | [5/2, 3] | [3, 4]
+end
+
+question D57
+note w[i] = 1 means a red ball in round i + 1 (i = 0..5). Before round i + 1 there are 3 + 2(reds drawn so far) red and 2 + 2(blues drawn so far) blue balls, 5 + 2i in all
+reds(w, i) := sum(w[j] for j in 0..5 if j < i)
+P(w) := prod(cases(w[i] = 1, 3 + 2reds(w, i), 2 + 2(i - reds(w, i)))/(5 + 2i) for i in 0..5)
+changes(w) := count(i for i in 0..1 if w[i] != w[i + 1])
+num := sum(P(w) for w in tuples(0..1, 6) if sum(w) = 4 and changes(w) = 1)
+den := sum(P(w) for w in tuples(0..1, 6) if sum(w) = 4)
+answer num/den
+expect probability
+end
+
+question D58
+note restated by hand: for k < 0 there is no solution. For k >= 0 the solutions are the real roots of (q - k)(q + k), q = x^2 - 6x + 5; searched over k in 0..100 (for k > 100, q + k > 0 has no real root, so at most two solutions)
+q(x) := x^2 - 6x + 5
+answer count(k for k in 0..100 if countroots((q(x) - k)*(q(x) + k), x) = 4)
+integer
+end
+
+question D59
+note restated by hand: the roots are nonzero (the constant term is 3), and their reciprocals are the roots of the reversed polynomial 3x^3 - 7x^2 - 5x + 2
+answer powersums(3x^3 - 7x^2 - 5x + 2, x, 2)[1]
+end
+
+question D60
+var h, r in R
+given r > 0
+given abs(2 - 0) = r
+given abs(-2 - 0) = r
+find v = value h
+answer v
+end
+
+question D61
+note m(S): pairings of the ascending list S; its least element is paired with a j at least 3 larger
+m(S) := cases(len(S) = 0, 1, sum(m(list(x for x in S if x != S[0] and x != j)) for j in S if j >= S[0] + 3))
+answer m(list(k for k in 1..10))
+integer
+end
+
+question D62
+answer limit(((1 + 3x)/(1 - 2x))^(1/sin(4x)), x, 0)
+end
+
+question D63
+N := 2^7*3^5*5^3
+sq(d) := all(mod(vp(d, q), 2) = 0 for q in [2, 3, 5])
+cube(d) := all(mod(vp(d, q), 3) = 0 for q in [2, 3, 5])
+answer count(d for d in divisors(N) if mod(d, 12) = 0 and not sq(d) and not cube(d))
+integer
+end
+
+question D64
+var x, y in R
+given x^2 + y^2 = 1
+find t = forall x^3 + y^3 >= -1
+answer t
+end
+
+question D65
+answer integral(ln(1 + x)/(1 + x)^2*ln(2/(1 + x)), x, 0, 1)
+end
+
+question D66
+answer count(s for s in subsets(1..20, 4) if mod(sum(s), 5) = 0 and count(k for k in s if mod(k, 5) = 0) = 1)
+integer
+end
+
+question D67
+note y1, y2, y3 stand for f(1), f(2), f(3); strictly increasing gives y1 < y2 < y3
+var y1, y2, y3 in R
+given y1 < y2
+given y2 < y3
+given y1 = y3^2 + 1
+given y3 > 0
+find v = value y2
+answer v
+end
+
+question D68
+var x1, y1, x2, y2 in R
+given x1^2 + y1^2 = 25
+given x2^2 + y2^2 = 25
+given (x1 + x2)/2 = 1
+given (y1 + y2)/2 = 3
+given x1 < x2
+find A = value area3([0, 0], [x1, y1], [x2, y2])
+answer A
+end
+
+question D69
+var x in [0, 4pi)
+given sin(3x) = abs(cos(5x))
+find n = count x
+answer n
+integer
+end
+
+question D70
+a(n) := cases(n = 0, 2, n = 1, 5, 3a(n - 1) - 2a(n - 2))
+answer mod(a(37), 1000)
+integer
+end
+
+question D71
+note restated by hand: every colour pattern (positions of the 4 girls among 9 places, 0..8) is equally likely
+S := subsets(0..8, 4)
+flanked(G) := count(p for p in 1..7 if not (p in G) and (p - 1) in G and (p + 1) in G)
+A := list(G for G in S if flanked(G) = 2)
+answer prob_of(A, S)
+expect probability
+end
+
+question D72
+var a in R
+given integral(x^5 + a*x^3 + 2x, x, -1, 1) = 3
+find v = value a
+answer v
+end
+
+question D73
+var a, b, c in (0, inf)
+given a*b*c = 8
+find m = min (a + 2b)*(b + 3c)*(c + 4a)
+answer m
+end
+
+question D74
+B := C(150, 60)
+answer min(vp(B, 3), vp(B, 5))
+integer
+end
+
+question D75
+answer line_point_dist([2, 1, -3], [1, -1, 0], [2, 2, 1])
+end

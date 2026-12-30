@@ -1,0 +1,196 @@
+# Blind test v5, batch 3 (C51-C75). Questions by ChatGPT, 30 December 2026; translated by Claude without the key.
+# Frozen in git before any answer is seen. The key's SHA-256 is in KEY_SHA256.txt.
+
+question C51
+note realroots lists the different real roots ascending; the two positive ones are the last two (the check confirms there are four and the third is positive)
+r := realroots(x^4 - 11x^2 + 19, x)
+answer (r[3] - r[2])^2
+check len(r) = 4 and r[2] > 0 and r[1] < 0
+end
+
+question C52
+note digits of n with leading zeros as four digits; a leading zero is even and adds 0 to the sum, so it changes neither count
+dg(n, j) := mod(floor(n/10^j), 10)
+answer count(n for n in 1..9999 if sum(dg(n, j) for j in 0..3) = 18 and count(j for j in 0..3 if mod(dg(n, j), 2) = 1) = 2)
+integer
+end
+
+question C53
+note a Markov chain: a state is [second-last toss, last toss, HTH seen, THH seen] with H = 1, T = 0 and -1 for no toss yet. E(s) = 1 + E(next on H)/2 + E(next on T)/2, and E = 0 once both are seen; solved exactly as a linear system
+S := list([x, y, f, g] for x in -1..1 for y in -1..1 for f in 0..1 for g in 0..1 if not (x != -1 and y = -1))
+nx(s, c) := [s[1], c, cases(s[0] = 1 and s[1] = 0 and c = 1, 1, s[2]), cases(s[0] = 0 and s[1] = 1 and c = 1, 1, s[3])]
+idx(t) := min(j for j in 0..(len(S) - 1) if S[j] = t)
+done(s) := s[2] = 1 and s[3] = 1
+ent(r, j) := cases(done(S[r]), cases(j = r, 1, 0), cases(j = r, 1, 0) - cases(j = idx(nx(S[r], 1)), 1/2, 0) - cases(j = idx(nx(S[r], 0)), 1/2, 0))
+M := list(list(ent(r, j) for j in 0..(len(S) - 1)) for r in 0..(len(S) - 1))
+b := list(cases(done(S[r]), 0, 1) for r in 0..(len(S) - 1))
+E := linsolve(M, b)
+answer E[idx([-1, -1, 0, 0])]
+end
+
+question C54
+note restated by hand: the term is n^2 q^n with q = x^2 exp(-x^2) >= 0; by the root test the series converges for every x if q < 1 for every real x (q = 0 at x = 0 gives a zero series)
+var x in R
+find t = forall x^2*exp(-x^2) < 1
+answer t
+end
+
+question C55
+note the triangle is x >= 0, y >= 0, x/4 + y/6 <= 1, of area 12
+answer area2(x >= 0 and y >= 0 and x/4 + y/6 <= 1 and abs(x - y) <= 1, x, 0, 4, y, 0, 6)/12
+expect probability
+end
+
+question C56
+note restated by hand: the order is the lcm of the cycle lengths, so every cycle length divides 18; besides the two fixed points the cycles have lengths 2, 3, 6 or 9 and cover 11 symbols. w gives how many cycles of each length; the number of permutations of a cycle type is 13!/(prod k^m m!), with 1^2 2! for the fixed points
+K := [2, 3, 6, 9]
+ordr(w) := min(m for m in 1..18 if all(mod(m, K[j]) = 0 for j in 0..3 if w[j] > 0))
+answer sum(fact(13)/(fact(2)*prod(K[j]^w[j]*fact(w[j]) for j in 0..3)) for w in tuples(0..5, 4) if sum(K[j]*w[j] for j in 0..3) = 11 and ordr(w) = 18)
+integer
+end
+
+question C57
+note restated by hand: (Tf)(x) = int (2 + y) f + x int f, so T maps into span{1, x} and its nonzero eigenvalues are those of T on that span. In the basis 1, x the columns are T(1) and T(x)
+c(g) := [integral((2 + y)*g(y), y, 0, 1), integral(g(y), y, 0, 1)]
+one(y) := 1
+ident(y) := y
+M := transpose([c(one), c(ident)])
+answer det(M)
+options -1/12 | -1/6 | 1/12 | 1/6
+end
+
+question C58
+note restated by hand: differentiating f(x + 2) = f(x) + x^2 gives f'(x + 2) = f'(x) + 2x
+fp(x) := cases(x = 0, 3, fp(x - 2) + 2(x - 2))
+answer fp(10)
+end
+
+question C59
+note restated by hand: the eigenvalue 1 has algebraic multiplicity 4; rank(A - I) = 1 gives geometric multiplicity 6 - 1 = 5, and the geometric multiplicity never exceeds the algebraic one; dim ker((A - I)^2) lies between them
+var g, k in 0..6
+given g = 6 - 1
+given g <= 4
+given g <= k and k <= 4
+find v = value k
+answer v
+integer
+end
+
+question C60
+note strictly inside: all three cross products of the edges (taken counter-clockwise) with the point are positive
+cr(a, b, p) := (b[0] - a[0])*(p[1] - a[1]) - (b[1] - a[1])*(p[0] - a[0])
+A := [2, -1]
+B := [17, 5]
+Cv := [5, 14]
+inside(p) := cr(A, B, p) > 0 and cr(B, Cv, p) > 0 and cr(Cv, A, p) > 0
+answer count(p for p in tuples(-1..17, 2) if inside(p))
+check cr(A, B, Cv) > 0
+integer
+end
+
+question C61
+answer limseq(n*(prod(1 + k/n^2 for k in 1..n) - sqrt(e)), n)
+end
+
+question C62
+note the positions of the four yellow balls are a uniform 4-subset of 1..10; the second yellow is at the second smallest position. Ties for the most likely draw are checked
+c(t) := count(s for s in subsets(1..10, 4) if sort(s)[1] = t)
+top := max(c(u) for u in 2..10)
+answer min(t for t in 2..10 if c(t) = top)
+options 2 | 3 | 4 | 5
+check count(t for t in 2..10 if c(t) = top) = 1
+end
+
+question C63
+var x, y in R
+given 2x - 3y = 7
+given x > 3
+find m = min x^2 + 9y^2
+answer m
+end
+
+question C64
+note restated by hand (Burnside): a rotation by d positions fixes an arrangement only if the arrangement has period p = gcd(d, 18); then each colour occurs 6p/18 times in a period, so p is a multiple of 3, and the period is itself a circular arrangement with no equal neighbours. H(m) counts circular arrangements (start fixed) of 3m beads, m of each colour; Hc as in C06
+Hc(a, b, c, l, f) := cases(a + b + c = 0, cases(l = f, 0, 1), cases(l != 0 and a > 0, Hc(a - 1, b, c, 0, f), 0) + cases(l != 1 and b > 0, Hc(a, b - 1, c, 1, f), 0) + cases(l != 2 and c > 0, Hc(a, b, c - 1, 2, f), 0))
+H(m) := Hc(m - 1, m, m, 0, 0) + Hc(m, m - 1, m, 1, 1) + Hc(m, m, m - 1, 2, 2)
+fixd(d) := cases(mod(gcd(d, 18), 3) = 0, H(gcd(d, 18)/3), 0)
+answer sum(fixd(d) for d in 0..17)/18
+check H(1) = 6 and gcd(0, 18) = 18
+integer
+end
+
+question C65
+answer integral(sin(x)/(2 + sin(x) + cos(x)), x, 0, pi/2) + integral(1/(2 + sin(x) + cos(x)), x, 0, pi/2)
+end
+
+question C66
+answer sum(realroots((x^2 - 7x + 10)^2 - 9(x^2 - 7x + 10), x))
+integer
+end
+
+question C67
+note not expressible: a statement about every sequence of measurable functions; the language has no unknown functions. Left without an answer on purpose
+answer not_expressible
+end
+
+question C68
+note centres (0, 0) and (d, 0); the common chord lies at x0 = (d^2 + 7^2 - 4^2)/(2d) with half-length sqrt(49 - x0^2) = 3; refused unless one distance fits
+var d in (0, inf)
+given 49 - ((d^2 + 33)/(2d))^2 = 9
+find v = value d
+answer v
+end
+
+question C69
+note a = (83 - 3b - 5c)/2 must be a whole number >= 0
+answer count(w for w in tuples(0..27, 2) if 83 - 3w[0] - 5w[1] >= 0 and mod(83 - 3w[0] - 5w[1], 2) = 0 and mod((83 - 3w[0] - 5w[1])/2 + w[0] + w[1], 2) = 0)
+integer
+end
+
+question C70
+cc := 1/integral(x^2*(1 - x), x, 0, 1)
+answer cc*integral(x^2*(1 - x)/(x*(1 - x)), x, 0, 1)
+end
+
+question C71
+note all 2^16 matrices over F_2 as 16 bits; order exactly 2 means A^2 = I and A != I (then A is invertible)
+mat(w) := [[w[0], w[1], w[2], w[3]], [w[4], w[5], w[6], w[7]], [w[8], w[9], w[10], w[11]], [w[12], w[13], w[14], w[15]]]
+sqI(A) := all(mod(sum(A[i][k]*A[k][j] for k in 0..3), 2) = cases(i = j, 1, 0) for i in 0..3 for j in 0..3)
+isI(A) := all(A[i][j] = cases(i = j, 1, 0) for i in 0..3 for j in 0..3)
+answer count(w for w in tuples(0..1, 16) if sqI(mat(w)) and not isI(mat(w)))
+integer
+end
+
+question C72
+note remainders mod x^2 + x + 1 as [p, q] = p x + q; x^2 = -x - 1 there, so (p1 x + q1)(p2 x + q2) = [p1 q2 + q1 p2 - p1 p2, q1 q2 - p1 p2]; powers by squaring. Options: 1 = [0, 1], x = [1, 0], -x = [-1, 0], -x - 1 = [-1, -1]
+mul(u, v) := [u[0]*v[1] + u[1]*v[0] - u[0]*v[0], u[1]*v[1] - u[0]*v[0]]
+pw(n) := cases(n = 0, [0, 1], mod(n, 2) = 0, mul(pw(n/2), pw(n/2)), mul(pw(n - 1), [1, 0]))
+answer pw(2027)
+options [0, 1] | [1, 0] | [-1, 0] | [-1, -1]
+check pw(3) = [0, 1] and pw(2) = [-1, -1]
+end
+
+question C73
+note restated by hand: F(x) = atan(x) (the check confirms the antiderivative)
+var x in R
+given atan(2x) + atan(x) = pi/2
+find v = value x
+answer v
+check antiderivative(atan(x), 1/(x^2 + 1), x)
+end
+
+question C74
+note first term a and difference d, integers; searched over -1000..1000 only (a finite search)
+var a, d in -1000..1000
+given 8a + 28d = 146
+find v = value a + 3d
+answer v
+integer
+end
+
+question C75
+note restated by hand (similar triangles): a cylinder of radius r < 5 standing on the base has height 12(1 - r/5)
+var r in (0, 5)
+find m = max pi*r^2*12*(1 - r/5)
+answer m
+end

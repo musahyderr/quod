@@ -1,0 +1,85 @@
+question s1
+answer sum(1/(2*r+1) for r in 0..5)
+end
+question s2
+answer integral(x^2 + 2*x, x, 0, 1)
+end
+question s3
+answer integral(sin(x), x, 0, pi)
+end
+question s4
+var a, r in (0, inf)
+given a*a*r^4 = 28
+given a*r + a*r^3 = 29
+given r > 1
+find v = value a*r^5
+answer v
+options 628 | 812 | 526 | 784
+end
+question s5
+answer limit(sin(x)/x, x, 0)
+end
+question s6
+answer det([[1,2],[3,4]])
+end
+question s7
+answer count(s for s in subsets(1..26, 5) if s[2] = 13)
+options 5148 | 6084 | 4356 | 14950
+end
+question s8
+var x in [-10, 10]
+given x^3 - 3*x + 1 = 0
+find n = count
+answer n
+end
+question s9
+var x in [1, inf)
+find m = max 16*asec(x)^2 + acsc(x)^2
+answer m/pi^2
+end
+
+# --- regressions from try 3 ---
+question s10
+# root exactly at 0 must not fall into a domain gap (Q15 soundness bug)
+var x in R
+given x^3 - x = 0
+find n = count x
+answer n
+end
+
+question s11
+# exact root snapping: t = 0 is a root and must be excluded by t != 0 (Q2)
+var t in R
+given t != 0
+given t^2 - 3*t = 0
+find v = value t
+answer v
+end
+
+question s12
+# division by (0, b]: boxes against an open endpoint must be excludable (Q8)
+var p in (0, 1)
+given 1/p = 4
+find v = value p
+answer v
+end
+
+question s13
+# extremum at the base of a log piece (paper 1 Q18 regression)
+var x in R
+given abs(x) >= 1
+find M = max asec(x)^2
+answer M
+end
+
+question s14
+# fundamental theorem of calculus in deriv
+def F(x) = integral(exp(-t^2), t, 0, x^2)
+answer deriv(F(u), u, 1)
+end
+
+question s15
+# interval rank and capture-safe substitution
+def f(t) = integral(t*s, s, 0, 1)
+answer f(4) + rank([[1, 2], [2, 4]])
+end

@@ -1,0 +1,164 @@
+# Blind test v5, batch 4 (C76-C100). Questions by ChatGPT, 30 December 2026; translated by Claude without the key.
+# Frozen in git before any answer is seen. The key's SHA-256 is in KEY_SHA256.txt.
+
+question C76
+N := 2^10*3^8*5^6
+cube(d) := count(t for t in divisors(d) if t^3 = d) > 0
+square(d) := count(t for t in divisors(d) if t^2 = d) > 0
+answer count(d for d in divisors(N) if cube(d) and not square(d))
+integer
+end
+
+question C77
+answer area2(x^2 + y^2 <= 16 and x + y >= 2sqrt(2), x, -4, 4, y, -4, 4)
+end
+
+question C78
+note the values on 1..5 are chosen first (each f(i) != i); the values on 6..10 must then cover the values not yet taken. G[m] counts maps from five places onto five values that cover m given values (by symmetry any m values)
+G := list(count(v for v in tuples(1..5, 5) if all(j in v for j in 1..m)) for m in 0..5)
+answer sum(G[5 - len(set(w))] for w in tuples(1..5, 5) if all(w[i - 1] != i for i in 1..5))
+integer
+end
+
+question C79
+answer limseq(((n + 4)/(n + 1))^(2n - 1), n)
+options exp(2) | exp(3) | exp(6) | exp(8)
+end
+
+question C80
+note refused unless every such polynomial gives the same p'(1)
+var c0, c1, c2, c3 in R
+p(x) := c0 + c1*x + c2*x^2 + c3*x^3
+given p(0) = 2
+given p(1) = 5
+given p(3) = 11
+find v = value c1 + 2c2 + 3c3
+answer v
+end
+
+question C81
+note restated by hand: if A^2 + 2A + 5I = 0, every eigenvalue of A is a root of x^2 + 2x + 5; a real 3 x 3 matrix has a real eigenvalue (odd degree), and conversely a real root r would give A = rI. So such an A exists iff the polynomial has a real root
+answer countroots(x^2 + 2x + 5, x) > 0
+end
+
+question C82
+note restated by hand (Renyi): the order statistics of five rate-2 exponentials are X_(i) = sum_{j <= i} Z_j/(2(6 - j)) with independent rate-1 Z_j. Then X_(4) + X_(5) = sum_{j <= 4} 2Z_j/(2(6 - j)) + Z_5/2, and Var Z_j = 1
+answer sum((1/(6 - j))^2 for j in 1..4) + (1/2)^2
+end
+
+question C83
+answer count(n for n in 1..499 if floor(sqrt(n)) + floor(sqrt(n + 12)) = 31)
+integer
+end
+
+question C84
+note the distance between skew lines is |(P2 - P1) . (d1 x d2)|/|d1 x d2|
+P1 := [1, 0, 2]
+d1 := [1, 2, 0]
+P2 := [0, 3, 0]
+d2 := [2, -1, 1]
+w := cross(d1, d2)
+answer abs(dot(list(P2[j] - P1[j] for j in 0..2), w))/sqrt(dot(w, w))
+check dot(w, w) > 0
+end
+
+question C85
+note restated by hand: a^2 + 2a + 6 mod 32 depends only on a mod 32, so a = 1..32 covers every case; an empty search is an error, not an answer
+answer min(a for a in 1..32 if mod(a^2 + 2a + 6, 32) = 0)
+integer
+end
+
+question C86
+note restated by hand: ideals of F_5[x]/(f) correspond to the monic divisors of f. Over F_5, x^30 - 1 = (x^6 - 1)^5 and x^6 - 1 = (x - 1)(x + 1)(x^2 + x + 1)(x^2 - x + 1), the two quadratics irreducible (no root mod 5). Four different irreducible factors, each to the power 5, give 6^4 monic divisors. The checks confirm the factorisation mod 5 and that the quadratics have no root
+F := ((x - 1)*(x + 1)*(x^2 + x + 1)*(x^2 - x + 1))^5 - (x^30 - 1)
+answer prod(5 + 1 for j in 1..4)
+check all(mod(c, 5) = 0 for c in coeffs(F, x, 30)) and count(r for r in 0..4 if mod(r^2 + r + 1, 5) = 0) = 0 and count(r for r in 0..4 if mod(r^2 - r + 1, 5) = 0) = 0
+integer
+end
+
+question C87
+S := tuples(1..6, 4)
+A := list(w for w in S if count(j for j in 0..3 if w[j] = max(w)) = 2)
+B := list(w for w in S if min(w) = 2)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question C88
+note x^2/16 - y^2/9 = 1: a^2 = 144/9, b^2 = 144/16, e = sqrt(1 + b^2/a^2)
+a2 := 144/9
+b2 := 144/16
+answer sqrt(1 + b2/a2)
+options 3/5 | 4/5 | 5/4 | 5/3
+end
+
+question C89
+note restated by hand (fundamental theorem of calculus, chain rule): g'(u) = 2u ln(1 + u^4)
+answer deriv(2u*ln(1 + u^4), u, 1)
+end
+
+question C90
+answer series(1/(k*(k + 1)*(k + 2)*2^k), k, 1)
+end
+
+question C91
+note letters A = 1, B = 2, C = 3, D = 4
+twoA(w) := count(j for j in 0..5 if w[j] = 1) = 2 and count(j for j in 0..4 if w[j] = 1 and w[j + 1] = 1) = 0
+answer count(w for w in tuples(1..4, 6) if len(set(w)) = 4 and twoA(w))
+integer
+end
+
+question C92
+note the bisector from the vertex between the sides 8 and 11 cuts the side 14 into t and 14 - t with t/(14 - t) = 8/11 (bisector theorem); the question says it meets it at the midpoint t = 7. Its length by Stewart's theorem; refused if there is no such triangle
+var t in (0, 14)
+given 11t = 8(14 - t)
+given t = 7
+find v = value sqrt(8*11*(1 - (14/19)^2))
+answer v
+end
+
+question C93
+note not expressible: a statement about every compact operator on a Hilbert space. Left without an answer on purpose
+answer not_expressible
+end
+
+question C94
+answer min(n for n in 1..1287 if mod(n, 9) = 4 and mod(n, 11) = 5 and mod(n, 13) = 6)
+integer
+end
+
+question C95
+note foci (c, 0) and (-c, 0) with c^2 = 36 - 20
+c := sqrt(36 - 20)
+answer ((2 - c)^2 + 3^2) + ((2 + c)^2 + 3^2)
+end
+
+question C96
+var x in R
+given abs(x^2 - 6x + 5) = x + 1
+find c = count x
+answer c
+integer
+end
+
+question C97
+answer integral((x^4 - 6x^2 + 3)^2*x^2*exp(-x^2/2)/sqrt(2pi), x, -inf, inf)
+options 24 | 96 | 168 | 216
+end
+
+question C98
+note velocity (vx, 2x vx) on the parabola; at x = 2 the speed is 5. Refused unless one rate fits
+var vx in R
+given vx^2*(1 + (2*2)^2) = 25
+find v = value 2*2*vx
+answer v
+end
+
+question C99
+answer len(set(floor(360/k) for k in 1..360))
+integer
+end
+
+question C100
+answer integral(ln(1 + 9x^2)/(x^2*(1 + x^2)), x, 0, inf)
+end

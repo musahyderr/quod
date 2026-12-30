@@ -1,0 +1,266 @@
+# My translation (author of the engine) of the training half of Quod-probes/disguise2, written before its answers were read.
+
+question 1
+p(z) := z^21 - z^18 - z^15 + z^12 + z^9 - z^6 - z^3 + 1
+answer unitcircle(p((0) + 3/4*z), z)[0]
+end
+
+question 2
+p(z) := 3z^6 + 2z^3 + 3
+answer unitcircle(p(z), z)
+end
+
+question 3
+p(z) := z^9 - 2
+answer mahler(p(z), z) = 1
+end
+
+question 4
+p(z) := z^12 - z^4 - 1
+answer unitcircle(p(z), z)
+end
+
+question 5
+p(z) := z^32 - z^20 - z^16 - z^12 + 1
+R := max(sqrt(r[0]^2 + r[1]^2) for r in complexroots(p(z), z, 1/10^12))
+answer floor(10^4*R)
+end
+
+question 6
+p(z) := z^16 + z^14 + z^8 + z^2 + 1
+answer unitcircle(p(z), z)
+end
+
+question 7
+p(z) := -z^3 + z - 1
+answer mahler(p(z), z) = 1
+end
+
+question 8
+p(z) := -z^3 - 2
+R := max(sqrt(r[0]^2 + r[1]^2) for r in complexroots(p(z), z, 1/10^12))
+answer floor(10^5*R)
+end
+
+question 9
+p(z) := -z^5 - 2
+answer unitcircle(p((1) + 2*z), z)[0]
+end
+
+question 10
+p(z) := z^10 - z^9 + z^7 - z^6 + z^5 - z^4 + z^3 - z + 1
+answer unitcircle(p(z), z)
+end
+
+question 11
+p(z) := z^10 - z^9 + z^7 - z^6 + z^5 - z^4 + z^3 - z + 1
+answer floor(10^3*mahler(p(z), z))
+end
+
+question 12
+p(z) := z^6 + 2z^4 + 2z^2 + 1
+answer unitcircle(p((-1/2) + 3/4*z), z)[0]
+end
+
+question 13
+p(z) := 3z^2 + 2z + 3
+note the last number tells whether any root is repeated
+answer [unitcircle(p(z), z), len(complexroots(p(z), z))]
+end
+
+question 14
+p(z) := -2z^5 + 1
+answer mahler(p(z), z) = 1
+end
+
+question 15
+p(z) := z^8 + z^7 + z^4 + z + 1
+answer mahler(p(z), z) = 1
+end
+
+question 16
+p(z) := -2z^5 + 1
+R := max(sqrt(r[0]^2 + r[1]^2) for r in complexroots(p(z), z, 1/10^12))
+answer floor(10^3*R)
+end
+
+question 17
+p(z) := z^6 + 2z^4 + 2z^2 + 1
+note the last number tells whether any root is repeated
+answer [unitcircle(p(z), z), len(complexroots(p(z), z))]
+end
+
+question 18
+p(z) := 2z^2 - 3z + 2
+note the last number tells whether any root is repeated
+answer [unitcircle(p(z), z), len(complexroots(p(z), z))]
+end
+
+question 19
+p(z) := 3z^2 + 2z + 3
+answer mahler(p(z), z) = 1
+end
+
+question 20
+p(z) := z^11 - 2z^10 + 3z^9 - 3z^8 + 3z^7 - 4z^6 + 5z^5 - 6z^4 + 6z^3 - 6z^2 + 4z - 2
+note the last number tells whether any root is repeated
+answer [unitcircle(p(z), z), len(complexroots(p(z), z))]
+end
+
+question 21
+p(z) := z^9 - z^7 + z^5 - z^4 + z^2 - 1
+answer unitcircle(p(z), z)
+end
+
+question 22
+p(z) := (z^3 - z - 1)(z^2 + z + 1)(z^4 + z^3 + z^2 + z + 1)
+answer floor(10^4*mahler(p(z), z))
+end
+
+question 23
+p(z) := z^10 + z^8 - z^7 - z^6 - 2z^5 - z^4 - z^3 + z^2 + 1
+answer floor(10^5*mahler(p(z), z))
+end
+
+question 24
+p(z) := 2z^8 - z^7 + 3z^6 + 2z^4 + 3z^2 - z + 2
+answer unitcircle(p(z), z)
+end
+
+question 25
+p(z) := z^12 - z^11 + z^10 - z^8 - z^6 - z^4 + z^2 - z + 1
+answer floor(10^3*mahler(p(z), z))
+end
+
+question 26
+p(z) := z^11 - z^10 + z^9 - z^8 + z^7 - z^6 + z^5 - z^4 + z^3 - z^2 + z - 1
+answer unitcircle(p(z), z)
+end
+
+question 27
+p(z) := (3z^2 + 2z + 3)(z - 2)
+answer unitcircle(p((1) + 2*z), z)[0]
+end
+
+question 28
+p(z) := z^4 - 2z^3 - z^2 + z + 2
+answer mahler(p(z), z) = 1
+end
+
+question 29
+p(z) := (3z^2 + 2z + 3)(z - 2)
+answer unitcircle(p(z), z)
+end
+
+question 30
+p(z) := z^7 - 2z^6 + 2z^5 - 4z^4 + 2z^3 - 4z^2 + z - 2
+answer unitcircle(p(z), z)
+end
+
+question 31
+p(z) := z^4 - 2z^3 - z^2 + z + 2
+answer floor(10^3*mahler(p(z), z))
+end
+
+question 32
+p(z) := (z^8 + z^7 + z^4 + z + 1)(z - 2)
+answer unitcircle(p((0) + 5/4*z), z)[0]
+end
+
+question 33
+p(z) := (3z^2 + 2z + 3)(z^5 - 2)
+R := max(sqrt(r[0]^2 + r[1]^2) for r in complexroots(p(z), z, 1/10^12))
+answer floor(10^3*R)
+end
+
+question 34
+p(z) := (z^6 + 2z^4 + 2z^2 + 1)(3z^2 + 2z + 3)
+answer mahler(p(z), z) = 1
+end
+
+question 35
+p(z) := z^16 + z^15 + 2z^14 + z^13 + z^12 - z^11 - 2z^10 - 4z^9 - 4z^8 - 4z^7 - 2z^6 - z^5 + z^4 + z^3 + 2z^2 + z + 1
+answer floor(10^5*mahler(p(z), z))
+end
+
+question 36
+p(z) := (z^3 - z - 1)(z^8 + z^7 + z^4 + z + 1)
+R := max(sqrt(r[0]^2 + r[1]^2) for r in complexroots(p(z), z, 1/10^12))
+answer floor(10^5*R)
+end
+
+question 37
+p(z) := (z^5 - 2)(z^3 - z - 1)
+R := max(sqrt(r[0]^2 + r[1]^2) for r in complexroots(p(z), z, 1/10^12))
+answer floor(10^3*R)
+end
+
+question 38
+p(z) := (z^7 - z^6 - z^5 + z^4 + z^3 - z^2 - z + 1)(z^6 + 2z^4 + 2z^2 + 1)
+answer mahler(p(z), z) = 1
+end
+
+question 39
+p(z) := z^3 - 3
+answer unitcircle(p(z), z)
+end
+
+question 40
+p(z) := z^10 + z^7 - z^6 - z^5 - z^4 + 1
+answer mahler(p(z), z) = 1
+end
+
+question 41
+p(z) := 3z^2 + 2z + 2
+answer mahler(p(z), z) = 1
+end
+
+question 42
+p(z) := z^5 - 3
+note the last number tells whether any root is repeated
+answer [unitcircle(p(z), z), len(complexroots(p(z), z))]
+end
+
+question 43
+p(z) := z^8 - z^5 - 2z^4 - z^3 + 1
+R := max(sqrt(r[0]^2 + r[1]^2) for r in complexroots(p(z), z, 1/10^12))
+answer floor(10^5*R)
+end
+
+question 44
+p(z) := z^10 + z^7 - z^6 - z^5 - z^4 + 1
+answer floor(10^5*mahler(p(z), z))
+end
+
+question 45
+p(z) := 2z^10 + z^9 - z^7 - z^6 - z^5 - z^4 - z^3 + z + 1
+answer mahler(p(z), z) = 1
+end
+
+question 46
+p(z) := 6z^2 - 3z + 2
+note the last number tells whether any root is repeated
+answer [unitcircle(p(z), z), len(complexroots(p(z), z))]
+end
+
+question 47
+p(z) := 2z^8 + z^7 + z^4 + z + 1
+answer mahler(p(z), z) = 1
+end
+
+question 48
+p(z) := 3z^3 - 2
+note the last number tells whether any root is repeated
+answer [unitcircle(p(z), z), len(complexroots(p(z), z))]
+end
+
+question 49
+p(z) := 2z^8 - z^5 - z^4 - z^3 + 1
+answer mahler(p(z), z) = 1
+end
+
+question 50
+p(z) := 9z^2 + 2z + 3
+note the last number tells whether any root is repeated
+answer [unitcircle(p(z), z), len(complexroots(p(z), z))]
+end

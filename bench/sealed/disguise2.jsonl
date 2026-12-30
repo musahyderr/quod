@@ -1,0 +1,10 @@
+{"q": "3", "defects": [], "value": "[0, 6, 0]", "status": "ANSWERED", "option": null, "answer": "[0, 6, 0]", "level": "EXACT", "time": 0.01, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "11", "defects": [], "value": "true", "status": "ANSWERED", "option": null, "answer": "true", "level": "EXACT", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "12", "defects": [], "value": "[2, 0, 1]", "status": "ANSWERED", "option": null, "answer": "[2, 0, 1]", "level": "EXACT", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "14", "defects": [], "value": "1216.0", "status": "ANSWERED", "option": null, "answer": "1216.0", "level": "BOUNDED", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "23", "defects": [], "value": "6", "status": "ANSWERED", "option": null, "answer": "6", "level": "EXACT", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "25", "defects": [], "value": "25612.0", "status": "ANSWERED", "option": null, "answer": "25612.0", "level": "BOUNDED", "time": 0.01, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "31", "defects": [], "value": "7", "status": "ANSWERED", "option": null, "answer": "7", "level": "EXACT", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "32", "defects": [], "value": "13247.0", "status": "ANSWERED", "option": null, "answer": "13247.0", "level": "BOUNDED", "time": 0.01, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "44", "defects": [], "value": "0", "status": "ANSWERED", "option": null, "answer": "0", "level": "EXACT", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}
+{"q": "47", "defects": [], "value": "[7, 0, 0]", "status": "ANSWERED", "option": null, "answer": "[7, 0, 0]", "level": "EXACT", "time": 0.0, "check": {"status": "none", "exact": false, "points": 0, "conditions": 0}}

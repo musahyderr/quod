@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quod"
+version = "1.0.0"
+description = "Maths answers, proved or refused: a certified mathematics engine for checking AI answers."
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Musa Hyder", email = "musahyder7@gmail.com" }]
+requires-python = ">=3.12"
+dependencies = ["python-flint>=0.9"]
+keywords = ["mathematics", "verification", "interval arithmetic", "certified computation", "AI", "MCP"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.optional-dependencies]
+recheck = ["sympy>=1.12"]
+
+[project.scripts]
+quod = "run:console"
+quod-mcp = "mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/musahyderr/quod"
+Documentation = "https://github.com/musahyderr/quod/tree/main/docs"
+
+[tool.setuptools]
+py-modules = ["run", "mcp_server", "mcp_claim", "mcp_typed", "mcp_warm"]
+
+[tool.setuptools.packages.find]
+include = ["quod*"]
+
+[tool.setuptools.package-data]
+quod = ["*.flk", "exactcore/*.md", "exactcore/checker_cpp/*"]

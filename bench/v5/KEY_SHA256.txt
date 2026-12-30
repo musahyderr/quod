@@ -1,0 +1,2 @@
+SHA-256 of ChatGPT's complete 100-question answer key for blind test v5, received 30 December 2026 before any v5 output was read:
+C36DC943AC3190A55AF59FB523901FB4F27A1F2F609462E109FD97D225E92496

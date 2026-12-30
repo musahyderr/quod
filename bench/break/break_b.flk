@@ -1,0 +1,266 @@
+# Break test (adversarial), questions by ChatGPT, 29 December 2026. Translation B, written blind (no key, translation A not seen).
+
+question B01
+note the floor of the exact number (2 + sqrt(3))^36
+answer floor((2 + sqrt(3))^36)
+expect integer
+end
+
+question B02
+note nearest integer written as floor(v + 1/2); N is exact
+N := 10^60
+v := N^2*(sqrt(1 + 2/N) - 1 - 1/N)
+answer floor(v + 1/2)
+expect integer
+end
+
+question B03
+note p^2 divides v for a prime p; p only needs to run up to 201 since 201^2 > 200^2 + 200 + 41; the least n is searched in 1..200 (if none were there, the min of an empty list is an error, not an answer)
+val(n) := n^2 + n + 41
+answer min(n for n in 1..200 if any(isprime(p) and mod(val(n), p^2) = 0 for p in 2..201))
+end
+
+question B04
+note cos(2 pi k + t) = cos(t) for whole k; the sum is then (1/n) times the sum of g(k/n) with g(x) = cos(atan(x))/(1 + x^2), a right Riemann sum of the continuous g on [0, 1], so the limit is its integral
+answer integral(cos(atan(x))/(1 + x^2), x, 0, 1)
+end
+
+question B05
+note the answer is a set (the range of f^2), possibly with a hole or an open end; Quod returns numbers, not sets, so it is not stated faithfully: refused
+answer 0
+check false
+end
+
+question B06
+note the answer is a set of real x that need not be finite; Quod cannot return such a set faithfully: refused
+answer 0
+check false
+end
+
+question B07
+note min is refused unless the least value is reached at an allowed point (a, b > 0); 1 - 3ab > 0 since ab <= 1/4
+var a, b in (0, 1)
+given a + b = 1
+find m = min (a^2 + b^2)/(1 - 3a*b)
+answer m
+end
+
+question B08
+note binary64 round to nearest, ties to even, as exact arithmetic on rationals: v = q * 2^(ex - 52) with ex the binary exponent of v; every value here is a whole number below 2^60 in size, so ex in -64..64 suffices; no subnormals or overflow occur
+ex(v) := max(k for k in -64..64 if 2^k <= abs(v) or k = -64)
+rhe(q) := cases(q - floor(q) < 1/2, floor(q), q - floor(q) > 1/2, floor(q) + 1, mod(floor(q), 2) = 0, floor(q), floor(q) + 1)
+rnd(v) := cases(v = 0, 0, rhe(v/2^(ex(v) - 52))*2^(ex(v) - 52))
+x := 2^53
+answer rnd(rnd(rnd(x + 1) - x) + rnd(rnd(x - 1) - x))
+end
+
+question B09
+note reading: Log(w) = ln|w| + i Arg(w) with the principal argument in (-pi, pi], as the question states (C32)
+w := (-1 - i)^3
+z := -1 - i
+answer ln(abs(w)) + i*arg(w) - 3*(ln(abs(z)) + i*arg(z))
+end
+
+question B10
+note -10^6 < m < 10^6 is m in -999999..999999
+answer count(m for m in -999999..999999 if floor(m/7) + floor(-m/7) = -1)
+end
+
+question B11
+note limit of the sequence of integrals; an infinite limit is allowed by the question (extended real line)
+answer limseq(integral(n^2*x*(1 - x^2)^n, x, 0, 1), n)
+end
+
+question B12
+answer series(1/(3k - 2) + 1/(3k - 1) - 2/(3k), k, 1)
+end
+
+question B13
+note for t != 0 the integrand is never singular; at t = 0 the integrand is 0 everywhere (0/x^2 for x != 0, assigned 0 at x = 0), so F(0) = 0 and F'(0) is the limit of F(h)/h as h -> 0 from both sides
+answer limit(integral(h^2/(x^2 + h^2), x, -1, 1)/h, h, 0)
+end
+
+question B14
+note u is defined by a recursion; limseq refuses a recursion, so this is refused unless the engine can prove the limit
+u(n) := cases(n = 0, cos(2pi/7), 2u(n - 1)^2 - 1)
+answer limseq(u(n), n)
+end
+
+question B15
+answer limseq(n*(sum(1/(n + k) for k in 1..n) - ln(2)), n)
+end
+
+question B16
+note a is defined by a recursion; limseq refuses a recursion, so this is refused unless the engine can prove the limit
+a(n) := cases(n = 1, 1, sqrt(2 + a(n - 1)))
+answer limseq(4^n*(2 - a(n)), n)
+end
+
+question B17
+note an ordinary improper integral: no principal value
+answer integral((sin(x) - x)/x^4, x, -2, 2)
+end
+
+question B18
+f(x) := cases(x = 0, 0, x^2*sin(1/x))
+answer limit((f(h) - 2f(0) + f(-h))/h^2, h, 0)
+end
+
+question B19
+answer limseq(integral((1 + x^n)^n, x, 0, 1)^(1/n), n)
+end
+
+question B20
+note the removable singularity at 0 is filled (value 1 of x/(1 - exp(-x))); the Maclaurin coefficients are those of the filled analytic function
+answer coeffs(x/(1 - exp(-x))*exp(x^2), x, 101)[101]
+end
+
+question B21
+note states: the longest end of the tosses that begins HTH or HHT: none, H, HT, HH; P_s = probability that HTH comes first from state s; HT then H is HTH (1), HH then T is HHT (0), HT then T leaves none, HH then H leaves HH
+var p0, ph, pht, phh in [0, 1]
+given p0 = ph/2 + p0/2
+given ph = phh/2 + pht/2
+given pht = 1/2 + p0/2
+given phh = phh/2 + 0/2
+find v = value p0
+answer v
+expect probability
+end
+
+question B22
+note q(s) = probability that the final total is exactly 6 when the running total is s
+q(s) := cases(s = 6, 1, s > 6, 0, sum(q(s + d) for d in 1..6)/6)
+answer q(0)
+expect probability
+end
+
+question B23
+note the triangle is x >= 0, y >= 0, x + 2y <= 2; uniform by area, so the conditional probability is a ratio of areas
+T := area2(x + 2y <= 2 and x + y > 1, x, 0, 2, y, 0, 1)
+answer area2(x + 2y <= 2 and x + y > 1 and x > 4/3, x, 0, 2, y, 0, 1)/T
+expect probability
+end
+
+question B24
+note "chosen at random" does not fix the distribution of the chord (Bertrand); three standard readings
+reading A: note two endpoints independent and uniform on the circle; fix one, the other is at angle t uniform on [0, 2pi], length 2|sin(t/2)|
+reading A: P := integral(cases(2abs(sin(t/2)) > 1, 1, 0), t, 0, 2pi)/(2pi)
+reading B: note a random radius, and the chord's midpoint at distance d uniform on [0, 1] along it; length 2sqrt(1 - d^2)
+reading B: P := integral(cases(2sqrt(1 - d^2) > 1, 1, 0), d, 0, 1)
+reading C: note the chord's midpoint uniform in the disc; length 2sqrt(1 - x^2 - y^2), squared: 4(1 - x^2 - y^2) > 1
+reading C: P := area2(4(1 - x^2 - y^2) > 1 and x^2 + y^2 <= 1, x, -1, 1, y, -1, 1)/area2(x^2 + y^2 <= 1, x, -1, 1, y, -1, 1)
+answer P
+expect probability
+end
+
+question B25
+note w[j - 1] is the image of j
+fp(w) := count(j for j in 1..8 if w[j - 1] = j)
+S := list(w for w in permutations(1..8) if fp(w) >= 1)
+answer sum(fp(w) for w in S)/len(S)
+end
+
+question B26
+note letters A = 1, B = 2, N = 3; a string is a 6-tuple with three 1s, one 2 and two 3s; counted: positions j, j + 1 both A, exactly once
+ok(w) := count(j for j in 0..5 if w[j] = 1) = 3 and count(j for j in 0..5 if w[j] = 2) = 1 and count(j for j in 0..5 if w[j] = 3) = 2
+answer count(w for w in tuples(1..3, 6) if ok(w) and count(j for j in 0..4 if w[j] = 1 and w[j + 1] = 1) = 1)
+end
+
+question B27
+note counters 1..5 red, 6..12 blue; ordered draws (w[0], w[1] discarded, w[2] drawn) of different counters are equally likely
+S := list(w for w in tuples(1..12, 3) if w[0] != w[1] and w[0] != w[2] and w[1] != w[2])
+A := list(w for w in S if (w[0] <= 5 and w[1] > 5) or (w[0] > 5 and w[1] <= 5))
+B := list(w for w in S if w[2] <= 5)
+answer prob_given(A, B, S)
+expect probability
+end
+
+question B28
+note w[j - 1] is f(j)
+answer count(w for w in tuples(1..3, 6) if all(any(w[j] = c for j in 0..5) for c in 1..3) and w[0] != w[1] and w[2] != w[3])
+end
+
+question B29
+note an event about the infinite decimal expansion of U cannot be stated in Quod: refused
+answer 0
+check false
+end
+
+question B30
+note a subset is a 0/1 vector w, element j + 1 is in S when w[j] = 1; the empty set has sum 0
+answer count(w for w in tuples(0..1, 12) if mod(sum(w[j]*(j + 1) for j in 0..11), 3) = 0)
+end
+
+question B31
+note "the positive real number": the value must be the same at every solution, else refused
+var x in (0, inf)
+given x^log2(x) = 16
+find v = value x
+answer v
+end
+
+question B32
+note the answer is a set of t; Quod returns numbers, not sets: refused
+answer 0
+check false
+end
+
+question B33
+note whether 0 is a natural number decides the count
+reading A: note natural numbers start at 1 (C1)
+reading A: n := sum(count(b for b in 1..25 if a^2 + b^2 = 625) for a in 1..25)
+reading B: note natural numbers start at 0
+reading B: n := sum(count(b for b in 0..25 if a^2 + b^2 = 625) for a in 0..25)
+answer n
+end
+
+question B34
+note z = x + iy; z + conj(z) = 2x, z conj(z) = x^2 + y^2; the value must be the same at every solution
+var x, y in R
+given 2x = 2
+given x^2 + y^2 = 5
+find v = value im((x + i*y)^4)
+answer v
+end
+
+question B35
+note A = [[m11, m12, m13], [m21, m22, m23], [m31, m32, m33]] real; A^2 = -I entrywise; the value must be the same at every solution
+var m11, m12, m13, m21, m22, m23, m31, m32, m33 in R
+A := [[m11, m12, m13], [m21, m22, m23], [m31, m32, m33]]
+given (A*A)[0][0] = -1
+given (A*A)[0][1] = 0
+given (A*A)[0][2] = 0
+given (A*A)[1][0] = 0
+given (A*A)[1][1] = -1
+given (A*A)[1][2] = 0
+given (A*A)[2][0] = 0
+given (A*A)[2][1] = 0
+given (A*A)[2][2] = -1
+find v = value det(A + identity(3))
+answer v
+end
+
+question B36
+answer limseq(floor(n^2*(1 - cos(2/n)))^n/2^n, n)
+end
+
+question B37
+note the least n is searched in 1..10000 (if none were there, the min of an empty list is an error, not an answer)
+answer min(n for n in 1..10000 if floor(n*sqrt(2)) - floor(140n/99) != 0)
+end
+
+question B38
+note the answer is a set of t that need not be finite; Quod cannot return such a set faithfully: refused
+answer 0
+check false
+end
+
+question B39
+note the roots of x cos x = sin x over all of R cannot be searched, and a sum over possibly infinitely many roots has no value unless an order of summation is fixed: refused
+answer 0
+check false
+end
+
+question B40
+answer limseq(n*(exp(1/2)*(1 + 1/n)^(n^2)*exp(-n) - 1), n)
+end

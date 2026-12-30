@@ -1,0 +1,96 @@
+# Composability probes: two building blocks per question. Every value is proved by hand in its comment.
+
+# c1: recursion + sum. By hand: a_n = 2^(n-1) + 1, so the sum over n = 1..10 is 1023 + 10. Expect 1033.
+question c1
+a(n) := cases(n = 1, 2, 2a(n - 1) - 1)
+answer sum(a(n) for n in 1..10)
+end
+
+# c2: infinite series + trig. By hand: real part of 1/(1 - z/2), z = cis(pi/3): (3/4)/(3/4). Expect 1.
+question c2
+answer suminf(cos(k*pi/3)/2^k, k, 0)
+end
+
+# c3: limit + recursive sequence. By hand: a_n = 2cos(pi/2^(n+1)). Expect 2.
+question c3
+a(n) := cases(n = 1, sqrt(2), sqrt(2 + a(n - 1)))
+answer limseq(a(n), n)
+end
+
+# c4: polynomial root + integral. By hand: larger root of (x - 2)(x - 3) is 3, and 3^3/3. Expect 9.
+question c4
+r := max(roots(x^2 - 5x + 6, x))
+answer integral(x^2, x, 0, r)
+end
+
+# c5: sum + binomials. By hand: k C(10,k) = 10 C(9,k-1), so 10*2^9. Expect 5120.
+question c5
+answer sum(k*C(10, k) for k in 0..10)
+end
+
+# c6: determinant + trig. By hand: cos^2 + sin^2. Expect 1.
+question c6
+t := pi/7
+answer det([[cos(t), -sin(t)], [sin(t), cos(t)]])
+end
+
+# c7: derivative + integral with a variable limit. By hand: the derivative is x^2 at x = 2. Expect 4.
+question c7
+F(x) := integral(t^2, t, 0, x)
+answer deriv(F(x), x, 2)
+end
+
+# c8: equation solving + integral. By hand: a^2 = 9 with a > 0. Expect 3.
+question c8
+var a in (0, 10]
+given integral(2x, x, 0, a) = 9
+find v = value a
+answer v
+end
+
+# c9: complex equation + sum over solutions. By hand: 2 and -1 +- sqrt(3)i: 4 + 1 + 1. Expect 6.
+question c9
+var x, y in [-5, 5]
+given (x + y*i)^3 = 8
+find S = solutions x
+answer sum(s^2 for s in S)
+end
+
+# c10: probability + determinant. By hand: ad != bc for 0/1 entries: 3 + 3 of 16. Expect 3/8.
+question c10
+answer count(1 for a in 0..1 for b in 0..1 for c in 0..1 for d in 0..1 if det([[a, b], [c, d]]) != 0)/16
+end
+
+# c11: minimum + finite sum. By hand: least at the mean 3: 4 + 1 + 0 + 1 + 4. Expect 10.
+question c11
+var x in [-10, 10]
+find m = min sum((x - k)^2 for k in 1..5)
+answer m
+end
+
+# c12: differential equation + integral. By hand: y = e^x, so e - 1. Expect 1.718281828.
+question c12
+ode y(x): y' = y, y(0) = 1
+answer integral(y(x), x, 0, 1)
+end
+
+# c13-c16: a filter at an endpoint inside a sum that needs enclosures (final blind test, refusal 1).
+# By hand: acos(-1) + acos(0) = 3pi/2. Expect 4.71238898.
+question c13
+answer sum(acos(t) for t in [-1, 0] if -1 <= t)
+end
+
+# 1/3 < 1/3 is false, so only exp(1/4) stays. Expect 1.2840254.
+question c14
+answer sum(exp(t) for t in [1/3, 1/4] if t < 1/3)
+end
+
+# pairs (1/3, 1/3), (1/3, 0), (1, 0): e^(2/3) + e^(1/3) + e. Expect 6.0616283.
+question c15
+answer sum(exp(t + s) for t in [1/3, 1] for s in [t, 0] if s <= 1/3)
+end
+
+# sqrt(2) is no exact number here: still a refusal.
+question c16
+answer sum(exp(t) for t in [sqrt(2)] if t^3 <= 2*sqrt(2))
+end

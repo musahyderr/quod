@@ -1,0 +1,8 @@
+question e1
+answer integral(sin(x)/x, x, 0, 1)
+options 0 | integral(sin(2*t)/t, t, 0, 1/2) | 2 | 3
+end
+question e2
+pick OPT = integral(sin(x)/x, x, 0, 1)
+options 0 | integral(sin(2*t)/t, t, 0, 1/2) | 2 | 3
+end

@@ -1,0 +1,95 @@
+# Quod-probes v02, train (23 problems), restated. Expected answers: v02/train/expected.md of that project.
+
+question S1
+answer series(1/k^2, k, 1)
+end
+
+question S3
+answer series(1/(k*(k + 1)), k, 1)
+end
+
+question S5
+answer series(k/fact(k + 1), k, 1)
+end
+
+question S7
+answer series((-1)^k/fact(k), k, 0)
+end
+
+question S9
+answer series((-1)^k/(2k + 1), k, 0)
+end
+
+question S11
+answer series(ln(1 - 1/(k + 1)^2), k, 1)
+end
+
+question S13
+answer series(1/(k*ln(k)), k, 2)
+end
+
+question S15
+answer series(1/k^(10001/10000), k, 1)
+end
+
+question L2
+answer limit(ln(x)^10/x^(1/100), x, inf)
+end
+
+question L4
+answer limit(x^(1/x), x, inf)
+end
+
+question L6
+answer limit(exp(exp(x))/exp(x^2), x, inf)
+end
+
+question L8
+a := 3
+answer limit((1 + a*x)^(1/x), x, 0)
+end
+
+question L10
+a := 5
+answer limit(x*(a^(1/x) - 1), x, inf)
+end
+
+question L12
+answer limit(exp(1/x), x, 0, 1)
+end
+
+question L14
+answer limit(x - ln(cosh(x)), x, inf)
+end
+
+question I1
+answer integral(ln(x), x, 0, 1)
+end
+
+question I3
+answer integral(ln(sin(x)), x, 0, pi/2)
+end
+
+question I5
+answer integral(ln(x)^2, x, 0, 1)
+end
+
+question I7
+answer integral(ln(x)/sqrt(x), x, 0, 1)
+end
+
+question I9
+answer integral(1/sqrt(x), x, 0, 1)
+end
+
+question I11
+answer integral(1/sqrt(1 - x^2), x, 0, 1)
+end
+
+question I13
+answer integral(1/x, x, 0, 1)
+end
+
+question I15
+answer integral(1/(x - 1)^2, x, 0, 2)
+end

@@ -1,0 +1,93 @@
+# Quod standard library v0.1, written in Quod itself.
+# Points and vectors are lists: [x, y] or [x, y, z]. Indexing starts at 0.
+
+# inverse trigonometric functions, principal values
+def asec(x) = acos(1/x)
+def acsc(x) = asin(1/x)
+def acosec(x) = asin(1/x)
+def acot(x) = cases(x > 0, atan(1/x), x < 0, pi + atan(1/x), pi/2)
+
+# plane geometry; a line is a*x + b*y + c = 0, given as [a, b, c]
+def dist(p, q) = norm(p - q)
+def midpoint(p, q) = (p + q)/2
+def centroid(p, q, r) = (p + q + r)/3
+def area3(p, q, r) = abs((q[0] - p[0])*(r[1] - p[1]) - (r[0] - p[0])*(q[1] - p[1]))/2
+def on_line(p, L) = L[0]*p[0] + L[1]*p[1] + L[2] = 0
+def line_value(p, L) = L[0]*p[0] + L[1]*p[1] + L[2]
+def line_dist(p, L) = abs(line_value(p, L))/sqrt(L[0]^2 + L[1]^2)
+def foot(p, L) = p - line_value(p, L)/(L[0]^2 + L[1]^2)*[L[0], L[1]]
+def reflect(p, L) = p - 2*line_value(p, L)/(L[0]^2 + L[1]^2)*[L[0], L[1]]
+def line_through(p, q) = [q[1] - p[1], p[0] - q[0], q[0]*p[1] - p[0]*q[1]]
+def slope(p, q) = (q[1] - p[1])/(q[0] - p[0])
+
+# vectors
+def proj(b, a) = dot(b, a)/dot(a, a)*a
+def unit(a) = a/norm(a)
+def box(a, b, c) = dot(a, cross(b, c))
+def angle(a, b) = acos(dot(a, b)/(norm(a)*norm(b)))
+
+# 3D lines: point p, direction d
+def line_point_dist(q, p, d) = norm(cross(q - p, d))/norm(d)
+def skew_dist(p1, d1, p2, d2) = abs(dot(p2 - p1, cross(d1, d2)))/norm(cross(d1, d2))
+def foot3(q, p, d) = p + dot(q - p, d)/dot(d, d)*d
+
+# planes: n . x = k
+def plane_dist(q, n, k) = abs(dot(n, q) - k)/norm(n)
+
+# sequences
+def ap(a, d, n) = a + (n - 1)*d
+def gp(a, r, n) = a*r^(n - 1)
+def ap_sum(a, d, n) = n*(2*a + (n - 1)*d)/2
+
+# --- probability. A sample space S is a list of DIFFERENT, equally likely outcomes; an event is a list of some of them.
+# Outcomes that are not equally likely (sums of two dice) need their probabilities: expectation, variance_of, bayes.
+def prob(fav, total) = require(total > 0 and 0 <= fav and fav <= total, fav/total)
+def nCr(n, r) = C(n, r)
+def nPr(n, r) = P(n, r)
+def uniform_space(S) = len(S) > 0 and len(set(S)) = len(S)
+def is_event(A, S) = len(set(A)) = len(A) and all(a in S for a in A)
+def both(A, B) = list(a for a in A if a in B)
+def prob_of(A, S) = require(uniform_space(S) and is_event(A, S), len(A)/len(S))
+def prob_given(A, B, S) = require(uniform_space(S) and is_event(A, S) and is_event(B, S) and len(B) > 0, len(both(A, B))/len(B))
+def indep_events(A, B, S) = prob_of(both(A, B), S) = prob_of(A, S)*prob_of(B, S)
+def is_prob(p) = 0 <= p and p <= 1
+def is_dist(ps) = all(is_prob(p) for p in ps) and sum(ps) = 1
+# values X taken with probabilities ps
+def expectation(X, ps) = require(len(X) = len(ps) and is_dist(ps), sum(X[i]*ps[i] for i in 0..len(X) - 1))
+def variance_of(X, ps) = expectation(list(x^2 for x in X), ps) - expectation(X, ps)^2
+# binomial: k successes in n independent trials
+def binom_pmf(n, p, k) = require(n >= 0 and is_prob(p), cases(0 <= k and k <= n, C(n, k)*p^k*(1 - p)^(n - k), 0))
+def binom_mean(n, p) = require(n >= 0 and is_prob(p), n*p)
+def binom_var(n, p) = require(n >= 0 and is_prob(p), n*p*(1 - p))
+# partition H_i with priors, likelihoods P(E | H_i): total probability and Bayes, P(H_k | E)
+def total_prob(prior, like) = require(len(prior) = len(like) and is_dist(prior) and all(is_prob(q) for q in like), sum(prior[i]*like[i] for i in 0..len(prior) - 1))
+def bayes(prior, like, k) = require(total_prob(prior, like) > 0, prior[k]*like[k]/total_prob(prior, like))
+
+# --- relations on a finite set (lists of pairs) ---
+def pairs_on(A) = list([a, b] for a in A for b in A)
+def relations(A) = subsets(pairs_on(A))
+def reflexive(R, A) = all([a, a] in R for a in A)
+def symmetric(R) = all([p[1], p[0]] in R for p in R)
+def transitive(R) = all(p[1] != q[0] or [p[0], q[1]] in R for p in R for q in R)
+def equivalence(R, A) = reflexive(R, A) and symmetric(R) and transitive(R)
+
+# --- arrangements: pos(p, w), together(p, S), adjacent(p, u, w) are built in ---
+
+# --- linear systems ---
+def augment(A, b) = list(concat(A[i], [b[i]]) for i in 0..len(A) - 1)
+def consistent(A, b) = rank(A) = rank(augment(A, b))
+def replace_col(A, k, b) = list(list(cases(j = k, b[i], A[i][j]) for j in 0..len(A[0]) - 1) for i in 0..len(A) - 1)
+def cramer_zero(A, b) = det(A) = 0 and all(det(replace_col(A, k, b)) = 0 for k in 0..len(A) - 1)
+def infinitely_many(A, b) = consistent(A, b) and rank(A) < len(A[0])
+# square systems: the smooth necessary conditions first (they guide the solver), then the exact one
+def infinitely_many_sq(A, b) = cramer_zero(A, b) and infinitely_many(A, b)
+
+# --- conics in standard position ---
+def ecc_ellipse(a, b) = sqrt(1 - b^2/a^2)
+def ecc_hyperbola(a, b) = sqrt(1 + b^2/a^2)
+def latus_ellipse(a, b) = 2*b^2/a
+def latus_hyperbola(a, b) = 2*b^2/a
+
+# --- 3D lines (point p, direction d) ---
+def point_on3(q, p, d) = cross(q - p, d) = [0, 0, 0]
+def common_perp(p1, d1, p2, d2) = cross(d1, d2)

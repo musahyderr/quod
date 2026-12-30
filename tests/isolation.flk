@@ -1,0 +1,34 @@
+# A small paper with three faulty questions in the middle (suite `isolation`).
+# "crash" and "memory" are made faulty by tests/faulty_worker.py; "hang" is a real one: the engine
+# cannot look at its clock while Python computes one huge power.
+question 1
+answer 1 + 1
+integer
+end
+question crash
+answer 7
+integer
+end
+question 3
+answer 3
+options 1 | 2 | 3 | 4
+end
+question hang
+answer num(9^(9^9))
+integer
+end
+question 5
+var x in [0, 10]
+given 2x = 10
+find v = value x
+answer v
+integer
+end
+question memory
+answer 7
+integer
+end
+question 7
+answer 7
+integer
+end

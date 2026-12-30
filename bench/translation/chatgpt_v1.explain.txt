@@ -1,0 +1,316 @@
+Question TB01
+  Reading chosen: C1, natural numbers start at 1; n^2 < 30 forces n < 30
+  ASKED: the number of choices n for n from 1 to 30, where n^2 is less than 30.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB02
+  Note: by hand: additivity gives f(15) = f(5) + f(5) + f(5) for every such f; a stands for f(5), which may be any real
+  Unknown: a is any real number.
+  CANNOT BE READ: find t = forall (a + a) + a = 3a ('forall')
+  ASKED: t.
+
+Question TB03
+  Note: -6 < 2k <= 10 forces k into -100..100
+  Unknown: k is a whole number from -100 to 100.
+  Condition: -6 is less than 2*k.
+  Condition: 2*k is at most 10.
+  Let n be the number of solutions.
+  ASKED: n.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB04
+  Reading chosen: percentage points are added to the percentage, not taken as 5 percent of it
+  ASKED: (24 + 5)/100.
+
+Question TB05
+  Unknown: x is a real number at least (-7)/2 and at most 9/2.
+  Condition: sin(pi*x) equals 0.
+  Let n be the number of solutions.
+  ASKED: n.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB06
+  ASKED: the determinant of [[5, 1], [2, -3]].
+
+Question TB07
+  Reading chosen: C31, row 2, column 3 counts from 1
+  Let M be [[1, 4, 7], [2, 5, 8], [3, 6, 9]].
+  ASKED: (M*M)[2nd][3rd].
+
+Question TB08
+  Reading chosen: the display is the actual temperature plus 3
+  Unknown: a is a real number at least -1000 and at most 1000.
+  Condition: a + 3 equals -8.
+  Let v be the value of a (the same for every solution).
+  ASKED: v.
+
+Question TB09
+  ASKED: the distance from the point [3, -4] to the line ax + by + c = 0 with [a, b, c] = [4, -3, -9].
+  Sanity bound: The answer must be nonnegative.
+
+Question TB10
+  ASKED: the dot product of [2, -3, 1] and [4, 5, 6].
+
+Question TB11
+  ASKED: 3*14 - 2*9.
+
+Question TB12
+  ASKED: the list of r for r in realroots(u^3 - 9*u, u), where r is not equal to 0.
+
+Question TB13
+  Reading chosen: C18, t is in degrees
+  Unknown: t is a real number at least 0 and at most 12.
+  Condition: sin(t*pi/180) equals 0.
+  Let n be the number of solutions.
+  ASKED: n.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB14
+  Let u be [3, 4].
+  Let v be [2, 0].
+  ASKED: the length of the projection of u on v.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB15
+  ASKED: the number of choices 1 for c from 1 to 4, for t from 1 to 3.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB16
+  Note: by hand: induction. u0 = 3 is odd, and every later term is 2k - 1 for the integer k before it
+  Unknown: k is a whole number from -inf to inf.
+  CANNOT BE READ: find t = forall mod(2k - 1, 2) = 1 ('forall')
+  ASKED: t and the remainder of 3 divided by 2 equals 1.
+
+Question TB17
+  Reading chosen: C5, "between" is unclear about the ends
+  Reading A only - ASKED: the number of choices n for n from 8 to 14.
+  Reading B only - ASKED: the number of choices n for n from 9 to 13.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB18
+  Let S be the list of n for n from 1 to 15, where the remainder of n divided by 2 equals 1.
+  Let A be the list of n for n in S, where (for k from 1 to 15: it is true at least once that n equals k^2).
+  ASKED: prob_of(A, S).
+  Sanity bound: The answer must be a probability (0 to 1).
+
+Question TB19
+  ASKED: the number of choices 1 for a from 1 to 6, for b from 1 to 6, where it is not true that the remainder of a divided by 2 equals 0 and the remainder of b divided by 2 equals 0.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB20
+  ASKED: the limit of (x^2 - 49)/(x - 7) as x tends to 7.
+
+Question TB21
+  Reading chosen: C39, population variance
+  ASKED: the variance of [3, 3, 7, 11].
+  Sanity bound: The answer must be nonnegative.
+
+Question TB22
+  Note: by hand: rational root theorem for (2x - 3)(x^2 - 7) = 2x^3 - 3x^2 - 14x + 21: p divides 21, q divides 2
+  Let C be the list of p/q for p from -21 to 21, for q from 1 to 2.
+  ASKED: the number of items in the distinct values of r for r in C, where (2*r - 3)*(r^2 - 7) equals 0.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB23
+  Let v be [2, -1].
+  Define B(p) as [p[1st], 2*p[2nd]].
+  Define A(p) as [p[1st] + 3*p[2nd], p[2nd]].
+  ASKED: A(B(v))[1st].
+
+Question TB24
+  Reading chosen: C8, non-degenerate
+  ASKED: the number of choices t for t from 1 to 13, where 5 + 8 is greater than t and 5 + t is greater than 8 and 8 + t is greater than 5.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB25
+  Define b(n) as 7 + 3*(n - 1).
+  ASKED: the sum of b(n) for n from 1 to 4.
+  Options: (1) 16   (2) 40   (3) 58   (4) 46
+
+Question TB26
+  ASKED: the number of choices n for n from 1 to 40, where (the remainder of n divided by 4 equals 0 or the remainder of n divided by 6 equals 0) and it is not true that the remainder of n divided by 4 equals 0 and the remainder of n divided by 6 equals 0.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB27
+  Note: by hand: the answer is no if one function of period 2 has f(7) != f(0); cos(pi*x) is taken
+  Define f(x) as cos(pi*x).
+  ASKED: it is not true that f(x + 2) is equal to f(x) for every real x and f(7) is not equal to f(0).
+
+Question TB28
+  ASKED: 9*2.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB30
+  Reading chosen: C32, principal argument in (-pi, pi]
+  ASKED: the principal argument of -1 - i.
+
+Question TB31
+  ASKED: the integral of (2*x + 3) dx from 1 to 4.
+
+Question TB32
+  ASKED: the number of choices 1 for r in complexroots(z^4 - 16, z), where r[2nd] is less than 0.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB33
+  Note: positive integer roots of this quadratic lie below 100
+  Unknown: x is a whole number from 1 to 100.
+  Condition: x^2 - 2*x - 3 equals 0.
+  Let S be the list of x over all solutions.
+  ASKED: S.
+
+Question TB34
+  Reading chosen: positions are labelled, so a tray is the set of green positions
+  ASKED: the number of choices s for s in all subsets of the whole numbers from 1 to 5, where the number of items in s is at most 2.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB35
+  ASKED: the number of choices 1 for a from 1 to 12, for b from 1 to 12, for c from 1 to 12, where a + b + c equals 12 and a is not equal to b and b is not equal to c and a is not equal to c.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB36
+  Define f(x) as 3*x^2.
+  Let I be the integral of f(x) dx from 0 to 2.
+  ASKED: [I, I/(2 - 0)].
+
+Question TB37
+  Reading chosen: "6% per year" may be compound or simple interest
+  Reading A only - ASKED: 800*(1 + 6/100)^2.
+  Reading B only - ASKED: 800*(1 + 2*6/100).
+
+Question TB38
+  Note: the question allows "no maximum": max is refused when the value is only approached
+  Unknown: x is a real number at least 0 and at most 3.
+  Condition: x is greater than 0.
+  Let m be the largest possible value of 7 - x^2.
+  ASKED: m.
+
+Question TB39
+  Unknown: x is a real number greater than 2.
+  Condition: (the natural logarithm of x - 2) + (the natural logarithm of x + 2) equals the natural logarithm of 12.
+  Let S be the list of x over all solutions.
+  ASKED: S.
+
+Question TB40
+  Unknown: n is a whole number from 1 to inf.
+  CANNOT BE READ: find t = forall n^2 + 31 >= 11n ('forall')
+  ASKED: t.
+
+Question TB41
+  Let S be all subsets of the whole numbers from 1 to 8 with 2 elements.
+  Let A be the list of w for w in S, where the number of choices 1 for x in w, where x is at most 3 equals 1.
+  ASKED: prob_of(A, S).
+  Sanity bound: The answer must be a probability (0 to 1).
+
+Question TB42
+  Let z be -3 + 4*i.
+  ASKED: [|z|, the imaginary part of the complex conjugate of z].
+
+Question TB43
+  Unknown: x is any real number.
+  CANNOT BE READ: find t = forall (x - 17/6)^2 >= 1/100 ('forall')
+  ASKED: t.
+
+Question TB44
+  Define p(t) as t^2 - 8*t + 11.
+  Let T be the points where p has a local minimum.
+  Check afterwards (ANS is the answer): the number of items in T equals 1.
+  ASKED: [T[1st], p(T[1st])].
+
+Question TB45
+  Unknown: n is a whole number from 0 to inf.
+  CANNOT BE READ: find t = forall 2n + 391 >= n^2 ('forall')
+  ASKED: t.
+
+Question TB46
+  Reading chosen: the question does not say whether the two runs take equal time or cover equal distance
+  Reading A only - ASKED: (6 + 12)/2.
+  Reading B only - ASKED: 2/(1/6 + 1/12).
+  Sanity bound: The answer must be positive.
+
+Question TB47
+  Let w be 2 - 3*i.
+  Let S be [the real part of w equals 2, the imaginary part of w equals 3, w*(the complex conjugate of w) equals 13, the real part of w^2 equals -5].
+  Note: options 1, 2, 3, 4 stand for A, B, C, D
+  ASKED: the option OPT for which it is not true that S[OPT - 1 counted from 0].
+  Options: (1) 1   (2) 2   (3) 3   (4) 4
+
+Question TB48
+  Define M(c) as [[c, 2], [8, c]].
+  Unknown: c is any real number.
+  Condition: the determinant of M(c) equals 0.
+  Condition: the trace of M(c) is greater than 0.
+  Let S be the list of c over all solutions.
+  ASKED: S.
+
+Question TB49
+  ASKED: sum(the divisors of 22).
+
+Question TB50
+  Unknown: n is a whole number from 0 to inf.
+  CANNOT BE READ: find t = forall isprime(n^2 + n + 59) ('forall')
+  ASKED: t.
+
+Question TB51
+  ASKED: (the coefficients (constant term first) of (1 + 3*x)^4 as a polynomial in x of degree 4)[3rd].
+
+Question TB52
+  Note: the solution set of a quadratic inequality cut by an interval is an interval; its two ends are given
+  Unknown: t is a real number at least -2 and at most 3.
+  Condition: t is less than 3.
+  Condition: (t + 2)*(t - 1) is at most 0.
+  Let lo be the smallest possible value of t.
+  Let hi be the largest possible value of t.
+  ASKED: [lo, hi].
+
+Question TB53
+  Let S be the list of n for n from 1 to 18, where the remainder of n divided by 3 equals 0.
+  Let A be the list of n for n in S, where the remainder of n divided by 2 equals 0.
+  ASKED: prob_of(A, S).
+  Sanity bound: The answer must be a probability (0 to 1).
+
+Question TB54
+  ASKED: 17*6 - 19.
+
+Question TB55
+  ASKED: the number of choices 1 for a from 1 to 9, for b from 1 to 9, where a*b equals 18 and a is less than b.
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB56
+  ASKED: pi*(14/2)^2.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB57
+  ASKED: the integral of |2*x - 2| dx from 0 to 3.
+  Sanity bound: The answer must be nonnegative.
+
+Question TB58
+  Note: 4n^2 - 20n + 27 grows without bound away from the range taken
+  Unknown: n is a whole number from -1000 to 1000.
+  Let m be the smallest possible value of 4*n^2 - 20*n + 27.
+  ASKED: m.
+
+Question TB59
+  ASKED: 5 + 12*4.
+
+Question TB60
+  Reading chosen: a loop may be rotated; whether turning it over also gives the same arrangement is unclear
+  Let L be the list of p for p in all arrangements of the whole numbers from 1 to 4, where p[1st] equals 1.
+  Reading A only - ASKED: the number of items in L.
+  Reading B only - ASKED: the number of choices p for p in L, where p[2nd] is less than p[4th].
+  Sanity bound: The answer must be a whole number.
+  Sanity bound: The answer must be nonnegative.
+

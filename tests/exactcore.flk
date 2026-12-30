@@ -1,0 +1,437 @@
+# Operators of the exact core (quod/exactcore). The values are worked out by hand.
+
+f(x) := x^3 - 3x + 1
+shifted(k) := countroots(x^2 - k, x)
+
+# --- counting
+question ec1
+answer [countroots(x^3 - x, x), countroots(x^3 - x, x, 0, 1), countroots(x^2 + 1, x), countroots(5x - 1, x, 1, 2)]
+end
+
+question ec2
+note a double root counts once, or twice with multiplicity
+answer [countroots((x - 1)^2*(x + 2), x), countroots_mult((x - 1)^2*(x + 2), x), countroots_mult((x - 1)^2*(x + 2), x, 0, 1)]
+end
+
+question ec3
+note both ends belong to the interval; -inf and inf are allowed
+answer [countroots(x^2 - 2, x, 0, inf), countroots(x^2 - 2, x, -inf, -2), countroots(x/3 - 1/7, x, 3/7, 0.5)]
+end
+
+question ec4
+note two pairs of roots 7*10^-16 apart
+answer countroots((x^2 - 2)^2 - 1/10^30, x)
+end
+
+question ec5
+note a determinant, a defined function, its derivative, a named expression
+g := x^2 - 5
+answer [countroots(det([[x, 1, 0], [1, x, 1], [0, 1, x]]), x), countroots(f(x), x), countroots(f'(x), x, 0, 2), countroots(g*x, x)]
+end
+
+question ec6
+answer countroots(sum(x^k for k in 0..6), x)
+end
+
+question ec7
+note the bound name may also be an unknown or a parameter
+var x in [0, 5]
+given 2x = 6
+find v = value x
+answer [v, countroots(x^2 - 1, x), shifted(-1), shifted(0), shifted(4)]
+end
+
+question ec8
+var k in 1..10
+given countroots(x^2 - 4x + k, x) = 2
+find c = count k
+answer c
+end
+
+question ec9
+note beside an irrational number the count is still exact
+answer countroots(x^2 - 1/3, x)*sqrt(2)
+end
+
+question ec10
+answer unitcircle(z^10 + z^9 - z^7 - z^6 - z^5 - z^4 - z^3 + z + 1, z)
+end
+
+question ec11
+answer unitcircle(2z^2 + 2z + 2, z)
+end
+
+question ec13
+answer unitcircle(z^3*(z - 2), z)
+end
+
+question ec14
+answer unitcircle((z^2 + 1)^2, z)
+end
+
+question ec12
+answer [boxroots(z^2 + 1, z, -1, 1, 0, 2), boxroots((z^2 + 1)^2, z, -1, 1, 0, 2), boxroots(z^3 - 1, z, -1, 2, -1/2, 1/2)]
+end
+
+# --- refused: no answer
+question ec20
+note every number is a root
+answer countroots(x - x, x)
+end
+
+question ec21
+answer countroots(x^2 - 1, x, 2, 1)
+end
+
+question ec22
+note a root on an edge of the box
+answer boxroots(z^2 + 1, z, -1, 1, 1, 2)
+end
+
+question ec23
+note k is still a range
+var k in [0, 10]
+given countroots(x^2 - 4x + k, x) = 2
+find m = max k
+answer m
+end
+
+question ec24
+note a nonzero constant has no real root, and its certificate replays (X06 of the audit at 81321db)
+answer countroots(5, x)
+end
+
+# --- errors: the call makes no sense
+question ec30
+answer countroots(x^2 - pi, x)
+end
+
+question ec31
+answer countroots(sin(x), x)
+end
+
+question ec32
+answer countroots(1/x - 2, x)
+end
+
+question ec33
+note on the unit circle z*conj(z) = 1, but conj(z) is no polynomial in z
+answer unitcircle(z*conj(z) - 1, z)
+end
+
+question ec34
+answer countroots(cases(x > 0, x - 1, x + 1), x)
+end
+
+question ec35
+answer countroots(x^2 + i, x)
+end
+
+question ec36
+answer countroots(x^2 - 2, x, 0, sqrt(2))
+end
+
+question ec37
+answer countroots(x^2 - 2, x, inf, 3)
+end
+
+question ec38
+answer boxroots(z^2 + 1, z, 1, -1, 0, 2)
+end
+
+question ec39
+answer countroots(abs(x) - 1, x)
+end
+
+question ec40
+answer countroots(max(x, 1), x)
+end
+
+question ec41
+answer countroots(limit(x*t/t, t, 0), x)
+end
+
+question ec42
+answer unitcircle(re(z) - 1, z)
+end
+
+question ec43
+answer countroots(sum(x for k in 1..3 if x != 1) - 3, x)
+end
+
+question ec44
+note the bound name is not the solved unknown x
+var x in [1, 4]
+given x^2 = 4
+find v = value x
+answer countroots(y^2 - v, y)
+end
+
+# --- the roots themselves
+question ec50
+answer realroots((x - 1/3)*(x + 2)*(x + 2), x)
+end
+
+question ec51
+answer realroots(x^3 - 2x, x)
+end
+
+question ec52
+answer maxrealroot(x^3 - 2x - 5, x)
+end
+
+question ec53
+answer [len(complexroots(z^5 - z - 1, z)), len(complexroots((z - 1)^2*(z^2 + 1), z)), len(realroots(x^3 - 2x, x))]
+end
+
+question ec54
+note the parts of 1 + 2i and 1 - 2i; the numbers must enclose the root, not name the centre of a disc
+answer [max(r[0] for r in complexroots(z^2 - 2z + 5, z)), max(r[1] for r in complexroots(z^2 - 2z + 5, z))]
+end
+
+question ec55
+note the width asked for
+r := realroots(x^2 - 2, x, 1/10^9)
+answer r[1]^2
+end
+
+question ec56
+note |z|^2 of the roots of z^2 + z + 3 is 3
+answer list(r[0]^2 + r[1]^2 for r in complexroots(z^2 + z + 3, z, 1/10^12))
+end
+
+question ec60
+answer maxrealroot(x^2 + 1, x)
+end
+
+question ec61
+note a number here carries about 16 digits
+answer realroots(x^2 - 2, x, 1/10^30)
+end
+
+question ec62
+answer realroots(x^2 - 2, x, 0)
+end
+
+# --- Mahler measure and cyclotomic factors
+question ec70
+answer mahler(z^10 + z^9 - z^7 - z^6 - z^5 - z^4 - z^3 + z + 1, z)
+end
+
+question ec71
+note exact: 2 times a cyclotomic polynomial; |c| = 3/2; (z - 1/2) has measure 1
+answer [mahler(2z^2 + 2z + 2, z), mahler(3/2*z^2, z)]
+end
+
+question ec72
+answer [mahler(z - 1/2, z), mahler(3z - 6, z, 1/10^9), mahler((z - 2)^2*(z - 3), z)]
+end
+
+question ec73
+note z*(z - 2)*Phi_4*Phi_1^2: the factors as [n, multiplicity], the power of z, what is left
+c := cyclotomic(z*(z - 2)*(z^2 + 1)*(z - 1)^2, z)
+answer [c[0][0][0], c[0][0][1], c[0][1][0], c[0][1][1], c[1], c[2][0], c[2][1]]
+end
+
+question ec74
+note z^2 + 3z + 1 = z*(t + 3), z^4 + 1 = z^2*(t^2 - 2) with t = z + 1/z
+answer tracepoly(z^4 + 1, z)
+end
+
+question ec75
+answer powersums(x^2 - x - 1, x, 4)
+end
+
+question ec76
+answer [classify(x^2 - x - 1, x)[1], classify(z^10 + z^9 - z^7 - z^6 - z^5 - z^4 - z^3 + z + 1, z)[1]]
+end
+
+question ec77
+answer [classify(x^2 - x - 1, x)[0] = "PISOT", classify(z^10 + z^9 - z^7 - z^6 - z^5 - z^4 - z^3 + z + 1, z)[0] = "SALEM", classify(z^2 + z + 1, z)[0] = "CYCLOTOMIC", classify(z^2 - 5, z)[0] = "NEITHER"]
+end
+
+question ec80
+answer mahler(z - z, z)
+end
+
+question ec81
+answer tracepoly(z^2 + 2z + 3, z)
+end
+
+question ec82
+answer classify(2z^2 - 5z + 1, z)
+end
+
+question ec83
+answer mahler(z - 2, z, 0)
+end
+
+question ec84
+note a function of the same name in the question goes first
+classify(x) := x + 1
+answer classify(2)
+end
+
+# --- certified infinite sums, and the search for Salem numbers (core 203a6d4)
+question ec90
+note 1/0! + 1/1! + ... = e
+answer series(1/fact(k), k, 0)
+end
+
+question ec91
+note pi^2/6, and 1 - 1/3 + 1/5 - ... = pi/4; the variable may have any name
+f(n) := (-1)^n/(2n + 1)
+answer [series(1/m^2, m, 1), series(f(j), j, 0)]
+end
+
+question ec92
+note -zeta'(2) = 0.93754825431584; and e/2. Sums with ln(k) converge slowly: a width is given
+answer [series(ln(k)/k^2, k, 1, 1/10^6), series(1/(2*fact(k)), k, 0)]
+end
+
+question ec93
+note an irrational constant in front: ln(2)/2^k
+answer series(ln(2)/2^k, k, 0)
+end
+
+question ec94
+note a parameter with an exact value: 1/(k(k + 1)) from 1
+a := 1
+answer series(1/(k*(k + a)), k, a)
+end
+
+question ec100
+note the harmonic series diverges
+answer series(1/k, k, 1)
+end
+
+question ec101
+note k/k has no value at k = 0. The core up to 203a6d4 cancelled it and said 2
+answer series((k/k)/2^k, k, 0)
+end
+
+question ec102
+note the poles at k = 1 cancel on paper only
+answer series(1/(k - 1) - 1/(k - 1) + 1/2^k, k, 0)
+end
+
+question ec103
+note (-2)! has no value
+answer series(fact(k - 2)/fact(k - 2)/2^k, k, 0)
+end
+
+question ec104
+note ln(0) has no value
+answer series(ln(k) - ln(k) + 1/2^k, k, 0)
+end
+
+question ec105
+note ln(1) = 0 stands in a denominator
+answer series(ln(k)/ln(k)/2^k, k, 1)
+end
+
+question ec106
+note a pole far out, at k = 1000
+answer series((k - 1000)/(k - 1000)/2^k, k, 0)
+end
+
+question ec107
+note a negative power is a division too
+answer series((k - 3)^(-1)*(k - 3)/2^k, k, 0)
+end
+
+question ec108
+note a function that the core does not know
+answer series(sin(k)/2^k, k, 0)
+end
+
+question ec109
+note the terms do not tend to 0
+answer series((-1)^k, k, 0)
+end
+
+question ec110
+note the width must be positive
+answer series(1/2^k, k, 0, 0)
+end
+
+question ec116
+note -5/16, 3/2 - 2*3/4 = 0, 12/5 + 4/25
+answer [series(-k/5^k, k, 0), series((1 - 2k)/3^k, k, 0), series((-1)^k*(3 - k)/4^k, k, 0)]
+end
+
+question ec117
+note a pole of multiplicity 0 is still a pole: (1/k)^0 at 0
+answer series((1/k)^0/2^k, k, 0)
+end
+
+question ec118
+note 0 times a term without a value
+answer series(0*(1/(k - 2)) + 1/2^k, k, 0)
+end
+
+question ec119
+note 1/(1/(k - 5)) has no value at 5
+answer series(1/(1/(k - 5))/2^k, k, 0)
+end
+
+question ec120
+note a constant part without a value
+answer series((1/(1 - 1))*0 + 1/2^k, k, 0)
+end
+
+question ec121
+note the pole lies before the start: 1/2^k from 3 is 1/4
+answer series((k - 2)/(k - 2)/2^k, k, 3)
+end
+
+question ec122
+note Cauchy's bound as a corner: coeffs of a polynomial with rational coefficients are exact
+P(z) := z^3 - 1
+B := 1 + max(abs(c) for c in coeffs(P(z), z, 3))
+answer [B, boxroots(P(z), z, 0, B, -B, B)]
+end
+
+question ec123
+note fractions stay fractions, and coefficients over the degree are 0
+answer [countroots(x^2 - 1, x, coeffs((z - 1/3)^2, z, 4)[1], 1 + coeffs((z - 1/3)^2, z, 4)[4]), coeffs(z - 5, z, 1)[1]]
+end
+
+question ec124
+note the degree is over the one asked for
+answer coeffs(z^3, z, 2)
+end
+
+question ec125
+note coefficients that are not rational: as before, by interpolation
+answer coeffs(sqrt(2)*z, z, 1)
+end
+
+question ec126
+note the name is used elsewhere first, where its value is an enclosure
+c := coeffs(3z^2 - 2, z, 2)
+answer [c[2], countroots(x^2 - 4, x, 0, c[2])]
+end
+
+# ec130-ec134: a rational root is shown as an enclosure, but compared by its exact value (final blind test, refusal 2).
+question ec130
+answer any(9 = k for k in realroots(k^2 - 10k + 9, k))
+end
+
+question ec131
+answer [r = 1/3 for r in realroots((3k - 1)*(k^2 - 2), k)]
+end
+
+question ec132
+answer maxrealroot(k^2 - 10k + 9, k) = 9
+end
+
+question ec133
+note both roots lie 10^-30 beside 3, and 3 is no root: never true
+answer any(r = 3 for r in realroots(10^60*(k - 3)^2 - 1, k))
+end
+
+question ec134
+note a double root 5/7 and the root -2
+answer realroots((7k - 5)^2*(k + 2), k) = [-2, 5/7]
+end

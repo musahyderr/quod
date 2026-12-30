@@ -1,0 +1,211 @@
+Q01  ≈ 52
+    Proved to 6 decimal places
+
+Q02  [-1/4, 0]
+    Proved exactly
+    Independently confirmed
+
+Q03  1225
+    Proved by checking every case
+    Depends on convention C29
+
+Q04  5/12
+    Proved by checking every case
+    Independently confirmed
+
+Q05  144
+    Proved by checking every case
+    Independently confirmed
+
+Q06  ≈ 1.75
+    Numerically tested, not proved
+
+Q07  11/13 + 23/13 i
+    Proved exactly
+
+Q08  [2.00000000642 (+/- 7.2e-8)]
+    Numerically tested, not proved
+
+Q09  910
+    Proved by checking every case
+    Independently confirmed
+
+Q10  [0.666666666657 (+/- 3.0e-11), 4.00000000003 (+/- 5.7e-11)]
+    Proved within the bounds shown
+
+Q11  60
+    Proved exactly
+    Independently confirmed
+
+Q12  11.0
+    Proved
+    Independently confirmed
+
+Q13  0 + -128 i
+    Proved exactly
+
+Q14  []
+    Numerically tested, not proved
+
+Q15  ≈ 6
+    Proved to 8 decimal places
+
+Q16  5/8
+    Proved by checking every case
+    Independently confirmed
+
+Q17  ≈ 2
+    Proved to 3 decimal places
+    Independently confirmed
+
+Q18  31
+    Proved by checking every case
+    Independently confirmed
+
+Q19  [-2, 3]
+    Proved exactly
+
+Q20  900
+    Proved by checking every case
+    Independently confirmed
+
+Q21  -7
+    Proved exactly
+    Independently confirmed
+
+Q22  ≈ 0.15342641
+    Proved to 8 decimal places
+    Independently confirmed
+
+Q23  985
+    Proved exactly
+    Independently confirmed
+    Depends on convention C29
+
+Q24  75
+    Proved exactly
+    Independently confirmed
+
+Q25  7
+    Proved exactly
+    Independently confirmed
+
+Q26  -6
+    Proved exactly
+
+Q27  90
+    Proved by checking every case
+    Independently confirmed
+
+Q28  [7.99989064444 (+/- 1.1e-4), false]
+    Proved within the bounds shown
+
+Q29  19/5
+    Proved by checking every case
+    Independently confirmed
+
+Q30  3.00000000032 (+/- 1.2e-9) + -4.00000000118 (+/- 5.3e-9) i
+    Numerically tested, not proved
+
+Q31  40
+    Proved exactly
+
+Q32  36
+    Proved by checking every case
+    Independently confirmed
+
+Q33  No solution
+    The conditions cannot all hold at once.
+    Proved
+    Independently confirmed
+
+Q34  ≈ 9.8994949
+    Proved to 7 decimal places
+
+Q35  ≈ -4.5
+    Numerically tested, not proved
+
+Q36  504.0
+    Proved
+    Independently confirmed
+
+Q37  ≈ 0.4375
+    Proved to 10 decimal places
+
+Q38  [0.999999999956 (+/- 7.4e-11), 3.00000000007 (+/- 1.1e-10)]
+    Proved within the bounds shown
+
+Q39  No solution
+    The conditions cannot all hold at once.
+    Proved
+
+Q40  0.999999999767 (+/- 7.0e-10) + 1.73205080722 (+/- 7.1e-10) i
+    Numerically tested, not proved
+
+Q41  3
+    Proved exactly
+    Independently confirmed
+
+Q42  ≈ 162
+    Proved to 9 decimal places
+
+Q43  [2.70156211795 (+/- 1.0e-9)]
+    Numerically tested, not proved
+
+Q44  24
+    Proved by checking every case
+    Independently confirmed
+
+Q45  [-3.0, 4.0]
+    Proved
+
+Q46  55/252
+    Proved by checking every case
+    Independently confirmed
+
+Q47  Could not establish an answer
+    The search limit was reached before every case was settled.
+
+Q48  ≈ 0.75
+    Proved to 12 decimal places
+
+Q49  [1.99999999999 (+/- 2.5e-11), 7.00000000005 (+/- 6.7e-11)]
+    Proved within the bounds shown
+
+Q50  129
+    Proved exactly
+    Independently confirmed
+
+Q51  ≈ 20.8
+    Proved to 1 decimal places
+
+Q52  6
+    Proved by checking every case
+    Independently confirmed
+
+Q53  ≈ 1.3944487245
+    Proved to 10 decimal places
+
+Q54  6
+    Proved exactly
+
+Q55  ≈ 3.7777778
+    Numerically tested, not proved
+
+Q56  Could not establish an answer
+    Could not show that a least value is reached.
+
+Q57  [0, 1]
+    Proved exactly
+
+Q58  41.0
+    Proved
+    Independently confirmed
+
+Q59  -210
+    Proved by checking every case
+    Independently confirmed
+
+Q60  ≈ 2.17944947177
+    Proved to 11 decimal places
+

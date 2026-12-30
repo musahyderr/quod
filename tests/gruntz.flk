@@ -1,0 +1,122 @@
+# Limits of exp-log functions (quod/gruntz.py). The values are worked out by hand; gz5 to gz10 follow the style of Gruntz's
+# thesis (1996), chapter 8: cancellations between functions of different growth.
+
+question gz1
+note any power of ln x loses against any power of x
+answer [limit(ln(x)^10/x^(1/100), x, inf), limit(x^(1/x), x, inf), limit(x^3/exp(x/50), x, inf)]
+end
+
+question gz2
+note ln(cosh x) = x - ln 2 + ln(1 + e^(-2x))
+answer [limit(x - ln(cosh(x)), x, inf), limit(sinh(x)/cosh(x), x, -inf)]
+end
+
+question gz3
+note no finite limit: refused, as for every infinite limit
+answer limit(exp(exp(x))/exp(x^2), x, inf)
+end
+
+question gz4
+note from the right and at a finite point: x^x -> 1, x ln x -> 0, 1/x - 1/(e^x - 1) -> 1/2
+answer [limit(x^x, x, 0, 1), limit(x*ln(x)^7, x, 0, 1), limit(1/x - 1/(exp(x) - 1), x, 0)]
+end
+
+question gz5
+note e^x (e^(1/x - e^-x) - e^(1/x)) = e^(1/x) e^x (e^(-e^-x) - 1) -> -1
+answer limit(exp(x)*(exp(1/x - exp(-x)) - exp(1/x)), x, inf)
+end
+
+question gz6
+note the same with +e^-x and two far smaller terms -> 1
+answer limit(exp(x)*(exp(1/x + exp(-x) + exp(-x^2)) - exp(1/x - exp(-exp(x)))), x, inf)
+end
+
+question gz7
+note the larger base wins, with an irrational ratio of the logarithms: 5
+answer limit((3^x + 5^x)^(1/x), x, inf)
+end
+
+question gz8
+note numerator ln ln(x^(ln ln x)) ~ ln ln x, denominator ln ln ln(e^x) ~ ln ln x: 1
+answer limit(ln(ln(x + exp(ln(x)*ln(ln(x)))))/ln(ln(ln(exp(x) + x + ln(x)))), x, inf)
+end
+
+question gz9
+note x ln 2 / ln 3 apart: 2^x/3^x -> 0; sqrt(ln x + 1) - sqrt(ln x) -> 0; (1 + 1/ln x)^(ln x) -> e
+answer [limit(2^x/3^x, x, inf), limit(sqrt(ln(x) + 1) - sqrt(ln(x)), x, inf), limit((1 + 1/ln(x))^ln(x), x, inf) - e]
+end
+
+question gz10
+note sqrt(2) sqrt(3) - sqrt(6) is seen to be 0
+answer limit(x*(sqrt(2)*sqrt(3) - sqrt(6)) + 1/x, x, inf)
+end
+
+question gz11
+note this constant is 0 too, but only by denesting: refused, never inf
+answer limit(x*(sqrt(5 + 2*sqrt(6)) - sqrt(2) - sqrt(3)), x, inf)
+end
+
+question gz12
+note 0 from the left, infinite from the right: no limit
+answer limit(exp(1/x), x, 0)
+end
+
+question gz13
+note not real for large x
+answer limit(ln(5 - x), x, inf)
+end
+
+question gz14
+note no limit: oscillation
+answer limit(sin(x), x, inf)
+end
+
+question gz15
+note a negative base of an odd root, and |x| at -inf: -1, 1
+answer [limit(cbrt(1 - x^3)/x, x, inf), limit(abs(x)/sqrt(x^2 + ln(-x)), x, -inf)]
+end
+
+question gz16
+note an enclosure of 0 at the smallest machine numbers is shown as 0 with its bar, not by its midpoint
+answer limit(exp(1/x), x, 0, -1)
+end
+
+question gz17
+note 1^inf with a base that is 1 only by an identity in e: f - 1 = (e/(1 - e))/(1 + x), so e^(e/(1 - e)) and e^(2e/(1 - e))
+answer [limit(((e/(1 - e))*(1/e - x/(1 + x)))^x, x, inf) - exp(e/(1 - e)), limit(((e/(1 - e))*(1/e - x/(2 + x)))^x, x, inf) - exp(2e/(1 - e))]
+end
+
+question gz18
+note 1^inf at a finite point: (sin x - x)/x^3 -> -1/6
+answer limit((sin(x)/x)^(1/x^2), x, 0) - exp(-1/6)
+end
+
+question gz19
+note 1^inf form but g*(f - 1) = sin x has no limit
+answer limit((1 + sin(x)/x)^x, x, inf)
+end
+
+question gz20
+note not 1^inf: the base has no limit
+answer limit((2 + sin(x))^x, x, inf)
+end
+
+question gz21
+note g*(f - 1) = 1/x: 0 from the left, infinite from the right
+answer limit((1 + x)^(1/x^2), x, 0)
+end
+
+question gz22
+note the cancelling roots are not real for large x
+answer limit(((e/(1 - e))*(1/e - x/(1 + x)) + sqrt(-x) - sqrt(-x))^x, x, inf)
+end
+
+question gz23
+note grows without bound: refused, never the answer inf
+answer limit(((e/(1 - e))*(1/e - x/(1 + x)) + 1/1000)^x, x, inf)
+end
+
+question gz24
+note 1^inf where g is infinite because a trigonometric denominator is exactly 0: e^2
+answer limit((1 + x^2)^(1/(1 - cos(x))), x, 0) - exp(2)
+end
