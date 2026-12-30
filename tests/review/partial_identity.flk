@@ -1,0 +1,11 @@
+question R04
+answer identity(cases(0/(x-x) = 0, 1, 2), 1, x)
+end
+
+question R10
+answer identity(cases(0/x=0,1,2),1,x)
+end
+
+question R14
+answer identity(cases(x^2+1>0,1,2),1,x)
+end

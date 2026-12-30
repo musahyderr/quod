@@ -914,6 +914,9 @@ def decided(dom, c):
     if c[0] != 'cmp' or len(c[1]) != 1:
         return None
     op, (u, v) = c[1][0], c[2]
+    # Folding 0/x to 0 must not discard the point x = 0.
+    dom.defined(u)
+    dom.defined(v)
     d = symdiff.fold(('bin', '-', u, v))
     if d == N(0):
         s, zero = 0, True
@@ -941,18 +944,18 @@ def cases_on(dom, e):
         return [cases_on(dom, q) for q in e]
     if not isinstance(e, tuple) or not e:
         return e
-    e = tuple(cases_on(dom, q) for q in e)
     if e[0] == 'call' and e[1] == 'cases':
         a = e[2]
         for k in range(0, len(a) - 1, 2):
-            r = decided(dom, a[k])
+            r = decided(dom, cases_on(dom, a[k]))
             if r is None:
                 return e
             if r:
-                return a[k + 1]
+                return cases_on(dom, a[k + 1])
         if len(a) % 2:
-            return a[-1]
-    return e
+            return cases_on(dom, a[-1])
+        return e
+    return tuple(cases_on(dom, q) for q in e)
 
 
 def constant_near(ev, expr, x, a, sides, env):

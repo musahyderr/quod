@@ -1,0 +1,22 @@
+# Pending decisions on partial expressions
+
+## Conditions in cases
+
+The provisional rule for the identity proof and its local constant check follows
+the evaluator's ordered branches. Require a value throughout the proof range
+for each comparison operand used to select a branch. If the proof cannot
+establish that, decline the simplification. Do not inspect a branch that a
+previous condition excludes everywhere. An open endpoint lies outside the range.
+
+For example, `cases(0/x=0,1,2)` cannot be replaced by 1 on the whole real
+line. It can on (0,1). A nested case inside a branch never taken is harmless.
+
+Other choices would require all branches to be defined, even unreachable ones,
+or explicitly restrict equality to the common domain. The latter would need
+to display excluded points and handle an empty domain. Treating an undefined
+condition as false would silently select the default value.
+
+Please confirm ordered selection. This patch leaves general Boolean evaluation
+unchanged. For compound guards the proof checks both simple comparisons before
+combining their truth values. A future short-circuit rule would need to show
+where the second comparison is actually reached.
