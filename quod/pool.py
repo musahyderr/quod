@@ -203,7 +203,7 @@ class Worker:
             return lost('TIMEOUT', 'stopped from outside after %g s: the engine did not stop by itself' % hard)
         if r is None:
             why = self.end()
-            if why.startswith('MemoryError'):
+            if why.startswith('MemoryError') or self.job.over:  # over: the macOS watchdog ended it
                 return lost('OUT_OF_MEMORY', 'needed more than %d MB' % self.memory_mb)
             return lost('CRASHED', 'process died with exit code 0x%X: %s' % (self.p.returncode & 0xFFFFFFFF, why[:200]))
         return Done(r['row'], set(r['used']), self.p.pid, r['late']), not r['retire']

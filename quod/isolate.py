@@ -80,7 +80,7 @@ def run_one(path, k, q, engine, worker, hard, memory_mb):
         if 'engine fault: MemoryError' not in r.get('detail', ''):
             return r
         why = ['MemoryError']
-    if why[0].startswith('MemoryError'):
+    if why[0].startswith('MemoryError') or job.over:  # over: the macOS watchdog ended it
         return lost('OUT_OF_MEMORY', 'needed more than %d MB' % memory_mb)
     return lost('CRASHED', 'process died with exit code 0x%X: %s' % (p.returncode & 0xFFFFFFFF, why[0][:200]))
 
