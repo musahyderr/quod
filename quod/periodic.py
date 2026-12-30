@@ -129,7 +129,7 @@ def simplify(t, m):
 
 
 def split(e, k, a):
-    """(body in k, start 0) equal to the sum of e over k >= a, or None."""
+    """Residue subsequences starting at 0. Prove absolute convergence separately."""
     try:
         e2 = expand(e)
         found = []
@@ -140,11 +140,11 @@ def split(e, k, a):
         for s in found:
             period = period * s.denominator // math.gcd(period, s.denominator)
             need(period <= LIMIT)
-        out = None
+        out = []
         for r in range(period):
             at = ('bin', '+', ('num', Fraction(a + r)), ('bin', '*', ('num', Fraction(period)), ('name', k)))
             term = simplify(replace(e2, k, at), k)
-            out = term if out is None else ('bin', '+', out, term)
+            out.append(term)
         return out
     except Outside:
         return None

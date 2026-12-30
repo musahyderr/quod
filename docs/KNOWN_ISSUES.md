@@ -14,7 +14,8 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Decimal display of algebraic roots | `x^3 = 2`: the printed error bar can miss the root | fixed in the next release |
 | Area of a region | a very thin strip in a huge box gets a large area | fixed in the next release |
 | Area with an undefined coefficient | the undefined part is dropped | fixed in the next release |
-| Infinite sums | a divergent series can get a finite sum after regrouping; an undefined term can be hidden | open |
+| Periodic infinite sums | divergent residue classes could cancel before the convergence check | fixed after v1.0.3 |
+| Infinite sums | an undefined term can be hidden | open |
 | Undefined parts of an expression | an integral, identity, derivative or condition can ignore a point with no value | open |
 | Poles | elimination or composition can remove a pole; a minimum can be placed at a pole | open |
 | Periodic shortcuts | `floor`, `cases`, `sgn` can give a false period, so a maximum is missed | open |

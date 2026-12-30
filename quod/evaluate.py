@@ -2076,8 +2076,13 @@ class Ev:
                 if e2 is None:
                     raise Inexact('suminf')
                 try:
-                    v = converge.closed(converge.terms(self, e2, args[1][1], env), 0, converge.wide(self, e2, env))
-                except (converge.Unknown, OverflowError):
+                    v = Fraction(0)
+                    for term in e2:
+                        part = converge.closed(converge.terms(self, term, args[1][1], env), 0, False)
+                        if not isinstance(part, Fraction):
+                            raise Inexact('suminf')
+                        v += part
+                except (converge.Unknown, OverflowError, EmptyDomain):
                     raise Inexact('suminf')
             if not isinstance(v, Fraction):
                 raise Inexact('suminf')
