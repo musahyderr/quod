@@ -3,6 +3,20 @@
 Quod continues a private development line whose language versions are listed here. Detailed notes for each
 version are in [`docs/releases/`](docs/releases/).
 
+## 1.0.3
+Quod is now labelled **beta**. An outside review of v1.0.2 found answers marked as proved that are wrong; they
+are listed in [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md). **Versions 1.0.0 to 1.0.2 give the wrong answers
+fixed below, with proof labels.** The README no longer says Quod never guesses, and it now separates answers that
+carry a proof claim from those only tested.
+- Fixed: `x^2 = 10^40` was answered "no solution", proved. A range beyond the search that could not be ruled out
+  now gives a refusal (ledger 12, 13).
+- Fixed: the printed error bar of an algebraic root of degree 3 or more, such as `x^3 = 2`, could miss the root,
+  while marked EXACT and independently confirmed. The radius is now measured from the printed centre and rounded
+  up (ledger 14).
+- Fixed: `area2` could give a large area for a thin strip, drop an undefined coefficient, or accept reversed
+  bounds or one name for both coordinates (ledger 15). A recurrence undefined at its first step is refused.
+- macOS: a memory watchdog for worker processes. CI now runs the tests on macOS, Linux and Windows.
+
 ## 1.0.2
 - Tested on Linux (Ubuntu 24.04): the full test suite passes, with the same soundness result as on Windows
   (311 right, 234 refused, 0 wrong of 545), and the C++ second checker builds natively.

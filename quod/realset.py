@@ -178,11 +178,30 @@ def between(u, v):
     return (_hi(u) + _lo(v)) / 2
 
 
+def _up(d):
+    """A two-digit decimal at least d > 0, as '3.4e-13'; Fraction(result) >= d exactly."""
+    e = len(str(d.numerator // d.denominator)) - 1 if d >= 1 else -len(str(d.denominator // d.numerator))
+    while Fraction(10) ** e > d:
+        e -= 1
+    while Fraction(10) ** (e + 1) <= d:
+        e += 1
+    m = -(-d * Fraction(10) ** (1 - e) // 1)  # ceil: 10 <= m <= 100
+    if m == 100:
+        m, e = 10, e + 1
+    return '%d.%de%+03d' % (m // 10, m % 10, e)
+
+
 def _decimal(u):
+    # The printed centre is rounded, so the radius is measured from that printed number to both ends of the
+    # isolating interval, exactly, and rounded up (review of c991dec, T11: the old radius missed the root).
     while u.width() > Fraction(1, 10 ** 12) * max(1, abs(u.lo)):
         u.refine()
-    mid, rad = (u.lo + u.hi) / 2, (u.hi - u.lo) / 2
-    return '%.12g (+/- %.1e)' % (float(mid), float(rad) * 1.01)
+    shown = '%.12g' % float((u.lo + u.hi) / 2)
+    c = Fraction(shown)
+    d = max(u.hi - c, c - u.lo)
+    if d <= 0:
+        return shown
+    return '%s (+/- %s)' % (shown, _up(d))
 
 
 def text(u):

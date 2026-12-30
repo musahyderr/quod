@@ -2397,8 +2397,39 @@ class Ev:
         cond, xn, yn = args[0], args[1][1], args[4][1]
         a, b = I.of(self.ev(args[2], env)), I.of(self.ev(args[3], env))
         c, d = I.of(self.ev(args[5], env)), I.of(self.ev(args[6], env))
+        if xn == yn:
+            raise FlkError('area2 needs two distinct coordinates')
+        if not all(math.isfinite(v.lo) and math.isfinite(v.hi) for v in (a, b, c, d)):
+            raise Inconclusive('area2 needs finite bounds')
+        if a.hi > b.lo or c.hi > d.lo:
+            raise Inconclusive('area2 needs proved ordered endpoints')
         from . import sections
         full = symdiff.inline(cond, self.defs, self.lets)
+        # Never drop a constant with no finite real value while extracting coefficients.
+        def check_constants(e):
+            if e[0] in ('and', 'or', 'not'):
+                for t in e[1:]:
+                    check_constants(t)
+            elif e[0] == 'cmp':
+                for t in e[2]:
+                    check_constants(t)
+            elif not (symdiff.free_in(e, xn) or symdiff.free_in(e, yn)):
+                v = I.of(creal(self.ev(e, env)))
+                if not (math.isfinite(v.lo) and math.isfinite(v.hi)):
+                    raise Inconclusive('area2 needs finite real coefficients')
+            elif e[0] == 'bin':
+                check_constants(e[2])
+                check_constants(e[3])
+                if e[1] == '/' and not (symdiff.free_in(e[3], xn) or symdiff.free_in(e[3], yn)):
+                    v = I.of(creal(self.ev(e[3], env)))
+                    if v.lo <= 0 <= v.hi:
+                        raise Inconclusive('area2 denominator may vanish')
+            elif e[0] == 'neg':
+                check_constants(e[1])
+            elif e[0] == 'call':
+                for t in e[2]:
+                    check_constants(t)
+        check_constants(full)
         for one, other in (((xn, a, b), (yn, c, d)), ((yn, c, d), (xn, a, b))):
             if a.hi < b.lo and c.hi < d.lo and all(math.isfinite(v.lo) and math.isfinite(v.hi) for v in (a, b, c, d)):
                 try:
@@ -2409,8 +2440,11 @@ class Ev:
                     continue
                 self.flags.add('BOUNDED')
                 return v
-        boxes = [(a.lo, b.hi, c.lo, d.hi)]
-        inner, undecided = I(0.0), []
+        # Count only the common rectangle. The rest contributes at most the fringe area.
+        boxes = [(a.hi, b.lo, c.hi, d.lo)] if a.hi < b.lo and c.hi < d.lo else []
+        outer = (I(b.hi) - I(a.lo)) * (I(d.hi) - I(c.lo))
+        core = (I(b.lo) - I(a.hi)) * (I(d.lo) - I(c.hi))
+        inner, undecided = I(0.0), [I(0.0, max(0.0, (outer - core).hi))]
         budget = 400000
         target = 2e-3 * (b.hi - a.lo) * (d.hi - c.lo)
         roots = {}
@@ -2424,7 +2458,10 @@ class Ev:
                 v = holds(c[2], here)
                 return v if v is (c[0] == 'or') else None if None in (u, v) else v
             if c[0] != 'cmp':
-                return self.ev(c, here)
+                r = self.ev(c, here)
+                if r is not True and r is not False and r is not None:
+                    raise FlkError('area2 needs a Boolean condition')
+                return r
             if id(c) not in roots:
                 full = symdiff.inline(c, self.defs, self.lets)
                 roots[id(c)] = [u for n in (xn, yn) for k, us in enumerate(symdiff.breaks(full, n)) if k in (0, 4) for u in us]

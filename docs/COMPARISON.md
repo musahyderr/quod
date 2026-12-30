@@ -14,7 +14,7 @@ revealed after all verdicts were committed.
 
 | Test of the engine alone | Result |
 |---|---|
-| Soundness probes (`bench/soundness.flk`), 545 traps written to make an engine wrong | **0 wrong**; 311 of 343 answerable proved; all 202 unanswerable refused; 32 answerable refused (gaps) |
+| Soundness probes (`bench/soundness.flk`), 545 traps written to make an engine wrong | 0 scored wrong; 311 of 343 answerable scored right (only about 188 with a proof claim; the scorer is being made stricter, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)); all 202 unanswerable refused; 32 answerable refused (gaps) |
 | Translator test T1 (`bench/translator_t1`), 60 questions, blind | 57 right, 2 wrong, 1 refused (after general fixes, not blind: 57 / 1 / 2) |
 | Translator test T2 (`bench/translator_t2`), 60 questions, blind | 58 right, **0 wrong**, 2 refused; 13 of 15 traps caught |
 

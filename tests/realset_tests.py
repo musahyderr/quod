@@ -2,7 +2,7 @@
 and, or, not. Every endpoint is an exact real algebraic number (isolated by Sturm sequences); a point where a
 condition has no value (a zero denominator) is not in the set. Anything else is refused, never approximated.
 (Translator tests T1 and T2: the solution set of an inequality had to be stated by hand as [min x, max x].)"""
-import os, sys, random
+import os, re, sys, random
 from fractions import Fraction
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from quod import program
@@ -45,6 +45,17 @@ for body, dom, want in exact:
 r = run('given x^3 - 2 < 0')
 report(r['status'] == 'ANSWERED' and r['answer'].startswith('x < 1.25992104989') and r['level'] == 'EXACT' and r.get('confirmed') == 'independent',
        'cubic endpoint shown as a proved enclosure', (r['status'], r['answer'], r['level']))
+
+# T11 (review of c991dec): every printed "m (+/- r)" must enclose its root; f changes sign across [m-r, m+r]
+def encloses(answer, f):
+    hits = re.findall(r'([-0-9.e+]+) \(\+/- ([0-9.e+-]+)\)', answer)
+    return bool(hits) and all(f(Fraction(m) - Fraction(r)) * f(Fraction(m) + Fraction(r)) < 0 for m, r in hits)
+for body, f in [('given x^3 = 2', lambda t: t ** 3 - 2), ('given x^3 - 2 < 0', lambda t: t ** 3 - 2),
+                ('given x^3 = 3', lambda t: t ** 3 - 3), ('given x^5 - x - 1 = 0', lambda t: t ** 5 - t - 1),
+                ('given x^3 = 1/7', lambda t: t ** 3 - Fraction(1, 7)), ('given x^3 = 2*10^9', lambda t: t ** 3 - 2 * 10 ** 9)]:
+    r = run(body)
+    report(r['status'] == 'ANSWERED' and encloses(r['answer'], f), 'printed interval encloses the root: ' + body,
+           (r['status'], r['answer'], r['level']))
 
 # the independent re-check (quod/setcheck.py, SymPy) catches a wrong set: here the engine is made to drop an end
 from quod import realset

@@ -2,21 +2,25 @@
 
 # Quod
 
-**Maths answers, proved or refused.**
+**Maths answers with their level of proof shown.**
 
-A certified mathematics engine for checking the answers of AI systems, and your own.
+An experimental mathematics engine for checking the answers of AI systems, and your own.
+
+**Beta.** An outside review found answers marked as proved that are wrong. Read [Known issues](docs/KNOWN_ISSUES.md) before relying on any result.
 
 [![Licence: AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
-![Wrong answers in testing](https://img.shields.io/badge/wrong%20answers%20in%20testing-0-brightgreen.svg)
+![Status: beta](https://img.shields.io/badge/status-beta-orange.svg)
 
 </div>
 
 ---
 
 Language models are very good at mathematics, and sometimes confidently wrong. Quod is the referee. A question is
-written as a short program; Quod computes the answer **and proves it**, or says that it cannot. It never guesses.
+written as a short program; Quod computes the answer and says how it got it: proved, checked numerically
+only (TESTED), or refused. Quod aims never to give a wrong proved answer, but it does not meet that aim yet: see
+[Known issues](docs/KNOWN_ISSUES.md).
 
 ```
 question 2
@@ -55,8 +59,8 @@ gives data that cannot all be true; Quod answers *No solution* instead of a numb
 | | A language model alone | A computer algebra system | **Quod** |
 |---|---|---|---|
 | Finds answers | yes | yes | yes |
-| Proves them | no | rarely says | **every answer carries its level of proof** |
-| When unsure | answers anyway | often answers anyway | **refuses** |
+| Proves them | no | rarely says | **every answer carries its level of proof** (beta: some labels are wrong) |
+| When unsure | answers anyway | often answers anyway | **aims to refuse** |
 | Excluded points, domains | easy to miss | easy to miss | checked automatically |
 | Inconsistent data | computes anyway | computes anyway | **No solution** |
 | Reads the question back | no | no | **restates the program in plain words** |
@@ -69,13 +73,13 @@ never changed. Details and every number: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.
 
 | Test | Result |
 |---|---|
-| 545 adversarial traps written to make an engine wrong | **0 wrong**; all 202 unanswerable ones refused; 311 of 343 answerable ones proved |
-| Blind tests v3 to v6 and the break test (360 questions) | **0 wrong** (246 right, the rest refused) |
+| 545 adversarial traps written to make an engine wrong | 0 scored wrong; all 202 unanswerable ones refused; 311 of 343 answerable ones scored right. An outside review found that only about 188 of these carry a proof claim (110 are TESTED, 12 come from elimination) and that the scorer accepts some intervals that miss the true value. A stricter re-score is in progress. |
+| Blind tests v3 to v6 and the break test (360 questions) | 0 scored wrong (246 right, the rest refused), with the same scorer caveat |
 | Translator tests T1 and T2 (120 questions, an AI translating) | 115 right, 2 wrong, 3 refused |
 | Hard answer-key check K2 (20 hidden mistakes) | AI alone 18; AI + SymPy **20**; AI + Quod **20**, with a proof level for each verdict; both tools also found 2 errors in the setter's own key |
 
 **What the tests do not show:** Quod was not more accurate than an AI using SymPy; it was slower; and it refuses
-some questions that have an answer. Its edge is certainty, not score. See [What Quod cannot do](#what-quod-cannot-do).
+some questions that have an answer. Its aim is certainty, not score; see [Known issues](docs/KNOWN_ISSUES.md) for where it falls short. See [What Quod cannot do](#what-quod-cannot-do).
 
 ## Evidence levels
 
@@ -167,6 +171,9 @@ More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Every wrong answer ever fo
 
 ## What Quod cannot do
 
+- **Some proof labels are wrong in this beta.** An outside review found wrong answers marked EXACT, BOUNDED or
+  independently confirmed. They are listed in [Known issues](docs/KNOWN_ISSUES.md) and fixed one by one, each with a
+  test that failed first.
 - **Translation is the weak point.** Quod proves the answer to the program it is given. A program that does not say
   what the question asks gets a proved answer to the wrong question. The plain-words restatement, two independent
   translations and the guards reduce this risk; they do not remove it.

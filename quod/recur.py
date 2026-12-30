@@ -93,8 +93,9 @@ def poly(ev, t, f, n):
     k = constant(ev, b)
     need(k.denominator == 1 and 0 <= k <= 8)
     out = [Fraction(1)]
+    base = poly(ev, a, f, n)  # a zero exponent still requires a defined base
     for _ in range(int(k)):
-        out = times(out, poly(ev, a, f, n))
+        out = times(out, base)
     return out
 
 
