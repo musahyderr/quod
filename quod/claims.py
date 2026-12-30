@@ -1113,7 +1113,8 @@ def integrated(e):
         return e
     e = tuple(integrated(q) for q in e)
     if e[0] == 'call' and e[1] == 'integral' and len(e[2]) == 4 and e[2][1][0] == 'name' and 'inf' not in names(e[2][2:]):
-        c = attain.poly(symdiff.fold(e[2][0]), e[2][1][1])
+        # Recognise a polynomial before folding can erase an undefined factor.
+        c = attain.poly(e[2][0], e[2][1][1])
         if c is not None:
             at = lambda p: [symdiff.mul(N(q / (k + 1)), symdiff.pw(p, N(k + 1))) for k, q in enumerate(c)]
             out = N(0)
