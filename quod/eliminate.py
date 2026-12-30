@@ -109,8 +109,8 @@ def _removal(p, reals, ctx):
     return None if best is None else best[1:]
 
 
-def _rational(e, ctx, names):
-    """(numerator, denominator) polynomials of a rational expression, or None."""
+def _rational(e, ctx, names, reals):
+    """Return numerator and denominator, retaining all possible poles, or None."""
     from .factorsplit import to_poly, NotPoly
     t = e[0]
     try:
@@ -119,20 +119,23 @@ def _rational(e, ctx, names):
     except (NotPoly, ZeroDivisionError, ValueError, TypeError):
         return None
     if t == 'neg':
-        r = _rational(e[1], ctx, names)
+        r = _rational(e[1], ctx, names, reals)
         return None if r is None else (-r[0], r[1])
     if t != 'bin':
         return None
-    op, a = e[1], _rational(e[2], ctx, names)
+    op, a = e[1], _rational(e[2], ctx, names, reals)
     if a is None:
         return None
     if op == '^':
         k = e[3]
         if k[0] != 'num' or not isinstance(k[1], (int, Fraction)) or Fraction(k[1]).denominator != 1 or abs(k[1]) > 12:
             return None
+        # A nonpositive exponent removes the base denominator from d.
+        if k[1] <= 0 and not _monomial_never_zero(a[1], reals):
+            return None
         n, d = (a[0] ** int(k[1]), a[1] ** int(k[1])) if k[1] >= 0 else (a[1] ** -int(k[1]), a[0] ** -int(k[1]))
         return None if d.is_zero() else (n, d)
-    b = _rational(e[3], ctx, names)
+    b = _rational(e[3], ctx, names, reals)
     if b is None:
         return None
     if op == '+':
@@ -142,6 +145,9 @@ def _rational(e, ctx, names):
     if op == '*':
         return a[0] * b[0], a[1] * b[1]
     if op == '/':
+        # Inverting b would turn a pole of b into a zero of the result.
+        if not _monomial_never_zero(b[1], reals):
+            return None
         return (None if b[0].is_zero() else (a[0] * b[1], a[1] * b[0]))
     return None
 
@@ -186,7 +192,7 @@ def tidy(e, reals, ctx):
     factors that are never zero on the domain, is a single term: a*(9/a) becomes 9, 1/(1/y) becomes y. A factor that
     may be zero is never cancelled, so the rewritten expression is defined at exactly the same points."""
     names = [v.name for v in reals]
-    r = _rational(e, ctx, names)
+    r = _rational(e, ctx, names, reals)
     if r is not None and not r[1].is_zero():
         n, d = r
         g = n.gcd(d)

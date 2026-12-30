@@ -95,6 +95,7 @@ FILES = {
     'review_regroup': {'tests/review/regroup.flk', '*'},
     'review_partial_identity': {'tests/review/partial_identity.flk', '*'},
     'review_integrand': {'tests/review/integrand.flk', '*'},
+    'review_pole': {'tests/review/pole.flk', '*'},
     'review_area': {'quod/evaluate.py', 'quod/sections.py', 'quod/recur.py', 'tests/review/area.flk', '*'},
     'examples': {'docs/EXAMPLES.md', '*'},
     'lint': {'run.py', 'quod/program.py'},

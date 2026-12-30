@@ -22,6 +22,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 16 | review of v1.0.3 | R03, `suminf(1-2*mod(k,2)+1/2^k,k,0)` gave 2 EXACT although partial sums approach 2 and 3 along different subsequences | the engine combined terms before checking convergence. Now it sums each residue class separately | review_regroup_tests (R01–03, R11, R15 and variants) | not measured |
 | 17 | review of v1.0.3 | R04 and R10, `identity(cases(0/x=0,1,2),1,x)` gave true EXACT even at a pole | comparison folding skipped the domain check. Now check both operands on the range and descend only into the selected branch | review_partial_identity_tests (R04, R10, R14 and variants) | not measured |
 | 18 | review of v1.0.3 | R05 and R06, `closed_form(0,integral(0*ln(0),x,0,1))` gave true EXACT | folding first erased a domain error. Now polynomial recognition must succeed on the unfurled integrand | review_integrand_tests (R05, R06, R12 and variants) | not measured |
+| 19 | review of v1.0.3 | R07–R09, a minimum of 0 for `(1/(1/y))^2` with x=y | inversion and nonpositive powers lost a denominator. Only discard one that is provably nonzero on the domain | review_pole_tests (R07–09, R13 and variants) | not measured |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 

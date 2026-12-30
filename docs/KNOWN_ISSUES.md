@@ -19,7 +19,8 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Identity guards | folding 0/x in a simple comparison erased an excluded point | fixed after v1.0.3 |
 | Polynomial integration in closed_form | a zero numerator or factor hid an undefined integrand | fixed after v1.0.3 |
 | Undefined parts of an expression | an integral, identity, derivative or condition can ignore a point with no value | open |
-| Poles | elimination or composition can remove a pole; a minimum can be placed at a pole | open |
+| Rational elimination | inverting a quotient or raising it to power zero could lose its poles | fixed after v1.0.3 |
+| Poles | other composed expressions can remove a pole | open |
 | Periodic shortcuts | `floor`, `cases`, `sgn` can give a false period, so a maximum is missed | open |
 | Domains and endpoints | a witness outside a finite domain, or an open rational endpoint, can be accepted | open |
 | Linear systems | a possibly singular matrix can lead to a wrong claim | open |

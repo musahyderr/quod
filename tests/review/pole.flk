@@ -1,0 +1,27 @@
+question R07
+var x,y in [-2,2]
+given x=y
+find m = min (1/(1/y))^2
+answer m
+end
+
+question R08
+var x,y in R
+given x=y
+find m = min (1/(1/y))^2
+answer m
+end
+
+question R09
+var x,y in R
+given x=y
+find m = min y^2+(1/y)^0
+answer m
+end
+
+question R13
+var x,y in R
+given x=y
+find m = min y^2
+answer m
+end
