@@ -108,7 +108,7 @@ def flags(question, restated):
     body_r = '\n'.join(l for l in restated if not l.startswith('Options:'))
 
     # options: count, then position by position
-    if qopts and ropts is not None:
+    if qopts and ropts:
         if len(qopts) != len(ropts):
             out.append('option count: question has %d options, reading has %d' % (len(qopts), len(ropts)))
         else:

@@ -55,6 +55,7 @@ def files_tests(tmp):
     hostile = ['answer __import__("os")', 'answer open("%s", 1)' % marker, 'answer eval("1")', 'answer x.__class__',
                'answer __class__(1)', 'answer getattr(1, "x")', 'def __init__(x) = x\nanswer __init__(1)']
     r, p = server([call(i, 'check_flk', program=q(h)) for i, h in enumerate(hostile)])
+    report('one reply for each hostile program', len(r) == len(hostile), (len(r), len(hostile)))  # zip would stop early
     for h, x in zip(hostile, r):
         t = text(x)
         report('no code from a program: %s' % h.split('\n')[0][:40], not os.path.exists(marker) and 'Traceback' not in t

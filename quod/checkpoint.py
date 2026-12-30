@@ -28,12 +28,32 @@ INTERVAL = _interval(os.environ.get('FLK_CKPT_INTERVAL'))   # seconds between sa
 store = None     # of the question that is running
 
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def engine_files():
+    """Every engine source, nested folders included, as paths relative to quod/ (review of c991dec: a change in
+    quod/exactcore/ did not invalidate saved searches)."""
+    found = glob.glob(os.path.join(HERE, '**', '*.py'), recursive=True) + glob.glob(os.path.join(HERE, '**', '*.flk'), recursive=True)
+    return sorted(os.path.relpath(p, HERE) for p in found if '__pycache__' not in p)
+
+
+def _read(path):
+    with open(path, 'rb') as f:
+        return f.read()
+
+
 def engine_version():
     h = hashlib.sha256(sys.version.encode())
-    here = os.path.dirname(os.path.abspath(__file__))
-    for path in sorted(glob.glob(os.path.join(here, '*.py')) + glob.glob(os.path.join(here, '*.flk'))):
-        with open(path, 'rb') as f:
-            h.update(os.path.basename(path).encode() + b'\0' + f.read())
+    from importlib import metadata
+    for package in ('python-flint', 'sympy', 'mpmath'):
+        try:
+            v = metadata.version(package)
+        except metadata.PackageNotFoundError:
+            v = 'absent'
+        h.update((package + '=' + v).encode() + b'\0')
+    for name in engine_files():
+        h.update(name.replace(os.sep, '/').encode() + b'\0' + _read(os.path.join(HERE, name)))
     return h.hexdigest()
 
 

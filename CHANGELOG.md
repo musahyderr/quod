@@ -3,6 +3,16 @@
 Quod continues a private development line whose language versions are listed here. Detailed notes for each
 version are in [`docs/releases/`](docs/releases/).
 
+## Unreleased
+- `quod --help` and `-h` print the usage; no file, a missing file or an unknown option gives a message and exit
+  code 2 instead of a traceback.
+- `FLK_CPPCHECK=required`: an answer the C++ checker could not replay (not built, or an unsupported kind) is
+  refused instead of passed on with a note.
+- Saved searches (`--checkpoint`, `--resume`) are invalidated by a change in any engine file, nested folders
+  included, and by a change of python-flint, SymPy or mpmath.
+- docs/VOCABULARY.md lists `find t = forall|exists cond`.
+- Tests: the option-count warning for a reading with no options line, and the security test counts its replies.
+
 ## 1.0.3
 Quod is now labelled **beta**. An outside review of v1.0.2 found answers marked as proved that are wrong; they
 are listed in [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md). **Versions 1.0.0 to 1.0.2 give the wrong answers

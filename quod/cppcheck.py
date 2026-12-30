@@ -11,6 +11,7 @@ second(cert) returns None when the answer may stand, or the reason for a refusal
 - UNSUPPORTED (a kind other than squarefree, real_count, unit_circle, real_isolation, real_enclosure): the Python verdict
   stands, with the note "C++: unsupported kind".
 - No WSL, no distro, no g++ or a failed build: the Python verdict stands, with a note that the check was skipped.
+- FLK_CPPCHECK=required: as 1, but UNSUPPORTED or skipped refuses the answer instead.
 Notes are collected in NOTES (cleared per question by program.run_single).
 """
 import hashlib
@@ -44,7 +45,12 @@ done'''
 
 
 def enabled():
-    return os.environ.get('FLK_CPPCHECK', DEFAULT) == '1'
+    return os.environ.get('FLK_CPPCHECK', DEFAULT) in ('1', 'required')
+
+
+def required():
+    """FLK_CPPCHECK=required: a skipped or unsupported replay refuses the answer instead of passing it on."""
+    return os.environ.get('FLK_CPPCHECK', DEFAULT) == 'required'
 
 
 def wsl_path(p):
@@ -136,8 +142,12 @@ def second(cert):
         if word == 'ACCEPT':
             NOTES.append('C++: ACCEPT')
         elif word == 'UNSUPPORTED':
+            if required():
+                return 'C++ checker required, but it does not support this kind'
             NOTES.append('C++: unsupported kind')
         elif word == 'SKIPPED':
+            if required():
+                return 'C++ checker required, but it could not run (%s)' % _state.get('absent')
             NOTES.append('C++: skipped (%s)' % _state.get('absent'))
             return None
         else:

@@ -155,5 +155,14 @@ with tempfile.TemporaryDirectory() as tmp:
     r = out(['--resume'])
     expect('run.py killed (%.1f s run), then --resume' % took, had and r.get('resumed') and key(r) == key(base), (had, base, r))
 
+# review of c991dec: a change in a nested engine file (quod/exactcore/) must invalidate saved searches
+from quod import checkpoint
+names = checkpoint.engine_files()
+expect('engine version covers nested files', any(n.replace(os.sep, '/').startswith('exactcore/') for n in names), names[:5])
+real = checkpoint.engine_files
+v0 = checkpoint.engine_version()
+checkpoint._read = lambda path, real_read=checkpoint._read: real_read(path) + (b'#changed' if path.replace(os.sep, '/').endswith('exactcore/ball.py') else b'')
+expect('editing quod/exactcore/ball.py changes the engine version', checkpoint.engine_version() != v0, None)
+
 print('%d failed: %s' % (len(FAILED), '; '.join(FAILED)))
 sys.exit(1 if FAILED else 0)

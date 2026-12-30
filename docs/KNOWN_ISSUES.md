@@ -37,5 +37,6 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 - The translator brief asks for a dummy `answer 0` on unsupported questions; that answer can be confirmed.
 - The benchmark scorer and the test runner accept some intervals that miss the true value, so "0 wrong" is weaker
   than it looks. A stricter scorer is planned.
-- No memory cap for workers on macOS in v1.0.2 (added in the next release).
+- macOS: since v1.0.3 a watchdog checks worker memory every 20 ms, so a fast allocation can overshoot the limit
+  briefly. Windows (job object) and Linux (`prlimit`) limits are enforced by the system.
 - Quod is not isolated enough to run as a public online service.

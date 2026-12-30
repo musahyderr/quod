@@ -57,6 +57,11 @@ def main():
     if not flagged.startswith(plain) or 'strict:' not in flagged:
         bad += 1
         print('MCP restate_flk did not flag', flagged[-300:])
+    # review of c991dec: a reading with no options line took the count branch ('has 0'); the 'has none' branch was dead
+    got = flags('Which? (1) 2 (2) 3', ['Find: answer x'])
+    if got != ['option count: question has 2 options, reading has none']:
+        bad += 1
+        print('options missing from the reading:', got)
     print('mismatch: %d failed of %d' % (bad, len(GOOD) + len(BAD)))
     sys.exit(1 if bad else 0)
 

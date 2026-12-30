@@ -148,6 +148,9 @@ def restatements(path, ids=None):
 
 
 def main(argv):
+    if any(a in ('--help', '-h') for a in argv):
+        print(__doc__)
+        return 0
     idle()
     from quod.final_check import label, trust
     from quod.isolate import run_file
@@ -181,6 +184,16 @@ def main(argv):
     if '--text' in argv:
         i = argv.index('--text')
         text, argv = argv[i + 1], argv[:i] + argv[i + 2:]
+    if not argv:
+        print(__doc__, file=sys.stderr)
+        return 2
+    bad = [a for a in argv if a.startswith('-')]
+    if bad:
+        print('quod: unknown option %s (see quod --help)' % ' '.join(bad), file=sys.stderr)
+        return 2
+    if not os.path.isfile(argv[0]):
+        print('quod: no such file: %s' % argv[0], file=sys.stderr)
+        return 2
     faults = lint_file(argv[0], set(argv[1:]))
     if lint:
         wide_ranges(argv[0], set(argv[1:]), text)

@@ -166,7 +166,8 @@ More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Every wrong answer ever fo
 - `quod/final_check.py`: recomputes answers with code that shares nothing with the solver.
 - `quod/setcheck.py`: solution sets solved again by SymPy and compared piece by piece.
 - `quod/exactcore/check.py` and `checker_cpp/check.cpp`: every exact polynomial result carries a certificate that is
-  replayed in Python and, with `FLK_CPPCHECK=1`, in C++ with GMP.
+  replayed in Python and, with `FLK_CPPCHECK=1`, in C++ with GMP (`FLK_CPPCHECK=required` refuses an answer the
+  C++ checker could not replay).
 - `kernel/k1/`: K1, a small, separately written checker for claim certificates (`tests/k1_tests.py`).
 
 ## What Quod cannot do

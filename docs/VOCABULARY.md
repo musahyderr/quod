@@ -4,7 +4,7 @@ Every name a translation may use. A name not listed here is an error.
 
 ## Statements
 
-`f(x) := expr` (or `def f(x) = expr`) · `a := expr` (or `let a = expr`) · `var x, y in R | [a, b] | (a, inf) | m..n` · `derived a := expr because cond` · `given cond` · `find v = value|solutions|count|set|max|min|sup|inf expr` · `ode y(x): y' = expr, y(x0) = v` (order 1-2) · `answer expr` · `options a | b | c | d` · `pick cond-with-OPT` · `integer` · `note text`
+`f(x) := expr` (or `def f(x) = expr`) · `a := expr` (or `let a = expr`) · `var x, y in R | [a, b] | (a, inf) | m..n` · `derived a := expr because cond` · `given cond` · `find v = value|solutions|count|set|max|min|sup|inf expr` · `find t = forall|exists cond` (a claim over all the unknowns: true or false) · `ode y(x): y' = expr, y(x0) = v` (order 1-2) · `answer expr` · `options a | b | c | d` · `pick cond-with-OPT` · `integer` · `note text`
 
 **Guards:** `reading A: <any statement>` / `reading B: <any statement>` (alternative readings) · `expect probability | integer | positive | negative | nonnegative | nonzero | in [a, b] | in (a, b) | in m..n` (each optionally `of EXPR`; several separated by commas) · `check cond` (tested after answering; `ANS` is the answer)
 

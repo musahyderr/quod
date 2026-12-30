@@ -100,6 +100,8 @@ FILES = {
     'review_area': {'quod/evaluate.py', 'quod/sections.py', 'quod/recur.py', 'tests/review/area.flk', '*'},
     'examples': {'docs/EXAMPLES.md', '*'},
     'lint': {'run.py', 'quod/program.py'},
+    'cli': {'run.py'},
+    'cppmode': {'quod/cppcheck.py'},
     'audit_e': {'quod/evaluate.py', 'quod/program.py', 'quod/interval.py', 'quod/attain.py'},
     'audit_m': {'quod/program.py', 'quod/derived.py', 'mcp_server.py', 'mcp_claim.py', 'run.py', 'bench/soundness.py', 'bench/score.py'},
     'checker_x02': {'quod/exactcore/check.py', 'quod/exactcore/cplx.py', 'quod/exactcore/circle.py', 'quod/exactcore/real.py'},
