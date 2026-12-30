@@ -17,6 +17,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
+from quod import __version__
 from quod.isolate import MEMORY_MB, Job
 from quod.evaluate import LEVELS
 from mcp_claim import CORRECT, PROVED, TYPED_IN, UNKNOWN, WRONG, compare, judge, span
@@ -164,7 +165,7 @@ INSTRUCTIONS = ('Quod computes and checks maths written as .flk programs. A wron
 
 
 def mismatch_lines(question, restated):
-    from tools.mismatch import flags
+    from quod.mismatch import flags
     if question is not None and (not isinstance(question, str) or len(question) > MAX_PROGRAM):
         raise Refused('question must be text of at most %d characters' % MAX_PROGRAM)
     found = flags(question, restated) if question else []
@@ -314,7 +315,8 @@ def lint_flk(program):
 
 
 def flk_language_help():
-    text = open(os.path.join(ROOT, 'docs', 'LANGUAGE.md'), encoding='utf-8').read()
+    # quod/LANGUAGE.md is a copy of docs/LANGUAGE.md that is installed with the package (tests keep them equal)
+    text = open(os.path.join(ROOT, 'quod', 'LANGUAGE.md'), encoding='utf-8').read()
 
     def part(start, end):
         return text[text.index(start):text.index(end)]
@@ -357,7 +359,7 @@ def handle(method, params):
     if method == 'initialize':
         asked = params.get('protocolVersion')
         return {'protocolVersion': asked if asked in VERSIONS else VERSIONS[-1], 'capabilities': {'tools': {}},
-                'serverInfo': {'name': 'quod', 'version': '0.1.0'}, 'instructions': INSTRUCTIONS}
+                'serverInfo': {'name': 'quod', 'version': __version__}, 'instructions': INSTRUCTIONS}
     if method == 'ping':
         return {}
     if method == 'tools/list':

@@ -142,7 +142,7 @@ def wide_ranges(path, ids, text_path=None):
 def restatements(path, ids=None):
     """{question id: what the parsed program asks, in plain words} (tools/explain.py)."""
     from quod.program import parse_program
-    from tools.explain import restate
+    from quod.explain import restate
     shared, qs = parse_program(open(path, encoding='utf-8').read(), os.path.basename(path))
     return {q.qid: restate(q, shared) for q in qs if not ids or q.qid in ids}
 

@@ -5,7 +5,7 @@ each deliberately wrong one must raise the named kind of flag."""
 import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from tools.mismatch import flags
+from quod.mismatch import flags
 
 GOOD = [
     ('If a*a*r^4 = 28 and a*r + a*r^3 = 29 with a, r > 0 and r > 1, then a*r^5 is\n(1) 628 (2) 812 (3) 526 (4) 784',

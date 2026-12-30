@@ -103,6 +103,7 @@ pip install -e .            # the `quod` and `quod-mcp` commands
 pip install -e ".[recheck]" # optional: SymPy, for the independent re-check of solution sets
 ```
 
+Or, without cloning: `pip install "quod[recheck] @ git+https://github.com/musahyderr/quod"`.
 Without installing: `pip install -r requirements.txt`, then `python -I -B run.py FILE.flk`.
 
 ## Use

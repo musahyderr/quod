@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quod"
-version = "1.0.0"
+version = "1.0.1"
 description = "Maths answers, proved or refused: a certified mathematics engine for checking AI answers."
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -43,4 +43,4 @@ py-modules = ["run", "mcp_server", "mcp_claim", "mcp_typed", "mcp_warm"]
 include = ["quod*"]
 
 [tool.setuptools.package-data]
-quod = ["*.flk", "exactcore/*.md", "exactcore/checker_cpp/*"]
+quod = ["*.flk", "LANGUAGE.md", "exactcore/*.md", "exactcore/checker_cpp/*"]

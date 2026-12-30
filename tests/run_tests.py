@@ -494,6 +494,11 @@ def tools_tests():
     """The translator brief links the rulebook."""
     brief = open(os.path.join(ROOT, 'docs', 'TRANSLATOR_BRIEF.md'), encoding='utf-8').read()
     report('tools brief links rulebook', 'docs/CONVENTIONS.md' in brief)
+    same = open(os.path.join(ROOT, 'docs', 'LANGUAGE.md'), 'rb').read() == open(os.path.join(ROOT, 'quod', 'LANGUAGE.md'), 'rb').read()
+    report('tools installed copy quod/LANGUAGE.md equals docs/LANGUAGE.md', same)
+    shipped = [os.path.join(ROOT, f) for f in ('run.py', 'mcp_server.py', 'mcp_claim.py', 'mcp_typed.py', 'mcp_warm.py')] + [os.path.join(d, f) for d, _, fs in os.walk(os.path.join(ROOT, 'quod')) for f in fs if f.endswith('.py')]
+    leaks = [p for p in shipped if re.search(r'^\s*(from|import) tools\b', open(p, encoding='utf-8').read(), re.M)]
+    report('tools installed files never import tools/ (pip install . leaves it out)', not leaks, str(leaks))
     docs_tests()
 
 

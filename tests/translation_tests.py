@@ -19,7 +19,7 @@ sys.setrecursionlimit(5000)
 import mcp_server
 from quod.final_check import label
 from quod.program import parse_program, run_question, warnings_of
-from tools.explain import explain_text, restate
+from quod.explain import explain_text, restate
 
 DATA = os.path.join(ROOT, 'bench', 'translation', 'failures.jsonl')
 REQUIRED = ('id', 'source', 'question_ref', 'wrong_reading', 'right_reading', 'category', 'caught_by', 'real')

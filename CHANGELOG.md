@@ -3,6 +3,12 @@
 Quod continues a private development line whose language versions are listed here. Detailed notes for each
 version are in [`docs/releases/`](docs/releases/).
 
+## 1.0.1
+- Fixed: after a normal `pip install .` (not editable), `quod` crashed on every run, because the restatement and
+  mismatch modules were in `tools/`, which is not installed. They now live in `quod/`, with shims at the old paths;
+  the MCP language help ships with the package. Two tests guard this.
+- The MCP server reports the package version (it said 0.1.0).
+
 ## 1.0.0 (first public version)
 - Runs on Windows, Linux and macOS: question processes are isolated by a Windows job object, or on Linux by a data
   segment limit and a process group (`quod/sandbox.py`). The C++ second checker builds natively on Linux and macOS.

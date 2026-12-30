@@ -16,7 +16,7 @@ sys.setrecursionlimit(5000)
 
 def main():
     import run
-    import tools.explain  # noqa: F401  (run.py imports it late; do it now)
+    import quod.explain  # noqa: F401  (run.py imports it late; do it now)
     from quod import isolate, pool, program
     run.idle()
     start, spare = pool.Worker, []
