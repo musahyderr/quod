@@ -627,16 +627,16 @@ def cppcheck_tests():
             adapter.call = old
             os.environ.pop('FLK_CPPCHECK') if was is None else os.environ.__setitem__('FLK_CPPCHECK', was)
         report('cppcheck REJECT turns the answer into a refusal', 'C++ checker: REJECT' in got, got)
-    keep = cppcheck.WSL
-    cppcheck.WSL, cppcheck.NOTES[:] = 'no-such-wsl-here.exe', []
+    keep = cppcheck.WSL, cppcheck.COMPILER  # Windows looks for WSL, Linux and macOS for the compiler
+    cppcheck.WSL, cppcheck.COMPILER, cppcheck.NOTES[:] = 'no-such-wsl-here.exe', 'no-such-compiler-here', []
     t0 = time.time()
     try:
         cppcheck.reset()
         ok = cppcheck.second(good) is None and any('skipped' in n for n in cppcheck.NOTES) and time.time() - t0 < 2
     finally:
-        cppcheck.WSL = keep
+        cppcheck.WSL, cppcheck.COMPILER = keep
         cppcheck.reset()
-    report('cppcheck absent WSL: skipped quickly with a note', ok, str(cppcheck.NOTES))
+    report('cppcheck absent WSL or compiler: skipped quickly with a note', ok, str(cppcheck.NOTES))
 
 
 def speed_tests():

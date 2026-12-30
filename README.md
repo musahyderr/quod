@@ -175,7 +175,8 @@ More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Every wrong answer ever fo
 - **Some answerable questions are refused** (32 of 343 in the trap set), for example claims "for every real x" over
   the whole line, and some values that need extreme precision.
 - **Large counts are slow.** Quod is written in Python; a count over millions of cases can reach the time limit.
-- **macOS:** the memory limit of question processes is not enforced there (the time limit is).
+- **Platforms:** the full test suite passes on Windows 11 and on Linux (Ubuntu 24.04). macOS has not been tested, and
+  there the memory limit of question processes is not enforced (the time limit is).
 
 ## Repository
 

@@ -3,6 +3,14 @@
 Quod continues a private development line whose language versions are listed here. Detailed notes for each
 version are in [`docs/releases/`](docs/releases/).
 
+## 1.0.2
+- Tested on Linux (Ubuntu 24.04): the full test suite passes, with the same soundness result as on Windows
+  (311 right, 234 refused, 0 wrong of 545), and the C++ second checker builds natively.
+- Fixed on Linux and macOS: question processes no longer use `preexec_fn`, which can hang a program that runs
+  threads (the worker pool does); the memory limit is set with `prlimit` instead. A finished question's process
+  group is always ended, so nothing it started is left running. The MCP server's worker gets its own process group.
+- Worker processes run at the lowest priority on Linux and macOS too.
+
 ## 1.0.1
 - Fixed: after a normal `pip install .` (not editable), `quod` crashed on every run, because the restatement and
   mismatch modules were in `tools/`, which is not installed. They now live in `quod/`, with shims at the old paths;

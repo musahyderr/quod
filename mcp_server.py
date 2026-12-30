@@ -52,7 +52,7 @@ def start():
     job = Job(MEMORY_MB)
     p = subprocess.Popen([sys.executable, '-I', '-B', os.path.join(ROOT, 'mcp_warm.py')],
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=ROOT,
-                         env={**os.environ, 'FLK_NO_FILES': '1'})
+                         env={**os.environ, 'FLK_NO_FILES': '1'}, **job.popen_kwargs())
     job.add(p)
     return job, p
 

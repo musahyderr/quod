@@ -2,8 +2,8 @@
 
 A question runs in a process with a hard memory limit; closing its Job ends the process and everything it started.
 - Windows: a job object (process memory limit, kill on close).
-- Linux: the data segment limit (RLIMIT_DATA, which counts the heap and private mappings) and a process group that
-  is killed on close.
+- Linux: the data segment limit (RLIMIT_DATA, which counts the heap and private mappings, set with prlimit as soon as
+  the process starts) and a process group that is killed on close.
 - macOS: the same process group; the kernel does not enforce a data limit, so the engine's own MemoryError and the
   hard time limit are the only bounds there (said once on the error stream).
 Worker processes run at the lowest priority, so a long run leaves the computer usable.
@@ -44,36 +44,34 @@ class Job:
                   file=sys.stderr)
 
     def popen_kwargs(self):
-        """Arguments for subprocess.Popen: on Linux and macOS the limit is set in the child before it runs Python."""
-        if WINDOWS:
-            return {}
-        limit = self.memory_mb * 2 ** 20
-
-        def child():
-            if LINUX:
-                import resource
-                resource.setrlimit(resource.RLIMIT_DATA, (limit, limit))
-            try:
-                os.nice(19)
-            except OSError:
-                pass
-        return {'preexec_fn': child, 'start_new_session': True}
+        """Arguments for subprocess.Popen. No preexec_fn: it is not safe while other threads run (pool.py starts
+        workers from threads), so on Linux the limit is set from outside in add()."""
+        return {} if WINDOWS else {'start_new_session': True}
 
     def add(self, p):
         self.p = p
-        if WINDOWS and not self.k.AssignProcessToJobObject(ctypes.c_void_p(self.h), ctypes.c_void_p(int(p._handle))):
-            raise OSError(ctypes.get_last_error(), 'cannot limit the question process')
+        if WINDOWS:
+            if not self.k.AssignProcessToJobObject(ctypes.c_void_p(self.h), ctypes.c_void_p(int(p._handle))):
+                raise OSError(ctypes.get_last_error(), 'cannot limit the question process')
+        elif LINUX:
+            import resource
+            limit = self.memory_mb * 2 ** 20
+            try:
+                resource.prlimit(p.pid, resource.RLIMIT_DATA, (limit, limit))
+            except ProcessLookupError:
+                pass  # it has already ended; its result says how
 
     def close(self):
         if WINDOWS:
             if self.h:
                 self.k.CloseHandle(ctypes.c_void_p(self.h))
                 self.h = None
-        elif self.p is not None and self.p.poll() is None:
-            try:
+        elif self.p is not None:
+            try:  # also when the leader has ended: what it started may still run in its group
                 os.killpg(self.p.pid, signal.SIGKILL)  # the child leads its own group (start_new_session)
             except (ProcessLookupError, PermissionError):
                 pass
+            self.p = None
 
 
 def low_priority():
@@ -82,6 +80,11 @@ def low_priority():
         k = ctypes.windll.kernel32
         k.SetErrorMode(0x0003)  # no "program stopped working" windows
         k.SetPriorityClass(ctypes.c_void_p(-1), 0x40)  # idle priority
+    else:
+        try:
+            os.setpriority(os.PRIO_PROCESS, 0, 19)  # the lowest; setting it twice is harmless
+        except OSError:
+            pass
 
 
 def memory_mb():

@@ -1,9 +1,10 @@
 """Optional second check of exact-core certificates by the independent C++/GMP checker (vendored checker_cpp/check.cpp).
 
-Runs only after the Python checker has accepted a certificate, and only when FLK_CPPCHECK=1 (default off: see LOG.md,
-the overhead is one WSL start of about 2.5 s for every question that calls the exact core).  The checker is built once
-inside WSL (Ubuntu-24.04, g++ and libgmp-dev) into .cache/cppcheck/, named by the SHA-256 of its source, and kept
-running as one process per worker that replays one certificate per line.
+Runs only after the Python checker has accepted a certificate, and only when FLK_CPPCHECK=1 (default off: on Windows
+the overhead is one WSL start of about 2.5 s for every question that calls the exact core).  The checker is built once,
+with g++ and GMP (libgmp-dev): on Windows inside WSL (Ubuntu-24.04), on Linux and macOS natively. It goes into
+.cache/cppcheck/, named by the SHA-256 of its source, and is kept running as one process per worker that replays one
+certificate per line.
 
 second(cert) returns None when the answer may stand, or the reason for a refusal:
 - ACCEPT: stands.  REJECT, INCONCLUSIVE, a crash or no reply: refused (the Python checker said yes, so it is a disagreement).
@@ -22,6 +23,7 @@ import threading
 from .exactcore.certfmt import dumps
 
 WSL, DISTRO = 'wsl.exe', 'Ubuntu-24.04'
+COMPILER = 'g++'  # Linux and macOS: built with the system's own compiler
 DEFAULT = '0'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, 'quod', 'exactcore', 'checker_cpp', 'check.cpp')
@@ -77,8 +79,8 @@ def _start():
             return _skip('no %s' % WSL)
         cmd = [WSL, '-d', DISTRO, '--exec', 'bash', '-c', SCRIPT, 'flk-cppcheck', wsl_path(SOURCE), wsl_path(binary)]
     else:  # Linux and macOS: the system's own bash, g++ and GMP
-        if not (shutil.which('bash') and shutil.which('g++')):
-            return _skip('no bash and g++')
+        if not (shutil.which('bash') and shutil.which(COMPILER)):
+            return _skip('no bash and %s' % COMPILER)
         cmd = ['bash', '-c', SCRIPT, 'flk-cppcheck', os.path.abspath(SOURCE), os.path.abspath(binary)]
     try:
         p = subprocess.Popen(cmd,
