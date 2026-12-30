@@ -10,17 +10,17 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 
 | Area | Example of the problem | Status |
 |---|---|---|
-| Unsearched far range | `x^2 = 10^40` answered "no solution" | fixed in the next release |
-| Decimal display of algebraic roots | `x^3 = 2`: the printed error bar can miss the root | fixed in the next release |
-| Area of a region | a very thin strip in a huge box gets a large area | fixed in the next release |
-| Area with an undefined coefficient | the undefined part is dropped | fixed in the next release |
-| Periodic infinite sums | divergent residue classes could cancel before the convergence check | fixed after v1.0.3 |
-| Infinite sums | sine and cosine tail bounds ignored undefined arguments | fixed after v1.0.3 |
+| Unsearched far range | `x^2 = 10^40` answered "no solution" | fixed in 1.0.3 |
+| Decimal display of algebraic roots | `x^3 = 2`: the printed error bar can miss the root | fixed in 1.0.3 |
+| Area of a region | a very thin strip in a huge box gets a large area | fixed in 1.0.3 |
+| Area with an undefined coefficient | the undefined part is dropped | fixed in 1.0.3 |
+| Periodic infinite sums | divergent residue classes could cancel before the convergence check | fixed in 1.0.4 |
+| Infinite sums | sine and cosine tail bounds ignored undefined arguments | fixed in 1.0.4 |
 | Infinite sums | other ways of hiding undefined terms remain under review | open |
-| Identity guards | folding 0/x in a simple comparison erased an excluded point | fixed after v1.0.3 |
-| Polynomial integration in closed_form | a zero numerator or factor hid an undefined integrand | fixed after v1.0.3 |
+| Identity guards | folding 0/x in a simple comparison erased an excluded point | fixed in 1.0.4 |
+| Polynomial integration in closed_form | a zero numerator or factor hid an undefined integrand | fixed in 1.0.4 |
 | Undefined parts of an expression | an integral, identity, derivative or condition can ignore a point with no value | open |
-| Rational elimination | inverting a quotient or raising it to power zero could lose its poles | fixed after v1.0.3 |
+| Rational elimination | inverting a quotient or raising it to power zero could lose its poles | fixed in 1.0.4 |
 | Poles | other composed expressions can remove a pole | open |
 | Periodic shortcuts | `floor`, `cases`, `sgn` can give a false period, so a maximum is missed | open |
 | Domains and endpoints | a witness outside a finite domain, or an open rational endpoint, can be accepted | open |

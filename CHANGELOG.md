@@ -3,7 +3,22 @@
 Quod continues a private development line whose language versions are listed here. Detailed notes for each
 version are in [`docs/releases/`](docs/releases/).
 
-## Unreleased
+## 1.0.4
+Fixes for wrong answers with a proof label found by an outside review; all were given by 1.0.0 to 1.0.3.
+- Infinite sums: a divergent series could get a finite EXACT sum after regrouping its periodic part, such as
+  `suminf(1-2*mod(k,2)+1/2^k,k,0)` = 2. Each residue class must now converge on its own (ledger 16).
+- Identities with `cases`: a condition with no value at some point, such as `0/x = 0`, was folded away and the
+  identity proved (ledger 17). Rule decided: `cases` conditions are read in order; a branch that can never be
+  reached may contain anything (docs/CONVENTIONS_PROPOSAL.md).
+- Integrals in `closed_form`: an undefined integrand such as `0*ln(0)` or `0/(x-x)` was integrated as 0 (ledger 18).
+- Elimination: `1/(1/y)` and `(c/y)^0` lost their pole at 0, so a minimum that is never attained was reported
+  (ledger 19).
+- Infinite sums: `sin` and `cos` were bounded by 1 even where their argument has no value, such as
+  `sin(1/(k-100))` (ledger 20).
+Each fix came with failing tests and generated variants first; on 50 targeted questions the wrong answers went
+from 26 to 0 and all 20 right ones stayed right. The soundness bench is unchanged.
+
+Also in 1.0.4:
 - `quod --help` and `-h` print the usage; no file, a missing file or an unknown option gives a message and exit
   code 2 instead of a traceback.
 - `FLK_CPPCHECK=required`: an answer the C++ checker could not replay (not built, or an unsupported kind) is

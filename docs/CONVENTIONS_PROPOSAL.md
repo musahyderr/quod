@@ -1,4 +1,4 @@
-# Pending decisions on partial expressions
+# Decisions on partial expressions
 
 ## Conditions in cases
 
@@ -16,7 +16,7 @@ or explicitly restrict equality to the common domain. The latter would need
 to display excluded points and handle an empty domain. Treating an undefined
 condition as false would silently select the default value.
 
-Please confirm ordered selection. This patch leaves general Boolean evaluation
+**Decided (31 Dec 2026, v1.0.4): ordered selection, as described above.** This patch leaves general Boolean evaluation
 unchanged. For compound guards the proof checks both simple comparisons before
 combining their truth values. A future short-circuit rule would need to show
 where the second comparison is actually reached.
