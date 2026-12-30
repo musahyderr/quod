@@ -15,7 +15,8 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Area of a region | a very thin strip in a huge box gets a large area | fixed in the next release |
 | Area with an undefined coefficient | the undefined part is dropped | fixed in the next release |
 | Periodic infinite sums | divergent residue classes could cancel before the convergence check | fixed after v1.0.3 |
-| Infinite sums | an undefined term can be hidden | open |
+| Infinite sums | sine and cosine tail bounds ignored undefined arguments | fixed after v1.0.3 |
+| Infinite sums | other ways of hiding undefined terms remain under review | open |
 | Identity guards | folding 0/x in a simple comparison erased an excluded point | fixed after v1.0.3 |
 | Polynomial integration in closed_form | a zero numerator or factor hid an undefined integrand | fixed after v1.0.3 |
 | Undefined parts of an expression | an integral, identity, derivative or condition can ignore a point with no value | open |

@@ -322,21 +322,28 @@ def closed(ts, a, loose):
     return total
 
 
-def bound(ev, e, k, env):
-    """Terms with coefficients >= 0 whose sum is at least |e| for every k >= 0."""
+def bound(ev, e, k, env, start):
+    """Nonnegative majorant for every integer k >= start >= 0."""
     try:
         return [(size(r), [size(c) for c in p]) for r, p in terms(ev, e, k, env)]
     except Unknown:
         pass
     if e[0] == 'neg':
-        return bound(ev, e[1], k, env)
+        return bound(ev, e[1], k, env, start)
     if e[0] == 'bin' and e[1] in '+-':
-        return bound(ev, e[2], k, env) + bound(ev, e[3], k, env)
+        return bound(ev, e[2], k, env, start) + bound(ev, e[3], k, env, start)
     if e[0] == 'bin' and e[1] == '*':
-        return times(bound(ev, e[2], k, env), bound(ev, e[3], k, env))
+        return times(bound(ev, e[2], k, env, start), bound(ev, e[3], k, env, start))
     if e[0] == 'bin' and e[1] == '/':
-        return times(bound(ev, e[2], k, env), [(size(r), [size(c) for c in p]) for r, p in invert(terms(ev, e[3], k, env))])
+        return times(bound(ev, e[2], k, env, start), [(size(r), [size(c) for c in p]) for r, p in invert(terms(ev, e[3], k, env))])
     if e[0] == 'call' and e[1] in ('sin', 'cos') and len(e[2]) == 1:
+        # The bound 1 only holds where the argument exists, including beyond the head.
+        from . import claims
+        side = ev._child('interval', {n: v for n, v in env.items() if n != k})
+        try:
+            claims.Range(side, k, claims.N(start), claims.INFINITE[0], whole=True).defined(e[2][0])
+        except claims.Unknown:
+            raise Inconclusive('cannot prove that every term of the infinite sum is defined')
         return [(Fraction(1), [Fraction(1)])]
     raise Unknown
 
@@ -356,7 +363,7 @@ def series(ev, body, k, a, env):
     try:
         if a < 0:
             raise Unknown
-        b = bound(ev, e, k, env)
+        b = bound(ev, e, k, env, a)
         n = 64
         while True:
             tail = I.of(closed(b, a + n, False)).hi

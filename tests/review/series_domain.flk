@@ -1,0 +1,3 @@
+question T12
+answer suminf(sin(1/(k-100))/2^k,k,1)
+end
