@@ -21,9 +21,7 @@ unchanged. For compound guards the proof checks both simple comparisons before
 combining their truth values. A future short-circuit rule would need to show
 where the second comparison is actually reached.
 
-## Partial Boolean expressions (T13)
-
-**Decided (31 Dec 2026): every operand of and/or must be defined.**
+## Partial Boolean expressions (T13, proposed)
 
 A comparison involving an undefined value cannot establish its own truth.
 When evaluation actually clips a domain outside a successful binder, this
@@ -36,9 +34,7 @@ conjunct or true disjunct to decide the result regardless of order. The first
 is the most conservative for a proof. This patch does not change which
 operands the evaluator visits or decide the general policy.
 
-## Unused givens (T01, U21)
-
-**Decided (31 Dec 2026): an answer that refers to no find needs a verified feasible point.**
+## Unused givens (T01, U21, proposed)
 
 When variables and givens are present and the answer refers to no find
 result, require a feasible point. Replay the original conditions and the
