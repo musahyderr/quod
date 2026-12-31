@@ -103,7 +103,7 @@ def claim(q):
     return ['claim', mode, box, *atom(cond)]
 
 
-def approved(q, shared):
+def approved(q, shared, answer):
     # A strategy or plan can replace the parsed answer on a copy of q.
     # Only the literal source question can authorize its own result.
     from .program import Question, question_line
@@ -127,9 +127,20 @@ def approved(q, shared):
         if shared is not None:
             require(not (set(shared.lets) | set(shared.defs)) & {n for n, _ in q.vars})
         return claim(q)
-    raise Unsupported()
+    require(not (q.vars or q.givens) and q.answer is not None)
+    from . import k1roots, k1scalar
+    shadowed = (set(shared.lets) | set(shared.defs)) if shared is not None else set()
+    require(shadowed.isdisjoint(k1roots.CALLS | {'pi', 'sqrt', 'floor', 'sin', 'cos', 'exp', 'ln', 'atan'}))
+    if q.answer[0] == 'call' and q.answer[1] in k1roots.CALLS:
+        return k1roots.query(q.answer[1], q.answer[2], shadowed)
+    return k1scalar.query(q.answer, answer)
 
 
 def expected(query, answer):
-    require(query[0] in ('claim', 'claim_given') and answer in ('true', 'false'))
-    return answer.upper()
+    if query[0] in ('claim', 'claim_given'):
+        require(answer in ('true', 'false'))
+        return answer.upper()
+    from . import k1roots, k1scalar
+    if query[0] in ('exact', 'bound', 'floor'):
+        return k1scalar.expected(query[0], answer)
+    return k1roots.expected(query, answer)

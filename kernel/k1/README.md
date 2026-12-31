@@ -30,3 +30,29 @@ The runner executes an exact copy of the pinned bytes in a fresh isolated Python
 process (5 s replay timeout, 256 MiB requested through Quod's Job). Only a clean
 ACCEPT earns a mark. OPEN, REJECT, missing K1 and timeout leave the engine's
 answer and level intact. Archived receipts detect stale data, not forgery.
+
+## Existing rule exports
+
+The automatic path also handles direct scalar arithmetic, a single quadratic
+field, floor, and short interval expressions with pi or supported rational
+arguments to sin, cos, exp, ln and atan. Arb proposes dyadic endpoints only.
+K1 independently bounds the functions using exact rational series. Decimal
+centres and radii are read as rationals. No tolerance is added to an error bar.
+
+For direct polynomial questions, the adapter binds distinct root counts
+(closed endpoints, strict Cauchy bound for infinity), the whole ordered
+real-root list, and restricted unit-circle, Mahler and cyclotomic results.
+K1 checks Sturm counts and isolation. For each exact root, the adapter
+additionally requires exact substitution before asking K1 for uniqueness
+in a small open neighbourhood. A reciprocal polynomial's exterior count
+also determines its interior count by inversion. K1 must establish the
+reciprocal trace hypotheses. Repeated trace roots can therefore stay OPEN.
+
+The trusted adapter includes these translations and output checks. Inspect
+quod/k1bind.py, k1scalar.py and k1roots.py separately from the untrusted
+quod/k1values.py producer. Its certificate(query, result, evidence=...) also
+exports standalone factor, resultant, IVT, monotonicity, CRT, modular count,
+set and parameter judgements in CONTRACT.md format. They have no automatic
+mark without a whole-question binding. Explicit charts need caller-supplied
+evidence. No new kernel rules. Mixed fields, unsupported domains, answer
+options and integer promises get no mark.

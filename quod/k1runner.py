@@ -57,7 +57,7 @@ def verify(q, shared, row):
         return 'OPEN'
     if row.get('q') != q.qid or row.get('answer') != row.get('value'):
         return 'REJECT'
-    query = k1bind.approved(q, shared)
+    query = k1bind.approved(q, shared, row['answer'])
     cert = row['k1']
     approved = wire(query)
     proof = cert['proof']
@@ -77,8 +77,20 @@ def attach(q, shared, row):
     """Always discard old marks. Only a full, bound ACCEPT earns a new one."""
     clear(row)
     if 'k1' not in row:
-        return
+        if (not k1status.eligible(row) or q.finds or row.get('option') is not None
+                or row.get('conventions') or row['answer'] != row.get('value')):
+            return
+        try:
+            from .k1values import certificate
+            query = k1bind.approved(q, shared, row['answer'])
+            row['k1'] = certificate(query, k1bind.expected(query, row['answer']))
+        except k1bind.Unsupported:
+            return
+        except Exception:  # A failed proposal must never change the engine result.
+            row['k1_status'] = 'OPEN'
+            return
     try:
+        # Reconstruct the approved query again. Never repair a damaged certificate.
         status = verify(q, shared, row)
         if status == 'ACCEPT':
             row['k1_receipt'] = k1status.receipt(q, shared, row)
