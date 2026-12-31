@@ -1,0 +1,94 @@
+question V4001
+answer norm([3,4*i])
+end
+
+question V4002
+answer norm([3,4])
+end
+
+question V4003
+v := [3,4]
+answer norm(i*v) = norm(v)
+end
+
+question V4004
+answer dist([2+i,3],[2,2])
+end
+
+question V4005
+answer dist([3,3],[2,2])
+end
+
+question V4015
+a := [1,i,1]
+b := [1,0,0]
+answer norm(proj(b,a))^2
+end
+
+question V4016
+a := [1,1,1]
+b := [1,0,0]
+answer norm(proj(b,a))^2
+end
+
+question V4023
+answer im(proj([0,1,0],[1,i,1])[0])
+end
+
+question V4024
+answer dot([1,i],[2,3])
+end
+
+question V4025
+answer dot([2,3],[1,i])
+end
+
+question V4026
+answer dot([1,4],[2,3])
+end
+
+question V5010
+A := [[i,0],[0,1]]
+u := [3/5,4/5]
+answer norm(A*u)^2
+end
+
+question NullPair
+answer norm([1,i])
+end
+
+question BothComplex
+answer [re(proj([i,1+i],[1,i])[0]),im(proj([i,1+i],[1,i])[0])]
+end
+
+question Perpendicular
+answer norm(proj([1,-i],[1,i]))
+end
+
+question ZeroDirection
+answer proj([1,i],[0,0])
+end
+
+question ShortDirection
+answer proj([1,i],[1])
+end
+
+question Irrational
+answer norm([sqrt(2)*i,1])
+end
+
+question IrrationalProj
+answer im(proj([0,1],[1,sqrt(2)*i])[0])
+end
+
+question IrrationalDot
+answer dot([1,sqrt(2)*i],[0,0])
+end
+
+question RealProduct
+answer proj([2,0],[1,1])
+end
+
+question LinearProduct
+answer re(([[i,0],[0,1]]*[i,0])[0])
+end

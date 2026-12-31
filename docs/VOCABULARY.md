@@ -48,7 +48,9 @@ Every name a translation may use. A name not listed here is an error.
 
 ## Built-in functions
 
-`C`, `P`, `abs`, `acos`, `adj`, `adjacent`, `arg`, `asin`, `atan`, `cbrt`, `ceil`, `cis`, `concat`, `conj`, `cos`, `cosec`, `cosh`, `cot`, `cross`, `csc`, `den`, `det`, `diag`, `divisors`, `dot`, `exp`, `fact`, `floor`, `frac`, `gcd`, `identity`, `im`, `int`, `intrel`, `inv`, `isprime`, `lcm`, `len`, `linsolve`, `ln`, `log`, `log10`, `log2`, `max`, `mean`, `min`, `mod`, `norm`, `num`, `pairs`, `permutations`, `pos`, `prod`, `rank`, `rat`, `re`, `require`, `root`, `sec`, `set`, `sgn`, `sin`, `sinh`, `sort`, `sqrt`, `subsets`, `sum`, `sumlist`, `tan`, `together`, `trace`, `transpose`, `tuples`, `variance`, `vp`, `wmean`, `wvariance`
+`C`, `P`, `abs`, `acos`, `adj`, `adjacent`, `arg`, `asin`, `atan`, `cbrt`, `ceil`, `cis`, `concat`, `conj`, `cos`, `cosec`, `cosh`, `cot`, `cross`, `csc`, `den`, `det`, `diag`, `divisors`, `dot`, `exp`, `fact`, `floor`, `frac`, `gcd`, `identity`, `im`, `int`, `intrel`, `inv`, `isprime`, `lcm`, `len`, `linsolve`, `ln`, `log`, `log10`, `log2`, `max`, `mean`, `min`, `mod`, `norm`, `num`, `pairs`, `permutations`, `pos`, `prod`, `proj`, `rank`, `rat`, `re`, `require`, `root`, `sec`, `set`, `sgn`, `sin`, `sinh`, `sort`, `sqrt`, `subsets`, `sum`, `sumlist`, `tan`, `together`, `trace`, `transpose`, `tuples`, `variance`, `vp`, `wmean`, `wvariance`
+
+`dot(u,v)` takes real vectors only. `norm(u)` and `dist(u,v)` use squared moduli. `proj(b,a)` projects b onto the line spanned by nonzero a using the Hermitian product `sum(conj(a[k])*b[k] for k in 0..len(a)-1)` divided by the squared norm of a, times a.
 
 ## Standard library (quod/stdlib.flk)
 
@@ -67,7 +69,6 @@ Every name a translation may use. A name not listed here is an error.
 - `reflect(p, L) = p - 2*line_value(p, L)/(L[0]^2 + L[1]^2)*[L[0], L[1]]`
 - `line_through(p, q) = [q[1] - p[1], p[0] - q[0], q[0]*p[1] - p[0]*q[1]]`
 - `slope(p, q) = (q[1] - p[1])/(q[0] - p[0])`
-- `proj(b, a) = dot(b, a)/dot(a, a)*a`
 - `unit(a) = a/norm(a)`
 - `box(a, b, c) = dot(a, cross(b, c))`
 - `angle(a, b) = acos(dot(a, b)/(norm(a)*norm(b)))`

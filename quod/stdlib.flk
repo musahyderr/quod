@@ -21,7 +21,6 @@ def line_through(p, q) = [q[1] - p[1], p[0] - q[0], q[0]*p[1] - p[0]*q[1]]
 def slope(p, q) = (q[1] - p[1])/(q[0] - p[0])
 
 # vectors
-def proj(b, a) = dot(b, a)/dot(a, a)*a
 def unit(a) = a/norm(a)
 def box(a, b, c) = dot(a, cross(b, c))
 def angle(a, b) = acos(dot(a, b)/(norm(a)*norm(b)))

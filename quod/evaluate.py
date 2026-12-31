@@ -1602,6 +1602,8 @@ class Ev:
     def b_dot(self, u, v):
         if len(u) != len(v):
             raise FlkError('dot needs vectors of the same length')
+        if any(isinstance(x, list) or not czero(x) for x in itertools.chain(u, v)):
+            raise Inconclusive('dot is for real vectors only. For complex vectors use a sum with explicit conjugation.')
         return self.sum_([self.arith('*', a, b) for a, b in zip(u, v)])
 
     def b_cross(self, u, v):
@@ -1611,8 +1613,31 @@ class Ev:
         s = lambda a, b: self.arith('-', a, b)
         return [s(m(u[1], v[2]), m(u[2], v[1])), s(m(u[2], v[0]), m(u[0], v[2])), s(m(u[0], v[1]), m(u[1], v[0]))]
 
+    def norm2(self, u):
+        # Sum real squares directly. conj(z)*z can leave an imaginary
+        # interval when the two copies of z are evaluated independently.
+        def modulus2(z):
+            if isinstance(z, QC):
+                return z.re ** 2 + z.im ** 2
+            if isinstance(z, CI):
+                return z.re.ipow(2) + z.im.ipow(2)
+            return self.arith('*', z, z)
+
+        return self.sum_(modulus2(z) for z in u)
+
     def b_norm(self, u):
-        return self.b_sqrt(self.b_dot(u, u))
+        return self.b_sqrt(self.norm2(u))
+
+    def b_proj(self, b, a):
+        # Project b onto span(a) using <a,b> / <a,a>.
+        if not isinstance(a, list) or not isinstance(b, list) or len(a) != len(b) or not all(
+                is_num(x) for x in itertools.chain(a, b)):
+            raise Inconclusive('proj needs numeric vectors of the same length')
+        den = self.norm2(a)
+        if (den.lo if isinstance(den, I) else den) <= 0:
+            raise Inconclusive('proj needs a nonzero direction')
+        num = self.sum_(self.arith('*', self.b_conj(x), y) for x, y in zip(a, b))
+        return self.arith('*', self.arith('/', num, den), a)
 
     def b_identity(self, n):
         n = self.as_int(n)

@@ -955,6 +955,8 @@ BUILTINS = {
     'max': lambda *x: extreme(spread(x), 'max'), 'min': lambda *x: extreme(spread(x), 'min'),
     'subsets': subsets, 'permutations': permutations, 'tuples': tuples,
     'dot': dot, 'norm': lambda u: root(dot(u, u)),
+    # This checker only represents real scalars. Keep checking real projections.
+    'proj': lambda b, a: arith('*', arith('/', dot(a, b), dot(a, a)), a),
     'cross': lambda u, v: [arith('-', arith('*', u[i], v[j]), arith('*', u[j], v[i])) for i, j in ((1, 2), (2, 0), (0, 1))]
     if len(as_list(u)) == len(as_list(v)) == 3 else _no(),
     'det': det, 'adj': lambda a: adj(a) if is_matrix(a) and len(a) == len(a[0]) <= 6 else _no(),

@@ -29,7 +29,11 @@ def main():
     for n in specials:
         doc = (getattr(ev, 'sp_' + n).__doc__ or '').strip().split('\n')[0]
         lines.append('- `%s` — %s' % (n, doc))
-    lines += ['', '## Built-in functions', '', ', '.join('`%s`' % b for b in builtins), '', '## Standard library (quod/stdlib.flk)', '']
+    lines += ['', '## Built-in functions', '', ', '.join('`%s`' % b for b in builtins), '',
+              '`dot(u,v)` takes real vectors only. `norm(u)` and `dist(u,v)` use squared moduli. '
+              '`proj(b,a)` projects b onto the line spanned by nonzero a using the Hermitian product '
+              '`sum(conj(a[k])*b[k] for k in 0..len(a)-1)` divided by the squared norm of a, times a.',
+              '', '## Standard library (quod/stdlib.flk)', '']
     for line in open(os.path.join(ROOT, 'quod', 'stdlib.flk'), encoding='utf-8'):
         s = line.strip()
         if s.startswith('# ---'):

@@ -38,7 +38,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Option separation | close false choices survived elimination | fixed in 1.1.0: patch 19 tries high precision for closed scalar comparisons. Unresolved elimination still assumes one option is right |
 | Value uniqueness | nearby scalar or vector results merged by tolerance | fixed in 1.1.0: patch 13 removes tolerance merging. A single general nonpolynomial search box can still hide multiple roots |
 | "No solution" vs undefined target | undefined targets could hide feasible points | fixed in 1.1.0: patch 14 covers find value and empty integer objectives |
-| Complex vectors | a nonzero complex vector can get length 0 | open |
+| Complex vectors | a nonzero complex vector could get length 0 | fixed in 1.1.1 (patch 32). Hermitian norm, distance and projection. Real-only dot |
 | AI interface (MCP) | an integer assumption can be dropped from a verdict | open |
 | P08 | fractional orders and jet inputs were truncated, negative orders acted like zero | fixed in 1.1.0 (patch 24): validate orders and require integer jet literals |
 | P12–P15, P17 | differentiation erased undefined constants or a divergent integral | fixed in 1.1.0 (patch 25): retain and evaluate the original domain obligation |

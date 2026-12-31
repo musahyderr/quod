@@ -70,3 +70,16 @@ witness even when another item has no value.
 The assumption that exactly one option is correct applies only to a
 result explicitly labelled as elimination. It does not establish equality
 between the surviving choice and the requested value.
+
+## Complex vectors (confirmed for 1.1.1)
+
+For vectors of equal length, use the Hermitian inner product
+`<a,b> = sum(conj(a[k])*b[k] for k in 0..len(a)-1)`. The first argument
+is conjugated. Matrix multiplication stays linear without conjugation.
+
+- `norm(a)` is the nonnegative square root of the sum of squared moduli.
+- `dist(p,q)` equals `norm(p-q)`.
+- `proj(b,a)` equals `(<a,b>/<a,a>)*a`. The direction a must be nonzero.
+  For a = [1,i,1] and b = [0,1,0] the first coordinate is −i/3.
+- `dot(u,v)` is real-only. For complex inputs write the intended sum
+  explicitly. A component whose imaginary part is proved zero is real.
