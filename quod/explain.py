@@ -383,7 +383,10 @@ def restate(q, shared):
             if m:
                 parts['With'].append(head + '%s = %s' % (m.group(1), say(parse_expr(m.group(2)))))
                 continue
-            if line.startswith(('note ', 'defect ', 'check ', 'integer')):
+            if line == 'integer':
+                parts['Bounds'].append(head + 'the question promises an integer answer')
+                continue
+            if line.startswith(('note ', 'defect ', 'check ')):
                 continue
             for x in sentences(line):
                 x = x.rstrip('.')

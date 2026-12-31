@@ -20,7 +20,7 @@ sys.path.insert(0, ROOT)
 from quod import __version__
 from quod.isolate import MEMORY_MB, Job
 from quod.evaluate import LEVELS
-from mcp_claim import CORRECT, PROVED, TYPED_IN, UNKNOWN, WRONG, compare, judge, span
+from mcp_claim import CORRECT, INTEGER_PROMISE, PROVED, TYPED_IN, UNKNOWN, WRONG, compare, judge, span
 from mcp_typed import typed_questions
 
 VERSIONS = ('2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25')  # the last one is offered to an unknown client
@@ -99,10 +99,13 @@ def verdict(r):
 def _verdict(r):
     if r.get('status') != 'ANSWERED':
         return 'REFUSED: %s' % (r.get('detail') or r.get('status'))
+    condition = ' (' + INTEGER_PROMISE + ')' if r.get('basis') else ''
     if r.get('typed'):
-        return TYPED_IN
+        return TYPED_IN + condition
     if r.get('level') not in PROVED:
-        return 'NOT PROVED (tested only)'
+        return 'NOT PROVED (tested only)' + condition
+    if r.get('basis'):
+        return INTEGER_PROMISE
     if r.get('elimination'):
         return 'CHOSEN BY ELIMINATION (not proved: the other options are proved wrong; assumes exactly one option is right)'
     if r.get('confirmed') == 'independent':
@@ -142,6 +145,9 @@ def check_flk(program, question_ids=None):
         for k in ('confirmed', 'trust', 'final', 'detail', 'warnings', 'conventions', 'defects'):
             if r.get(k):
                 q[k] = r[k]
+        if claimed and r.get('basis'):
+            q['basis'] = r['basis']
+            q['trust'] = q['verdict']
         questions.append(q)
     res = {'questions': questions,
            'note': 'A verdict is about the program, not your original question: compare `restated` with the question.'}
@@ -201,7 +207,7 @@ def verify_answer(program, claimed, question_id=None, question=None):
            'quod': {'answer': quod_says(r), 'level': r.get('level') if quod_says(r) else None,
                        'confirmed': r.get('confirmed')},
            'restated': r.get('restated', []), 'note': 'The verdict is about the program: compare `restated` with the question.'}
-    for k in ('warnings', 'conventions'):
+    for k in ('warnings', 'conventions', 'basis'):
         if r.get(k):
             res[k] = r[k]
     if question:
@@ -241,13 +247,17 @@ def chosen(r, program_text, question_id):
 def cross_check_translations(program_a, program_b, question_id=None, question=None):
     mismatch_lines(question, [])  # refuses a bad question before anything is computed
     a, b = one(program_a, question_id), one(program_b, question_id)
-    sides = {name: {'answer': quod_says(r), 'verdict': verdict(r), 'restated': r.get('restated', [])}
-             for name, r in (('a', a), ('b', b))}
-    if question:
-        for name, r in (('a', a), ('b', b)):
+    sides = {}
+    for name, r in (('a', a), ('b', b)):
+        sides[name] = {'answer': quod_says(r), 'verdict': verdict(r), 'restated': r.get('restated', [])}
+        if r.get('basis'):
+            sides[name]['basis'] = r['basis']
+        if question:
             sides[name]['possible_mismatches'] = mismatch_lines(question, r.get('restated', []))
     res = {}
-    if program_a.split() == program_b.split():
+    if a.get('basis') or b.get('basis'):
+        result, reason = 'CANNOT COMPARE', INTEGER_PROMISE
+    elif program_a.split() == program_b.split():
         result, reason = 'CANNOT COMPARE', 'the two programs are the same text: translate the question again, independently'
     elif any(r.get('status') != 'ANSWERED' or r.get('typed') for r in (a, b)):
         result, reason = 'CANNOT COMPARE', 'a side has no computed answer: see its verdict'
@@ -297,7 +307,10 @@ def check_answer_key(program, key):
     for q, claimed in key.items():
         r = found.get(q, {})
         verdict, reason = judge(r, claimed) if r else (UNKNOWN, 'no result for this question')
-        table.append({'q': q, 'key': claimed, 'quod': quod_says(r), 'verdict': verdict, 'reason': reason})
+        entry = {'q': q, 'key': claimed, 'quod': quod_says(r), 'verdict': verdict, 'reason': reason}
+        if r.get('basis'):
+            entry['basis'] = r['basis']
+        table.append(entry)
     totals = {v: sum(x['verdict'] == v for x in table) for v in ('PROVED CORRECT', 'PROVED WRONG', UNKNOWN)}
     res = {'totals': totals, 'rows': table, 'note': 'Verdicts are about the program: check each translation with restate_flk.'}
     if faults:
@@ -331,7 +344,8 @@ def flk_language_help():
 STRING = {'type': 'string', 'description': 'A .flk program: one or more `question NAME ... end` blocks. See flk_language_help.'}
 TOOLS = {
     'check_flk': (check_flk, 'Compute and check the questions of a .flk program. A `hint x = 1, y = 2` line may propose a solution; it is certified or ignored. Per question: a verdict saying how far '
-                  'the answer can be trusted, the answer, the evidence level and the question restated in plain words.',
+                  'the answer can be trusted, the answer, the evidence level and the question restated in plain words. '
+                  'If basis is present, report the integer promise with the answer. Confirmation is conditional on that promise.',
                   {'program': STRING, 'question_ids': {'type': 'array', 'items': {'type': 'string'}}}, ['program']),
     'restate_flk': (restate_flk, 'Say in plain words what a .flk program asks, computing nothing. Use it to confirm a '
                     'translation before checking. Give `question` (the original wording) to get possible mismatches flagged.',

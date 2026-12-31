@@ -596,7 +596,7 @@ def run_readings(q, shared=None):
     for label in q.readings:
         runs.append((label, run_single(variant(q, label), shared, choices)))
     res = {'q': q.qid, 'defects': q.defects,
-           'readings': [dict({k: r[k] for k in ('status', 'option', 'answer', 'value', 'options', 'refined_bits', 'level', 'detail', 'check', 'time', 'unproved', 'refuted') if k in r},
+           'readings': [dict({k: r[k] for k in ('status', 'option', 'answer', 'value', 'options', 'refined_bits', 'level', 'detail', 'check', 'time', 'unproved', 'refuted', 'basis') if k in r},
                              reading=label) for label, r in runs]}
     # the choice between readings rests on every run, so the weakest one decides the level
     flags = {r['level'] for _, r in runs}
@@ -612,6 +612,11 @@ def run_readings(q, shared=None):
     if same_choice and len(answered) == len(runs) and len({(r['answer'], _chosen(r)) for _, r in runs}) == 1:
         first = runs[0][1]
         res.update({k: first[k] for k in ('value', 'options') if k in first})
+        # Agreement depends on every reading, even when the first is exact.
+        for _, reading in answered:
+            if reading.get('basis'):
+                res['basis'] = reading['basis']
+                break
         if any(r.get('elimination') for _, r in runs):
             res['elimination'] = True
         res['check'] = weakest_check(runs)
@@ -620,7 +625,7 @@ def run_readings(q, shared=None):
     others_refuted = all(r['status'] == 'ANSWERED' or r.get('refuted') and r['level'] != 'TESTED' for _, r in runs)
     if len(answered) == 1 and others_refuted:
         label, r = answered[0]
-        res.update({k: r[k] for k in ('value', 'options', 'check', 'elimination') if k in r})
+        res.update({k: r[k] for k in ('value', 'options', 'check', 'elimination', 'basis') if k in r})
         res['reading'] = label
         return finish(res, 'ANSWERED', r['option'], r['answer'], flags, t0, 'only reading %s is possible (%s)' % (label, listing))
     return finish(res, 'INCONCLUSIVE', None, None, flags, t0, 'the readings do not settle it (%s)' % listing)

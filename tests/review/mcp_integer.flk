@@ -1,0 +1,58 @@
+question D11
+answer sqrt(1+1/10^90)
+integer
+end
+
+question integral
+answer integral(3x^2,x,0,2)
+integer
+end
+
+question exact
+answer gcd(10,15)
+integer
+end
+
+question ordinary
+answer gcd(10,15)
+end
+
+question noninteger
+answer 9/4
+integer
+end
+
+question second
+reading A: answer gcd(3,2)
+reading B: answer sqrt(1+1/10^90)
+integer
+end
+
+question first
+reading A: answer sqrt(1+1/10^90)
+reading B: answer gcd(3,2)
+integer
+end
+
+question sole
+reading A: answer 9/4
+reading B: answer sqrt(1+1/10^90)
+integer
+end
+
+question tested
+answer limit(sin(x)/x,x,0)
+integer
+end
+
+question engine
+given 2>1
+answer exp(ln(6))
+integer
+end
+
+question unique
+reading A: answer sqrt(81)/4
+reading B: answer sqrt(1+1/10^90)
+integer
+end

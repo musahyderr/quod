@@ -10,6 +10,7 @@ CORRECT, WRONG, UNKNOWN = 'PROVED CORRECT', 'PROVED WRONG', 'CANNOT PROVE'
 NUMBER = re.compile(r'-?\d{1,200}(\.\d{1,200})?(/\d{1,200})?\Z')
 ENCLOSURE = re.compile(r'(-?\d+(?:\.\d+)?(?:e[+-]?\d{1,3})?) \(\+/- (\d+(?:\.\d+)?(?:e[+-]?\d{1,3})?)\)\Z')
 TYPED_IN = 'ANSWER TYPED IN, NOT COMPUTED'
+INTEGER_PROMISE = 'CONDITIONAL on the question promising an integer answer'
 
 
 def number(text):
@@ -86,10 +87,15 @@ def judge(r, claimed):
     none = status == 'NO_OPTION' and r.get('confirmed') == 'independent'
     if not matched and not none:
         return UNKNOWN, str(r.get('detail') or status)
+    # An enclosure can identify a unique integer without proving integrality.
+    # In particular, a merged reading's printed value may look exact.
+    condition = ' (' + INTEGER_PROMISE + ')' if r.get('basis') else ''
     if level not in PROVED:
-        return UNKNOWN, 'Quod only tested its answer; that proves nothing either way'
+        return UNKNOWN, 'Quod only tested its answer; that proves nothing either way' + condition
     if r.get('typed'):
-        return UNKNOWN, TYPED_IN + ': the program states the answer instead of computing it'
+        return UNKNOWN, TYPED_IN + ': the program states the answer instead of computing it' + condition
+    if r.get('basis'):
+        return UNKNOWN, INTEGER_PROMISE
     listed = r.get('verdicts') or r.get('options') or []  # `pick` rows carry verdicts, not options
     count = len(listed) or r.get('option_count') or 0  # M04: never guess the number of options
     if r.get('option') and not count:

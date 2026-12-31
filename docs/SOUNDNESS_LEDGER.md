@@ -52,6 +52,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 46 | Q110–Q612 (integer extrema) | a later find or attainment check reused the last integer case and its narrowed bounds | isolate each find and restore each candidate group before testing attainment | review_find_scope_tests | see patch report |
 | 47 | Complex vectors | bilinear squares could cancel and projection used the wrong complex coefficient | sum squared moduli, conjugate the direction in projection and reserve dot for real vectors | review_complex_vectors_tests | see patch report |
 | 48 | Q4006 | rank sent a complex minor to real interval conversion and raised TypeError | compute twice the rank via real and imaginary rational blocks or refuse nonexact complex entries | review_complex_rank_tests | see patch report |
+| 49 | D11 (MCP integer promise) | an integer selected from an enclosure could be presented as proved when MCP or alternative readings dropped its basis | keep the basis on readings and MCP responses, label the promise and withhold unconditional grading and comparison | review_mcp_integer_tests | see patch report |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 
