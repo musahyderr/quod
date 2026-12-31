@@ -1629,8 +1629,12 @@ class Ev:
             if x is not None:
                 return [r[0] for r in x]
         d = self.b_det(a)
-        if self.cmp1('=', d, self.num(0)) is not False:
-            raise NoValue('linsolve: matrix is singular or nearly singular')
+        singular = self.cmp1('=', d, self.num(0))
+        if singular is True:
+            raise NoValue('linsolve: matrix is singular')
+        if singular is None:
+            # The search must split a mixed box, not discard its regular points.
+            raise Inconclusive('linsolve: matrix may be singular (determinant may be zero)')
         inv = self.inv(a)
         return [self.sum_([self.arith('*', inv[i][k], b[k]) for k in range(len(b))]) for i in range(len(b))]
 

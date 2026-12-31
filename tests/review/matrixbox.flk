@@ -1,0 +1,13 @@
+question T04
+var x in [0,1]
+given linsolve([[x]], [1])[0] > 0
+find t = exists x < 1
+answer t
+end
+
+question T05
+var x in [0,1]
+given linsolve([[x]], [1])[0] > 0
+find t = forall x = 1
+answer t
+end
