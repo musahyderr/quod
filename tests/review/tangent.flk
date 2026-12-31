@@ -1,0 +1,12 @@
+question T14
+answer atan(tan(pi/2))
+end
+
+question U20
+answer tan(pi/2)^0
+end
+
+question NestedTangent
+a := tan(pi/2)
+answer [atan(a), 3]
+end

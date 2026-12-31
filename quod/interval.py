@@ -305,9 +305,11 @@ def cos(x):
 
 
 def tan(x):
-    if x.width >= 3.2 or math.isinf(x.lo) or math.isinf(x.hi):
-        return I(-INF, INF)
-    if _contains_phase(x, math.pi / 2) or _contains_phase(x, -math.pi / 2):
+    if (x.width >= 3.2 or math.isinf(x.lo) or math.isinf(x.hi)
+            or _contains_phase(x, math.pi / 2) or _contains_phase(x, -math.pi / 2)):
+        # An outer operation can map the entire line into a finite interval.
+        # It cannot make tangent defined at a pole.
+        brink[0] += 1
         return I(-INF, INF)
     return I(_dn(math.tan(x.lo), U), _up(math.tan(x.hi), U))
 

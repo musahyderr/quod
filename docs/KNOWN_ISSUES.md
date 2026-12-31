@@ -22,6 +22,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Unrelated binders | an integral elsewhere hid ln(pi-pi) | fixed in patch 07, pending release |
 | Undefined parts of an expression | an integral, identity, derivative or condition can ignore a point with no value | open |
 | Rational elimination | inverting a quotient or raising it to power zero could lose its poles | fixed in 1.0.4 |
+| Tangent | a possible pole disappeared under atan or exponent zero | fixed in patch 08 for direct expressions, pending release |
 | Poles | other composed expressions can remove a pole | open |
 | Periodic shortcuts | `floor`, `cases`, `sgn` can give a false period, so a maximum is missed | open |
 | Domains and endpoints | a witness outside a finite domain, or an open rational endpoint, can be accepted | open |

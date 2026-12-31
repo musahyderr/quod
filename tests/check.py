@@ -100,6 +100,7 @@ FILES = {
     'review_gate': {'tests/review/gate.flk', 'tests/review_gate_tests.py', 'tests/check.py', 'tests/run_tests.py',
                     'tests/labels_tests.py', 'bench/soundness.py', 'bench/strict_score.py', 'bench/soundness_keys.py', 'bench/soundness.flk', '*'},
     'review_binder_scope': {'tests/review/binder_scope.flk', '*'},
+    'review_tangent': {'tests/review/tangent.flk', '*'},
     'review_area': {'quod/evaluate.py', 'quod/sections.py', 'quod/recur.py', 'tests/review/area.flk', '*'},
     'examples': {'docs/EXAMPLES.md', '*'},
     'lint': {'run.py', 'quod/program.py'},
