@@ -933,8 +933,23 @@ class Solver:
         return {k: (I.of(v) if any(k == r.name for r in self.reals) else v) for k, v in env.items()}
 
     # ------------------------------------------------------------ queries
+    def fixed_target(self, target):
+        """Independent of every unknown, or explicitly equated to such an expression."""
+        def fixed(e):
+            return not any(symdiff.free_in(e, v.name) for v in self.vars)
+
+        try:
+            t = symdiff.inline(target, self.mk('exact').defs, self.inl_lets)
+        except symdiff.NotDifferentiable:
+            return False
+        return fixed(t) or any(g[0] == 'cmp' and g[1] == ['='] and
+                               ((g[2][0] == t and fixed(g[2][1])) or (g[2][1] == t and fixed(g[2][0])))
+                               for g in self.givens0)
+
     def values(self, target):
         results = []
+        self.one_image = self.fixed_target(target)
+        self.image_groups = []
         self.witnesses = []
         for asg in self.int_candidates():
             if not self.reals:
@@ -964,7 +979,12 @@ class Solver:
                 results.extend(self.sampled_value(target, asg))
                 continue
             keep = lv
-            if (self.has_eq or any(_has_special(g) for g in self.givens)) and lv:
+            equations = self.has_eq or any(_has_equality(g) for g in self.givens)
+            groups = []
+            if lv and not equations and not self.one_image:
+                if any(x.width for hull in self.clusters(lv) for x in hull):
+                    raise Inconclusive('a short range does not establish a unique value')
+            if (equations or any(_has_special(g) for g in self.givens)) and lv:
                 keep = []
                 for hull, members in self.clusters(lv, members=True):
                     env = dict(asg)
@@ -974,6 +994,12 @@ class Solver:
                     sure = self.confirm(env, resolved)
                     if sure is not None and not certify.common_root(self, asg, env):
                         raise Inconclusive('cannot prove a simultaneous solution near ' + self.near(env))
+                    if sure is not None and not self.one_image:
+                        unique = certify.one_root(self, asg, env)
+                        if unique is False or (unique is None and len(members) > 1):
+                            raise Inconclusive('cannot establish a unique value in a solution cluster')
+                        if unique and sure is env and len(members) > 1:
+                            groups.append((len(keep), len(keep) + len(members)))
                     if sure is env:
                         keep.extend(lv[i] for i in members)
                     elif sure is not None:
@@ -986,11 +1012,14 @@ class Solver:
                             self.notes.append('dropped')
             step = max(1, len(keep) // 8)
             self.witnesses.extend(self.box_env(bx, asg) for bx, _ in keep[::step])
+            start = len(results)
             for bx, _ in keep:
                 try:
                     results.append(ev.ev(target, self.box_env(bx, asg)))
                 except EmptyDomain:
                     pass
+            if len(results) == start + len(keep):
+                self.image_groups.extend((start + a, start + b) for a, b in groups)
         return results
 
     def sample_points(self, asg, want=24, tries=None):
@@ -1030,9 +1059,10 @@ class Solver:
         if len(vals) < want // 2:
             raise Inconclusive('too few sample points satisfy the conditions')
         lo, hi = min(v.lo for v in vals), max(v.hi for v in vals)
-        mags = max(1.0, abs(lo), abs(hi))
-        if hi - lo > 1e-9 * mags:
+        if max(v.lo for v in vals) > min(v.hi for v in vals):
             raise Refuted('the value is not the same at every solution (it ranges over [%.6g, %.6g])' % (lo, hi))
+        if lo != hi and not self.one_image:
+            raise Inconclusive('overlapping samples do not establish a unique value')
         self._flags.add('TESTED')
         self.notes.append('constant value checked at %d sample points' % len(vals))
         return [I(lo, hi)]

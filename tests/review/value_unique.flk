@@ -1,0 +1,82 @@
+question T07
+var k in 1..2
+find v = value cbrt(k)/10^12
+answer v
+end
+
+question Overlap
+var k in 1..2
+find v = value sqrt(2)+k/10^35
+answer v
+end
+
+question Chain
+var k in 1..4
+find v = value k/10^35 + sqrt(3)
+answer v
+end
+
+question Vector
+var k in 1..2
+find v = value [1,cbrt(k)/10^12]
+answer v
+end
+
+question Nested
+var k in 1..2
+find v = value [[1,2],[3,k/10^35]]
+answer v
+end
+
+question EqualVector
+var k in 1..2
+find v = value [[k-k,1/3],[1,2]]
+answer v
+end
+
+question Constant
+var k in 1..3
+find v = value sqrt(2)
+answer v
+end
+
+question One
+var k in 1..2
+given k = 2
+find v = value cbrt(k)
+answer v
+end
+
+question Twins
+var x in [0,2]
+given x^2 = 1
+find v = value x
+answer v
+end
+
+question TwoRoots
+var x in [-2,2]
+given x^2 = 2
+find v = value x/10^15
+answer v
+end
+
+question SameImage
+var x in [-2,2]
+given x^2 = 2
+find v = value x^2
+answer v
+end
+
+question TinyRange
+var x in [0,1/10^16]
+find v = value x
+answer v
+end
+
+question CloseRoots
+var x in [0,1/10^12]
+given x*(x-1/10^13) = 0
+find v = value x
+answer v
+end

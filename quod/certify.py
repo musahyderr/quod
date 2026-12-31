@@ -139,6 +139,55 @@ def common_root(s, base, env):
     return result['level'] == 'EXACT' and result['value'] > 0
 
 
+def one_root(s, base, env):
+    """Can several surviving boxes be parts of one root? None means outside these tests."""
+    from .interval import brink
+    from .exactcore.adapter import call
+    if all(env[v.name].width == 0 for v in s.reals):
+        return True
+    if s.newton is not None:
+        cert = Certificates(s, base)
+        edge = brink[0]
+        cert.add_all([{v.name: Fraction(env[v.name].mid) for v in s.reals}])
+        if brink[0] == edge and any(all(b.lo <= env[v.name].lo and env[v.name].hi <= b.hi
+                                        for v, b in zip(s.reals, box)) for box, _, _ in cert.found):
+            return True
+    if len(s.reals) != 1:
+        return None
+    name = s.reals[0].name
+    x = env[name]
+    if not math.isfinite(x.width):
+        return False
+    lo, hi = Fraction(x.lo), Fraction(x.hi)
+    polynomial = True
+    for g in s.givens:
+        if g[0] != 'cmp' or g[1] != ['=']:
+            continue
+        c = attain.poly(('bin', '-', *g[2]), name)
+        if c is None:
+            polynomial = False
+        elif any(c) and len(c) <= 65:
+            result = call('countroots', c, lo, hi)
+            if result['level'] == 'EXACT' and result['value'] == 1:
+                return True
+        for a, b in (g[2], g[2][::-1]):
+            rhs = attain.poly(b, name)
+            if rhs is None or len(rhs) != 1:
+                continue
+            if a == ('call', 'frac', [('name', name)]) and math.floor(lo) == math.floor(hi):
+                return True
+            if a[:2] == ('call', 'area2') and len(a[2]) == 7:
+                # y <= t*x cuts out a trapezoid of strictly increasing area
+                # while the whole edge stays inside the rectangle.
+                cond, u, l, h, v, bottom, top = a[2]
+                if (u != v and ('name', name) not in (u, v)
+                        and cond == ('cmp', ['<='], [v, ('bin', '*', ('name', name), u)])
+                        and all(z[0] == 'num' for z in (l, h, bottom, top))
+                        and 0 <= l[1] < h[1] and 0 <= lo and bottom[1] <= lo*l[1] and hi*h[1] <= top[1]):
+                    return True
+    return False if polynomial else None
+
+
 def _at_rational(s, point):
     """Specialise before testing a removable limit or a polynomial integral."""
     from . import symdiff

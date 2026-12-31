@@ -948,7 +948,11 @@ def run_find(solver, kind, body, mk):
                 # nothing in the part searched, and a tail beyond it not ruled out: never "no solution" (x^2 = 10^40)
                 raise Inconclusive('no solution up to about 2.4e17; one may lie beyond, where the search does not reach')
             raise Refuted('the conditions have no solution')
-        return merge(vals, mk)
+        # One hull per certified root. Distinct integer assignments and
+        # distinct clusters must still agree on the requested value.
+        for a, b in reversed(solver.image_groups):
+            vals[a:b] = [merge(vals[a:b], mk, one_image=True)]
+        return merge(vals, mk, solver.one_image)
     if kind == 'solutions':
         sols = solver.solutions()
         if body is None:
@@ -1011,39 +1015,35 @@ def run_find(solver, kind, body, mk):
     raise FlkError('unknown find kind %s' % kind)
 
 
-def merge(vals, mk):
-    """Merge enclosures from many boxes; one value expected."""
+def merge(vals, mk, one_image=False):
+    """An enclosure is a range, never an equality tolerance."""
     exact = [v for v in vals if isinstance(creal(v), (int, Fraction))]
     if exact and len(exact) == len(vals):
         distinct = set(Fraction(creal(v)) for v in exact)
         if len(distinct) == 1:
             return exact[0]
         raise Refuted('the conditions give several values: %s' % sorted(distinct)[:6])
-    if any(isinstance(creal(v), list) for v in vals):
-        # vector-valued: hull componentwise, but only of boxes that touch in every component
-        shape = _shape(vals[0])
-        if any(_shape(v) != shape for v in vals):
-            raise Refuted('the conditions give lists of different lengths')
-        groups = []
-        for v in sorted(([I.of(x) for x in _entries(v)] for v in vals), key=lambda v: [x.lo for x in v]):
-            near = [g for g in groups if all(max(p.lo, q.lo) - min(p.hi, q.hi) <= 1e-9 * max(1.0, abs(p.mid)) for p, q in zip(g, v))]
-            for g in near:
-                v = [p.hull(q) for p, q in zip(g, v)]
-            groups = [g for g in groups if not any(g is h for h in near)] + [v]
-        if len(groups) > 1:
-            raise Refuted('the conditions give several values: %s' % ', '.join(show(_reshape(shape, iter(g))) for g in groups[:6]))
-        return _reshape(shape, iter(groups[0]))
-    ivs = sorted((I.of(creal(v)) for v in vals), key=lambda x: x.lo)
-    groups = [ivs[0]]
-    for x in ivs[1:]:
-        g = groups[-1]
-        if x.lo <= g.hi + 1e-9 * max(1, abs(g.hi)):
-            groups[-1] = g.hull(x)
-        else:
-            groups.append(x)
-    if len(groups) > 1:
-        raise Refuted('the conditions give several values: %s' % ', '.join(show(g) for g in groups[:6]))
-    return groups[0]
+    shape = _shape(vals[0])
+    if any(_shape(v) != shape for v in vals):
+        raise Refuted('the conditions give lists of different lengths')
+    rows = [[creal(x) for x in _entries(v)] for v in vals]
+    if all(isinstance(x, (int, Fraction)) for row in rows for x in row):
+        if all(row == rows[0] for row in rows):
+            return vals[0]
+        raise Refuted('the conditions give several values: %s' % ', '.join(map(show, vals[:6])))
+
+    out = []
+    unresolved = False
+    for column in zip(*rows):
+        xs = [I.of(x) for x in column]
+        if not one_image and len(xs) > 1:
+            if max(x.lo for x in xs) > min(x.hi for x in xs):
+                raise Refuted('the conditions give several values: %s' % ', '.join(map(show, vals[:6])))
+            unresolved |= any(x.lo != x.hi for x in xs)
+        out.append(I(min(x.lo for x in xs), max(x.hi for x in xs)))
+    if unresolved:
+        raise Inconclusive('overlapping enclosures do not establish a unique value')
+    return _reshape(shape, iter(out))
 
 
 def _shape(v):
