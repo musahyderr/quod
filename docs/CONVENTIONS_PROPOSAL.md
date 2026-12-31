@@ -43,23 +43,30 @@ For example, 0*c + 42 still refers to c. The confirmed rule requires a
 feasible point for an unrelated answer. The current dependency check alone
 cannot recognise all such algebraic cancellations.
 
-## Target domains (T09, proposed)
+## Target domains (T09, confirmed)
 
 For find value, require a defined value at every solution. A surviving
 candidate with an undefined target prevents a proof of a single answer.
 The alternative is to restrict the givens implicitly to the target domain,
-which can conceal a second root. Use the stricter reading provisionally.
+which can conceal a second root. The stricter reading is confirmed.
 
 For extrema keep the existing restriction to points where the objective
 is defined. If all feasible integer points are excluded by the objective,
 report that fact without refuting the givens. Requiring the objective
 to be defined everywhere would change the meaning of existing extrema.
 
-## Witness totality (T17 and U08, proposed)
+## Witness totality (T17 and U08, confirmed)
 
 Keep the documented total predicate rule for forall and exists. Require
 a defined claim at every feasible point even after a witness is found.
 A different convention would allow an existential witness or a universal
 counterexample to settle truth even if another feasible point is undefined.
 That would require an explicit language change. This decision concerns
-find claims. It does not redefine the aggregate any.
+find claims. The aggregate any remains existential and can use a defined
+witness even when another item has no value.
+
+## Elimination (T28, confirmed)
+
+The assumption that exactly one option is correct applies only to a
+result explicitly labelled as elimination. It does not establish equality
+between the surviving choice and the requested value.

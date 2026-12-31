@@ -1,0 +1,76 @@
+question P05
+var x in (0,inf)
+find m = min x+1/x + 0/(x-1)
+answer m
+end
+
+question P22
+var x,y in (0,inf)
+find m = min x+1/x + y+1/y + 0/(x-1)
+answer m
+end
+
+question P23
+var x,y in (0,inf)
+find m = min x+1/x + y+1/y
+answer m
+end
+
+question P25
+var x in [0,2]
+find m = min (x-1)^2
+answer m
+end
+
+question P11
+var x in [-2,2]
+given 0/(x-1) = 0
+find m = max -(x-1)^2
+answer m
+end
+
+question Infimum
+var x in (0,inf)
+find m = inf x+1/x + 0/(x-1)
+answer m
+end
+
+question OtherHole
+var x in (0,inf)
+find m = min x+1/x + 0/(x-2)
+answer m
+end
+
+question OtherMany
+var x,y in (0,inf)
+find m = min x+1/x + y+1/y + 0/(x+1)
+answer m
+end
+
+question Alias
+var x in (0,inf)
+t := 0/(x-1)
+find m = min x+1/x+t
+answer m
+end
+
+question ClosedPi
+var x in (0,inf)
+given x <= 2pi
+find m = max cos(x)
+answer m
+end
+
+question OpenPi
+var x in (0,inf)
+given x < 2pi
+find m = max cos(x)
+answer m
+end
+
+question ReversedPi
+var x in (0,inf)
+given 2pi >= x
+find m = max cos(x)
+answer m
+end

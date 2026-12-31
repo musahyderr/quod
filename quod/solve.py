@@ -1811,6 +1811,46 @@ class Solver:
                     continue
         return False
 
+    def peak_witness(self, target, point, expected, symbol=None):
+        """The algebra proves the bound. Check attainment on the original expressions."""
+        from . import attain
+        if not all(v.admits(point[v.name]) for v in self.reals):
+            return False
+        for mode in ('exact', 'interval'):
+            if mode == 'exact' and any(isinstance(t, I) for t in point.values()):
+                continue
+            ev = self.mk(mode)
+            ev.flags, ev.letcache = set(), {}
+            edge = ev.unhandled()
+            try:
+                for g in self.original_givens:
+                    result = ev.ev(g, dict(point))
+                    if result is True:
+                        continue
+                    # Comparing two enclosures of the same exact endpoint can
+                    # be undecided. Accept only the identical, closed bound.
+                    name = ('name', self.reals[0].name)
+                    if not (result is None and symbol is not None and g[0] == 'cmp'
+                            and g[1] in (['<='], ['>='])
+                            and g[2] in ([name, symbol], [symbol, name])):
+                        return False
+                raw = creal(ev.ev(target, dict(point)))
+                if ev.unhandled() != edge or 'TESTED' in ev.flags:
+                    return False
+                if type(raw) in (int, Fraction):
+                    return expected is None or raw == expected
+                # The symbolic proof supplies equality for irrational witnesses.
+                # Demand a finite, unclipped real evaluation as a domain check.
+                return (isinstance(raw, I) and math.isfinite(raw.width)
+                        and (expected is None or raw.lo <= expected <= raw.hi))
+            except Inexact:
+                continue
+            except attain.BAD as ex:
+                if 'time limit' in str(ex):
+                    raise
+                return False
+        return False
+
     def at_ones(self, target, sgn):
         """Several positive unknowns: the extreme value, if it is reached where all of them are 1 and proved there. Else None."""
         from . import attain
@@ -1820,7 +1860,7 @@ class Solver:
         try:
             e = self.flat(target)
             v = attain.least_at_ones(e if sgn == -1 else ('neg', e), [v.name for v in self.reals])
-            if v is None or not all(self.mk('exact').ev(g, dict(ones)) is True for g in self.givens):
+            if v is None or not self.peak_witness(target, ones, -sgn * v):
                 return None
         except (symdiff.NotDifferentiable, *attain.BAD) as ex:
             if 'time limit' in str(ex):
@@ -1837,18 +1877,14 @@ class Solver:
         v, ev = self.reals[0], self.ev()
         near = [best[v.name].mid] + [c for c in (v.lo, v.hi) if math.isfinite(c)] + [env[v.name].mid for _, env in rest[:200] if env[v.name].width < 1e-3]
 
-        def feasible(p):
+        def feasible(p, candidate):
             P = I.of(creal(ev.ev(p, {})))
             # an open end such as pi/2 is known to rounding only: what is next to it does not count as inside
             gap = 1e-9 * max(1.0, abs(P.mid))
             if P.lo < v.lo or P.hi > v.hi or P.lo <= v.lo + gap and v.lo_open or P.hi >= v.hi - gap and v.hi_open:
                 return False
-            for g in self.givens:
-                h = symdiff.fold(symdiff.subst(g, {v.name: p}))
-                same = h[0] == 'cmp' and h[1] in (['<='], ['>=']) and symdiff.fold(h[2][0]) == symdiff.fold(h[2][1])
-                if not same and ev.ev(h, {}) is not True:
-                    return False
-            return True
+            point = p[1] if p[0] == 'num' else P
+            return self.peak_witness(target, {v.name: point}, None if claim else candidate, p)
         try:
             return attain.exact_peak(ev, self.flat(target), sgn, v.name, v.lo, v.hi, near, feasible,
                                      lambda X: self.check({v.name: X}, ev) == 'out', {}, claim)
@@ -1909,6 +1945,8 @@ class Solver:
                         if v is not None:
                             self.witnesses = [{self.reals[0].name: I.of(creal(self.ev().ev(v[1], {})))}]
                             return I.of(v[0])
+                        if not math.isfinite(ub):
+                            raise Inconclusive('cannot prove attainment on the original domain: no finite bound on a remaining box')
                         raise Inconclusive('cannot prove that the %s is reached: the values come up to %.10g (%s asks for that bound)'
                                            % ({'max': 'greatest value', 'min': 'least value'}[which], sgn * ub, {'max': 'sup', 'min': 'inf'}[which]))
         if sgn == 1:

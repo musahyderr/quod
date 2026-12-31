@@ -776,7 +776,7 @@ def exact_peak(ev, f, sgn, x, lo, hi, near, feasible, out, env, claim=None):
         values = [(Fraction(0) if value(ev, h, x, p) == 0 else None, p) for p in seen]
     else:
         values = [(value(ev, f, x, p), p) for p in seen]
-    best = [(sgn * v, p) for v, p in values if v is not None and feasible(p)]
+    best = [(sgn * v, p) for v, p in values if v is not None and feasible(p, v)]
     if not best:
         return None
     top = sgn * max(v for v, _ in best)
