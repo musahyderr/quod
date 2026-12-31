@@ -1,0 +1,42 @@
+question rootDomain
+var x in [0,2]
+given -1 <= sqrt(x-1)
+find m = max -x
+answer m
+end
+question upper
+var x in [0,1]
+given sqrt(x) <= 5
+find m = min x^2
+answer m
+end
+question logDomain
+var x in [0,2]
+given ln(2x-1)<=0
+find m = max x
+answer m
+end
+question magnitude
+var x in [-3,3]
+given abs(x)>=1
+find m = min x^2
+answer m
+end
+question negative
+var x in [-1,2]
+given sqrt(x)<-1
+find m = max x
+answer m
+end
+question zero
+var x in [-1,1]
+given ln(x)<=0
+find m = min x
+answer m
+end
+question nonzero
+var x in [1,2]
+given ln(x)<=1
+find m = max x
+answer m
+end

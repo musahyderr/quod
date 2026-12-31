@@ -104,7 +104,34 @@ def query(q, shared):
         require(g[0] == 'cmp' and len(g[1]) == 1 and len(g[2]) == 2)
         op = g[1][0]
         require(op in ('<', '>', '<=', '>=', '=', '==', '!='))
-        guards.append(['=' if op == '==' else op, coeffs(replace(('bin', '-', *g[2])))])
+        op = '=' if op == '==' else op
+        left, right = g[2]
+        if right[0] == 'call':
+            left, right = right, left
+            op = {'<': '>', '>': '<', '<=': '>=', '>=': '<=', '=': '=', '!=': '!='}[op]
+        if left[0] != 'call':
+            guards.append([op, coeffs(replace(('bin', '-', left, right)))])
+            continue
+        # Keep definedness as a separate guard, even for a tautological comparison.
+        fn, args = left[1:]
+        require(fn in ('sqrt', 'abs', 'ln') and len(args) == 1 and fn not in q.lets)
+        require(fn not in dict(q.vars) and fn != name)
+        require(shared is None or (fn not in shared.lets and fn not in shared.defs))
+        u, c = replace(args[0]), rational(right)
+        if fn == 'ln':
+            require(c == 0)
+            guards.append(['>', coeffs(u)])
+            guards.append([op, coeffs(('bin', '-', u, ('num', F(1))))])
+        else:
+            if fn == 'sqrt':
+                guards.append(['>=', coeffs(u)])
+            else:
+                u = ('bin', '^', u, ('num', F(2)))
+            # Validate the polynomial even if its magnitude is compared with -1.
+            if fn == 'abs' and c < 0:
+                coeffs(u)
+            # A nonnegative value minus a negative threshold has positive sign.
+            guards.append([op, [1] if c < 0 else coeffs(('bin', '-', u, ('num', c*c)))])
     # Keep the original denominator, even when the numerator shares a factor.
     p, d = objective, ('num', F(1))
     if p[:2] == ('bin', '/'):
