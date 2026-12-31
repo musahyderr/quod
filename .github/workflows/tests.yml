@@ -31,6 +31,8 @@ jobs:
         run: |
           python -I -B bench/soundness.py bench/soundness.flk | tee soundness.txt
           V=$(grep '^verdicts' soundness.txt); echo "$V"; echo "$V" | grep -q "'right': 307" && echo "$V" | grep -q "'refused': 238" && echo "$V" | grep -q "of 545" && ! echo "$V" | grep -q "'wrong'"
+      - name: Stock regressions (95 answers that must stay right)
+        run: python -I -B -m unittest tests/test_stock_answers.py tests/test_stock_options.py
       - name: Other gates
         shell: bash
         run: |
