@@ -6,7 +6,7 @@
 
 An experimental mathematics engine for checking the answers of AI systems, and your own.
 
-**Beta.** Outside reviews found answers marked as proved that were wrong. All found so far are fixed in 1.1.0, and a fresh review is next. Read [Known issues](docs/KNOWN_ISSUES.md) before relying on any result.
+**Beta.** Outside reviews found answers marked as proved that were wrong. All found so far are fixed in 1.1.1. The first fresh review of 1.1.0 found one new kind (complex vectors), also fixed in 1.1.1. Read [Known issues](docs/KNOWN_ISSUES.md) before relying on any result.
 
 [![Licence: AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)

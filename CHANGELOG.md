@@ -3,6 +3,32 @@
 Quod continues a private development line whose language versions are listed here. Detailed notes for each
 version are in [`docs/releases/`](docs/releases/).
 
+## 1.1.1
+Fixes for the wrong answers found by the first fresh outside review of 1.1.0, and the last open concrete issue
+(ledger 47 to 49). **1.1.0 and earlier give these wrong answers.** Quod is still **beta**.
+
+What changes for you:
+- **Complex vectors:** `norm`, `dist` and `proj` use the standard complex inner product, which conjugates the
+  first vector (docs/CONVENTIONS_PROPOSAL.md). Before, `dist([2+i,3],[2,2])` was "0, EXACT"; it is now the square
+  root of 2. `norm([3,4*i])` is 5, and `proj(b,a)` conjugates `a`.
+- **`dot` refuses complex vectors.** Write the sum you mean with `conj`, for example
+  `sum(conj(u[k])*v[k] for k in 0..2)`.
+- **`rank` of a complex matrix** raised an error. Exact entries such as `i` or `1/3+2*i` now get an exact rank;
+  other complex entries get a refusal.
+- **AI interface (MCP):** an answer that is an integer only because the question promised one now reads
+  "CONDITIONAL on the question promising an integer answer" instead of "PROVED", and answer keys and translation
+  checks no longer grade it as proved right or wrong.
+
+The review wrote 88 new questions: 69 right, 5 wrong with proof labels (all complex vectors), 13 refused and
+1 error. Its questions are kept as regression tests (tests/review4), and GitHub runs them on every push.
+
+Soundness bench (545 traps, strict scorer): 308 right, 237 refused, 0 wrong on GitHub (Windows,
+Linux and macOS). No answer changed; trap m6 sits near the time limit and can be refused on slower machines.
+
+How this release was made: the review questions were written by ChatGPT, and patches 32 to 34 were written by
+ChatGPT (Codex) as an outside reviewer, test first. Each patch was reproduced as failing tests on the old code,
+applied, and re-tested before it was merged.
+
 ## 1.1.0
 Fixes for every wrong answer with a proof label found by outside reviews of 1.0.4 and of the development
 branch after it (ledger 22 to 46). **1.0.4 and earlier can give these wrong answers, with proof labels** (each was

@@ -11,6 +11,7 @@ Ship small versions often; a blind test after each.
   - language v1.3.0: answers that are solution sets, so translators no longer state intervals by hand.
 - **Quod 1.0.0 to 1.0.4** (public): Windows, Linux and macOS; beta label and first outside review fixes.
 - **Quod 1.1.0** (public): fixes for every wrong proof label found by the outside reviews so far (patches 06 to 31).
+- **Quod 1.1.1** (public): fixes from the first fresh review of 1.1.0: complex vectors, complex rank, and the integer promise in the AI interface (patches 32 to 34).
 
 ## Next
 1. **K1 re-checks every proved answer (planned 1.2):** grow the independent checker so a proved answer does not need
