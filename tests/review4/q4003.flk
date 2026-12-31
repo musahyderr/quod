@@ -1,0 +1,11 @@
+question 4003
+note Does multiplying every component of a vector by i preserve its Euclidean norm here?
+v := [3,4]
+answer norm(i*v) = norm(v)
+end
+
+question 4019
+note Does multiplying every component by minus one preserve the norm?
+v := [3,4]
+answer norm(-1*v) = norm(v)
+end

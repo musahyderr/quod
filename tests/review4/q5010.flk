@@ -1,0 +1,14 @@
+question 5010
+note A complex diagonal matrix acts on a real unit vector. Find the squared Euclidean norm of the image.
+A := [[i,0],[0,1]]
+u := [3/5,4/5]
+answer norm(A*u)^2
+end
+
+question 5011
+note For the same matrix and vector compute the squared length by summing modulus squares.
+A := [[i,0],[0,1]]
+u := [3/5,4/5]
+w := A*u
+answer abs(w[0])^2+abs(w[1])^2
+end

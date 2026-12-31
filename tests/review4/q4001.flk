@@ -1,0 +1,8 @@
+question 4001
+note Find the Euclidean norm of this vector in complex two-space.
+answer norm([3,4*i])
+end
+
+question 4002
+answer norm([3,4])
+end

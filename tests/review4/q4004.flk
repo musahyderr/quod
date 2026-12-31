@@ -1,0 +1,14 @@
+question 4004
+note Find the Euclidean distance between these two points in complex two-space.
+answer dist([2+i,3],[2,2])
+end
+
+question 4005
+answer dist([3,3],[2,2])
+end
+
+question 4020
+note Find the Euclidean distance between the two complex points using the component moduli.
+d := [2+i,3]-[2,2]
+answer sqrt(abs(d[0])^2+abs(d[1])^2)
+end

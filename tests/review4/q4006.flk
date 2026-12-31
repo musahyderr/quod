@@ -1,0 +1,7 @@
+question 4006
+answer rank([[i,0],[0,1]])
+end
+
+question 4021
+answer rank([[-1,0],[0,1]])
+end

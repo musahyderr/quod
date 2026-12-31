@@ -1,0 +1,11 @@
+question 4024
+answer dot([1,i],[2,3])
+end
+
+question 4025
+answer dot([2,3],[1,i])
+end
+
+question 4026
+answer dot([1,4],[2,3])
+end

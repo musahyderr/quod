@@ -1,0 +1,27 @@
+question 4015
+note Find the squared Euclidean length of the projection of b onto the complex line spanned by a.
+a := [1,i,1]
+b := [1,0,0]
+answer norm(proj(b,a))^2
+end
+
+question 4016
+a := [1,1,1]
+b := [1,0,0]
+answer norm(proj(b,a))^2
+end
+
+question 4022
+note Compute the squared length of the projection of b onto the line through a via the Hermitian product.
+a := [1,i,1]
+b := [1,0,0]
+h(u,v) := sum(conj(u[k])*v[k] for k in 0..2)
+answer abs(h(a,b))^2/h(a,a)
+end
+
+question 4023
+note Find the imaginary part of the first coordinate of the projection of b onto the complex line spanned by a.
+a := [1,i,1]
+b := [0,1,0]
+answer im(proj(b,a)[0])
+end
