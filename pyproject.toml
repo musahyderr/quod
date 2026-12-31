@@ -40,6 +40,8 @@ Documentation = "https://github.com/musahyderr/quod/tree/main/docs"
 py-modules = ["run", "mcp_server", "mcp_claim", "mcp_typed", "mcp_warm"]
 
 [tool.setuptools.packages.find]
+# kernel/k1 is an implicit namespace package. Include it in non-editable wheels.
+namespaces = true
 include = ["quod*", "kernel.k1"]
 
 [tool.setuptools.package-data]

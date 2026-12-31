@@ -5,6 +5,8 @@ PROVED WRONG needs a result at a proof level that certainly differs; whatever ca
 import re
 from fractions import Fraction
 
+from quod.k1status import marked
+
 PROVED = ('EXACT', 'EXHAUSTIVE', 'BOUNDED')
 CORRECT, WRONG, UNKNOWN = 'PROVED CORRECT', 'PROVED WRONG', 'CANNOT PROVE'
 NUMBER = re.compile(r'-?\d{1,200}(\.\d{1,200})?(/\d{1,200})?\Z')
@@ -114,6 +116,6 @@ def judge(r, claimed):
                                  'if exactly one option is right' % k)
     else:
         verdict, why = compare(str(r.get('value', r.get('answer'))), claimed)
-    if verdict != UNKNOWN and r.get('confirmed') != 'independent':
+    if verdict != UNKNOWN and r.get('confirmed') != 'independent' and not marked(r):
         why += ' (engine proof, not independently confirmed)'
     return verdict, why

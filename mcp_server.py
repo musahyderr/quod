@@ -18,6 +18,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 from quod import __version__
+from quod.k1status import marked
 from quod.isolate import MEMORY_MB, Job
 from quod.evaluate import LEVELS
 from mcp_claim import CORRECT, INTEGER_PROMISE, PROVED, TYPED_IN, UNKNOWN, WRONG, compare, judge, span
@@ -108,7 +109,7 @@ def _verdict(r):
         return INTEGER_PROMISE
     if r.get('elimination'):
         return 'CHOSEN BY ELIMINATION (not proved: the other options are proved wrong; assumes exactly one option is right)'
-    if r.get('confirmed') == 'independent':
+    if r.get('confirmed') == 'independent' or marked(r):
         return 'PROVED (independently confirmed)'
     why = re.sub(r' (is|are) not re-checked$', '', str(r.get('final', '')).partition('not re-checked: ')[2])
     return 'PROVED BY ENGINE (not independently confirmed: %s)' % (why or 'no second check was made')
@@ -130,7 +131,8 @@ def rows(program, ids):
     for r in found:
         if r.get('q') in stated:
             r['typed'] = True
-            r.pop('k1_mark', None)
+            if r.pop('k1_mark', None):
+                r['trust'] = verdict(r)
     early = None if code in (0, 2) else 'the run ended early (%s); questions not listed have no answer' % (err.strip().splitlines() or [code])[-1]
     return found, faults, early
 

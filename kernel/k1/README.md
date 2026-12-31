@@ -19,8 +19,9 @@ The kernel is frozen at SHA-256 `248271e59409d7e2f7198bdd0cfd9764ef871c62f76d467
 
 ## Optional replay
 
-A direct answer can carry a separate “checked by K1” mark. This is independent of
-the existing label and final_check result. The trusted adapter re-reads the parsed
+A direct answer can carry a separate “checked by K1” mark. The displayed label retains the evidence
+level and names K1 once. The raw confirmed and final fields still describe
+final_check only. The trust summary accounts for either successful check. The trusted adapter re-reads the parsed
 source statements and derives a query and expected terminal result. For claims
 it binds the quantifier, closed rational box, polynomial comparison and all
 givens. An unsupported assumption, transformed answer or separate subclaim

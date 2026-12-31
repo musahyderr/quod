@@ -19,6 +19,12 @@ def eligible(row):
                 ('basis', 'elimination', 'defects', 'unproved', 'typed')))
 
 
+def marked(row):
+    """Presentation only. The runner issues the mark after bound replay."""
+    return (eligible(row) and row.get('k1_status') == 'ACCEPT' and row.get('k1_mark') == MARK
+            and bool(row.get('k1') and row.get('k1_receipt')))
+
+
 def receipt(q, shared, row):
     """Invalidate stale reports after editing the input, answer or certificate.
     This is a consistency check, not authentication of an untrusted archive.

@@ -1,0 +1,17 @@
+question fraction
+answer 1/4+1/12
+end
+
+question cover
+var x in [-1,1]
+find t = forall x^2+1 > 0
+answer t
+end
+
+question roots
+answer countroots(x^2-1,x)
+end
+
+question untouched
+answer gcd(6,12)
+end

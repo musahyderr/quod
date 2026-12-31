@@ -18,6 +18,7 @@ import time
 from fractions import Fraction
 
 from .parse import parse_expr
+from .k1status import MARK, marked
 
 try:
     import flint
@@ -1510,6 +1511,8 @@ def depends(res):
 
 
 def _label(res):
+    if marked(res):
+        return '%s (%s)' % (res['level'], MARK)
     if res.get('confirmed') == 'independent':
         if res.get('level') == 'TESTED':  # a repeated sample is still a sample
             return 'TESTED (not proved; the sampled check was repeated independently)'
@@ -1528,7 +1531,7 @@ def trust(res):
         return 'sampled, not proved'
     if res.get('elimination') and res.get('status') == 'ANSWERED':
         return ELIMINATION
-    if res.get('confirmed') == 'independent':
+    if res.get('confirmed') == 'independent' or marked(res):
         return 'proved, independently confirmed'
     return 'proved by the engine only'
 

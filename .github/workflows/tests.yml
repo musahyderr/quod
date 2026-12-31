@@ -34,6 +34,7 @@ jobs:
           "$P/quod" --read "$GITHUB_WORKSPACE/examples/first.flk"
           "$P/quod" "$GITHUB_WORKSPACE/examples/first.flk" > clean.jsonl && grep -q '"status": "ANSWERED"' clean.jsonl
           "$P/python" -I -c "import quod, pathlib; assert 'site-packages' in quod.__file__; print('installed', quod.__version__)"
+          "$P/python" -I -B "$GITHUB_WORKSPACE/tests/review_k1_install_tests.py" --installed
       - name: Full test suite
         run: python -I -B tests/check.py full
       - name: Soundness bench (must stay at 0 wrong)
