@@ -67,14 +67,15 @@ gives data that cannot all be true; Quod answers *No solution* instead of a numb
 
 ## Results
 
-All tests are blind: the answer key's SHA-256 was committed before any translation was run, and frozen scores are
+The blind tests use this protocol: the answer key's SHA-256 was committed before any translation was run, and frozen scores are
 never changed. Details and every number: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) and
 [`docs/COMPARISON.md`](docs/COMPARISON.md).
 
 | Test | Result |
 |---|---|
-| 545 adversarial traps written to make an engine wrong | 0 scored wrong; all 202 unanswerable ones refused; 311 of 343 answerable ones scored right. An outside review found that only about 188 of these carry a proof claim (110 are TESTED, 12 come from elimination) and that the scorer accepts some intervals that miss the true value. A stricter re-score is in progress. |
-| Blind tests v3 to v6 and the break test (360 questions) | 0 scored wrong (246 right, the rest refused), with the same scorer caveat |
+| 545 adversarial traps, strict re-score of v1.0.4 (73e82b1) | 310 key matches, 235 refusals including 69 errors, 0 scored wrong. All 202 refusal keys received no answer. The matches split into 34 EXACT, 26 EXHAUSTIVE, 128 BOUNDED, 110 TESTED and 12 by elimination. Of the 128 BOUNDED, 14 rely on an integer promise. That leaves 174 direct proof labels without a recorded promise. A key match does not validate a proof. |
+| Same traps, saved v1.0.3 runs before and after patches 01 to 05 | Both had 311 matches, 234 refusals and 0 scored wrong. The extra match was m6 (TESTED), which hit its time limit on the v1.0.4 run. Trap p20 uses an undeclared x despite its numeric key and counts as a refusal throughout. |
+| Blind tests v3 to v6 and the break test (360 questions) | 0 scored wrong (246 right, the rest refused), under the original scorer, not re-scored here |
 | Translator tests T1 and T2 (120 questions, an AI translating) | 115 right, 2 wrong, 3 refused |
 | Hard answer-key check K2 (20 hidden mistakes) | AI alone 18; AI + SymPy **20**; AI + Quod **20**, with a proof level for each verdict; both tools also found 2 errors in the setter's own key |
 
@@ -180,7 +181,7 @@ More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Every wrong answer ever fo
   translations and the guards reduce this risk; they do not remove it.
 - **Scope.** School and olympiad-style mathematics: algebra, calculus, inequalities, counting, probability,
   polynomials, sums and limits. No proofs in words, no geometry figures, little university mathematics.
-- **Some answerable questions are refused** (32 of 343 in the trap set), for example claims "for every real x" over
+- **Some answerable questions are refused** (33 of 343 on this v1.0.4 trap run), for example claims "for every real x" over
   the whole line, and some values that need extreme precision.
 - **Large counts are slow.** Quod is written in Python; a count over millions of cases can reach the time limit.
 - **Platforms:** the full test suite passes on Windows 11 and on Linux (Ubuntu 24.04). macOS has not been tested, and
@@ -204,7 +205,8 @@ examples/        programs to start from
 
 ```bash
 python -I -B tests/check.py full                     # every suite and test question
-python -I -B bench/soundness.py bench/soundness.flk  # the 545 traps: must stay at 0 wrong
+python -I -B bench/soundness.py bench/soundness.flk replies.jsonl  # all 545 replies required
+python -I -B bench/soundness.py bench/soundness.flk --rescore replies.jsonl
 ```
 
 Every change must keep the soundness bench at 0 wrong. A fix comes with a test that failed first.

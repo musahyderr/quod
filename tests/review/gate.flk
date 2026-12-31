@@ -1,0 +1,14 @@
+# TRUE: 1 | gate | integer
+question gate1
+answer 1
+end
+
+# TRUE: [1/3, 2] | gate | vector
+question gate2
+answer [1/3, 2]
+end
+
+# TRUE: 0 | gate | point
+question gate3
+answer 0
+end

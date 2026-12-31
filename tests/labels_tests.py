@@ -35,7 +35,19 @@ def smoke():
     py = sys.executable
     p = subprocess.run([py, '-I', '-B', os.path.join(ROOT, 'run.py'), os.path.join(ROOT, 'tests', 'smoke.flk')],
                        capture_output=True, text=True, cwd=ROOT)
-    return check_rows([json.loads(l) for l in p.stdout.splitlines() if l.startswith('{')])
+    return checked_output(p, ['s%d' % k for k in range(1, 16)])[1]
+
+
+def checked_output(p, ids):
+    from pathlib import Path
+    sys.path.insert(0, str(Path(ROOT) / 'bench'))
+    from strict_score import coverage
+    try:
+        rows = [json.loads(l) for l in p.stdout.splitlines()]
+        coverage(ids, rows, p.returncode)
+    except ValueError as ex:
+        return [], [str(ex)]
+    return rows, check_rows(rows)
 
 
 def check_rows(rows):
@@ -60,8 +72,7 @@ def elimination():
     py = sys.executable
     p = subprocess.run([py, '-I', '-B', os.path.join(ROOT, 'run.py'), os.path.join(ROOT, 'tests', 'data', 'elimination.flk')],
                        capture_output=True, text=True, cwd=ROOT)
-    rows = [json.loads(l) for l in p.stdout.splitlines() if l.startswith('{')]
-    bad = check_rows(rows)
+    rows, bad = checked_output(p, ['e1', 'e2'])
     for r in rows:
         if r.get('status') == 'ANSWERED' and (r.get('trust') != ELIM or not r.get('elimination')):
             bad.append('%s: elimination not marked (trust %r)' % (r['q'], r.get('trust')))

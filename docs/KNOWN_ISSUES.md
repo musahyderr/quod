@@ -35,8 +35,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 - Some interval results can be labelled EXACT.
 - The integer guard and the probability guard use a tolerance.
 - The translator brief asks for a dummy `answer 0` on unsupported questions; that answer can be confirmed.
-- The benchmark scorer and the test runner accept some intervals that miss the true value, so "0 wrong" is weaker
-  than it looks. A stricter scorer is planned.
+- The trap scorer now requires complete replies and checks printed enclosures. The older blind scores still use the original scorer. Trap p20 uses undeclared x and remains a refusal against a numeric key. The CLI exits 2 for lint errors. Only the documented malformed trap IDs with matching diagnostics can pass that check.
 - macOS: since v1.0.3 a watchdog checks worker memory every 20 ms, so a fast allocation can overshoot the limit
   briefly. Windows (job object) and Linux (`prlimit`) limits are enforced by the system.
 - Quod is not isolated enough to run as a public online service.

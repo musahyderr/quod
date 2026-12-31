@@ -24,6 +24,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 18 | review of v1.0.3 | R05 and R06, `closed_form(0,integral(0*ln(0),x,0,1))` gave true EXACT | folding first erased a domain error. Now polynomial recognition must succeed on the unfurled integrand | review_integrand_tests (R05, R06, R12 and variants) | not measured |
 | 19 | review of v1.0.3 | R07–R09, a minimum of 0 for `(1/(1/y))^2` with x=y | inversion and nonpositive powers lost a denominator. Only discard one that is provably nonzero on the domain | review_pole_tests (R07–09, R13 and variants) | not measured |
 | 20 | review of v1.0.3 | T12, a BOUNDED sum even though `sin(1/(k-100))` is undefined at 100 | bounding sine by 1 skipped its argument. Check definedness on the integer range from the start of the series | review_series_domain_tests (T12 and variants) | not measured |
+| 21 | release gate review of v1.0.4 | a missing reply could pass and an interval missing 1 by more than its radius scored right | require the whole corpus in order, verify printed radii against exact or enclosed keys and separate matches from proof claims | review_gate_tests | 310 matches on v1.0.4, 311 on both saved v1.0.3 runs |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 

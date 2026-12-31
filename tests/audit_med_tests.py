@@ -104,7 +104,7 @@ expect('G1 control: side 1', float(str(run('answer limit(abs(x)/x,x,0,1)').get('
 # G3 (branch review): the scorer judges truth values, lists and unreadable answers, never by an empty number match
 sys.path.insert(0, 'bench')
 import soundness  # noqa: E402
-for a, b, ok in (('true', 'false', False), ('false', 'false', True), ('1', '[1]', True), ('foo', 'bar', False),
+for a, b, ok in (('true', 'false', False), ('false', 'false', True), ('1', '[1]', False), ('[1]', '[1]', True), ('foo', 'bar', False),
                  ('1', '1/0', False), ('[1, 2]', '[1, 2]', True), ('2', '2', True)):
     try:
         got = soundness.verdict(a, dict(status='ANSWERED', level='EXACT', answer=b)) == 'right'

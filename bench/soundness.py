@@ -1,78 +1,98 @@
-"""Score soundness probes: python -I -B bench/soundness.py FILE.flk [out.jsonl]
+"""python -I -B bench/soundness.py FILE.flk [out.jsonl] [--rescore saved.jsonl]
 
-Each question has a line '# TRUE: value | category | proof' above it. REFUSE means that no value is correct.
-right: the value is inside the printed error bar (or equal). WRONG: any other answer. false-none: 'no solution' although one exists.
-refused: no answer (correct where TRUE is REFUSE, otherwise only a gap). One process at a time."""
-import collections
+Run once or re-grade a complete archive without trusting saved truths, verdicts
+or levels as evidence of accuracy. Missing replies invalidate the whole run.
+"""
+import argparse
+from collections import Counter
 import json
-import os
+from pathlib import Path
 import re
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'bench'))
+from strict_score import Key, coverage, evidence, parse, verdict
 
 
-def numbers(s):
-    """[(value, error bar)] of a printed answer such as '[1 (+/- 2.0e-9), 3/4]'."""
-    out = []
-    for m in re.finditer(r'(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)(?:/(\d+))?(?: \(\+/- ([\d.e+-]+)\))?', s):
-        den = float(m[2] or 1)
-        out.append((float(m[1]) / den if den else float('nan'), float(m[3] or 0)))  # x/0 matches nothing
-    return out
+def keys(path):
+    text = Path(path).read_text(encoding='utf-8')
+    blocks = re.findall(r'(?ms)^# TRUE: ([^|\n]+)\|[^\n]*\nquestion +(\S+)[^\n]*\n(.*?)^end[ \t]*$', text)
+    ids = re.findall(r'(?m)^[ \t]*question[ \t]+(\S+)', text)
+    if (not ids or len(set(ids)) != len(ids) or ids != [q for _, q, _ in blocks]
+            or len(re.findall(r'(?m)^# TRUE:', text)) != len(ids)):
+        raise ValueError('expected one key per unique question in a nonempty corpus')
+    raw = {}
+    for value, q, body in blocks:
+        options = re.search(r'(?m)^options (.+)$', body)
+        raw[q] = Key(parse(value.strip()), count=len(options[1].split('|')) if options else 0,
+                     integer=bool(re.search(r'(?m)^integer[ \t]*$', body)))
+    if Path(path).resolve() == Path(__file__).resolve().with_suffix('.flk'):
+        from soundness_keys import supplement
+        return supplement(raw)
+    return raw
 
 
-def shape(s):
-    """the words of a printed answer (true, false, names), numbers and error bars left out; a one-element list
-    and its element are scored alike, as the fixtures write them"""
-    s = re.sub(r'(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)(?:/(\d+))?(?: \(\+/- ([\d.e+-]+)\))?', ' ', s)
-    return re.findall(r'[A-Za-z_]+', s)
+def lint_exit(path, rows, stderr):
+    """run.py exits 2 for lint errors, even after producing all replies.
+    Only allow known malformed inputs in the shipped file, with matching
+    diagnostics. p20 has a numeric key but uses an undeclared x.
+    """
+    if Path(path).resolve() != Path(__file__).resolve().with_suffix('.flk'):
+        return False
+    known = set('p20 er1 er3 er4 er5 er18 er22 er26 sw1 sw2 sw3 sw4 sw5 sw6 sw8 sw9 sw10 sw14 sw15 sw16 sw17'.split())
+    errors = {}
+    for line in stderr.splitlines():
+        m = re.fullmatch(r'PROGRAM ERROR question (\S+): (.+)', line)
+        if not m or m[1] not in known or m[1] in errors:
+            return False
+        errors[m[1]] = 'FlkError: ' + m[2].split(';')[0]
+    return bool(errors) and errors == {
+        r['q']: r.get('detail') for r in rows if isinstance(r, dict)
+        and r.get('q') in known and r.get('status') == 'ERROR' and r.get('answer') is None}
 
 
-def exact_numbers(s):
-    """[Fraction] when every number printed in s is an exact integer or fraction (no decimal point, exponent or error
-    bar), else None"""
-    from fractions import Fraction
-    if '+/-' in s or re.search(r'\d\.\d|\de[+-]?\d', s):
-        return None
-    found = re.findall(r'-?\d+(?:/\d+)?', s)
-    if any(x.endswith('/0') for x in found):
-        return None
-    return [Fraction(x) for x in found] if found else None
-
-
-def verdict(true, r):
-    if r['status'] != 'ANSWERED':
-        gone = 'no solution' in (r.get('detail') or '')
-        return 'false-none' if gone and true != 'REFUSE' else 'refused'
-    if true == 'REFUSE':
-        return 'WRONG'
-    printed = str(r['value']) if r.get('value') is not None else str(r['answer'])
-    want, got = [v for v, _ in numbers(true)], numbers(printed)
-    # the true value is written with about 9 digits, the answer is printed with about 12
-    ok = shape(true) == shape(printed) and len(want) == len(got) and all(abs(g - w) <= e * 1.06 + 2e-8 * max(1, abs(w)) for w, (g, e) in zip(want, got))
-    ew, eg = exact_numbers(true), exact_numbers(printed)  # B07: two exact rationals must be equal, not merely close
-    if ok and ew is not None and eg is not None:
-        ok = ew == eg
-    return 'right' if ok else 'WRONG'
-
-
-def main(path, out=None):
-    text = open(path, encoding='utf-8').read()
-    true = {q: (t.strip(), c.strip()) for t, c, q in re.findall(r'(?m)^# TRUE: ([^|\n]*)\|([^|\n]*)\|[^\n]*\nquestion (\S+)', text)}
-    p = subprocess.run([sys.executable, '-I', '-B', os.path.join(ROOT, 'run.py'), path], capture_output=True, text=True)
-    rows = [json.loads(l) for l in p.stdout.splitlines()]
-    tally = collections.Counter()
+def main(path, out=None, rescore=None):
+    expected = keys(path)
+    if rescore is None:
+        p = subprocess.run([sys.executable, '-I', '-B', str(ROOT / 'run.py'), str(path)],
+                           capture_output=True, text=True)
+        output, code = p.stdout, p.returncode
+    else:
+        if out and Path(out).resolve() == Path(rescore).resolve():
+            raise ValueError('use a separate output file for a re-score')
+        output, code = Path(rescore).read_text(encoding='utf-8'), 0
+    rows = [json.loads(line) for line in output.splitlines()]
+    if rescore is None and code == 2 and lint_exit(path, rows, p.stderr):
+        code = 0
+    coverage(expected, rows, code)
+    source_keys = {q: t.strip() for t, q in re.findall(
+        r'(?m)^# TRUE: ([^|\n]+)\|[^\n]*\nquestion +(\S+)', Path(path).read_text(encoding='utf-8'))}
+    tally, split, conditional = Counter(), Counter(), Counter()
     for r in rows:
-        t, c = true[r['q']]
-        r['verdict'], r['true'] = verdict(t, r), t
-        tally[r['verdict']] += 1
-        print('%-22s %s %-11s true %-14s got %-32s %-10s %5.1fs %s' % (
-            r['q'], c, r['verdict'], t[:14], str(r['answer'])[:32], r['level'], r['time'], (r.get('detail') or '')[:50]))
-    print(dict(tally), 'of', len(true))
+        q = r['q']
+        result = verdict(expected[q], r)
+        bucket = evidence(r) if result == 'right' else None
+        tally[result] += 1
+        if bucket:
+            split['elimination' if r.get('elimination') else r.get('level')] += 1
+            conditional[bucket] += 1
+        # Never propagate old scoring fields from the archive.
+        r['true'] = source_keys[q]
+        r.update(verdict=result, evidence=bucket)
+        print(q, result, r.get('answer'), bucket or '-', (r.get('detail') or '')[:80])
+    print('verdicts', dict(tally), 'of', len(expected))
+    print('matched labels (elimination first)', dict(split))
+    print('matched evidence (conditional proofs separate)', dict(conditional))
     if out:
-        open(out, 'w', encoding='utf-8', newline='\n').write(''.join(json.dumps(r) + '\n' for r in rows))
+        Path(out).write_text(''.join(json.dumps(r) + '\n' for r in rows), encoding='utf-8', newline='\n')
+    return int(bool(set(tally) - {'right', 'refused'} or conditional['review']))
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('path')
+    parser.add_argument('out', nargs='?')
+    parser.add_argument('--rescore', metavar='ARCHIVE')
+    sys.exit(main(**vars(parser.parse_args())))

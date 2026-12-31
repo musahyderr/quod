@@ -5,6 +5,7 @@ One process, one question at a time. Exit code 1 if anything differs.
 Expected values are mathematical facts worked out by hand, not recorded engine output.
 """
 import json
+from fractions import Fraction as F
 import math
 import os
 import re
@@ -18,6 +19,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, os.path.join(ROOT, 'bench'))
 sys.path.insert(0, os.path.join(ROOT, 'tests'))
 sys.setrecursionlimit(5000)
+from strict_score import Interval, contains
+from flint import arb, arb_series
 from run import idle
 from quod import program, solve
 from quod import program
@@ -31,58 +34,72 @@ def run_question(q, shared=None):
 
 
 A = 'ANSWERED'
-r3 = math.sqrt(3)
+# Brackets for the positive roots in ec52, ec70 and ec76. Verify the signs
+# in rational arithmetic before using them as reference enclosures.
+def bracket(mid, f):
+    a, b = F(mid) - F(1, 10**17), F(mid) + F(1, 10**17)
+    if f(a) * f(b) >= 0:
+        raise ValueError('invalid reference bracket')
+    return Interval(a, b)
+
+
+cubic = bracket('2.09455148154232659', lambda x: x**3 - 2*x - 5)
+lehmer = bracket('1.17628081825991751', lambda x: x**10 + x**9 - x**7 - x**6 - x**5 - x**4 - x**3 + x + 1)
+# Integral of x^x from 0 to 1, alternating with decreasing magnitudes.
+partial = sum(F((-1)**(k+1), k**k) for k in range(1, 21))
+sophomore = Interval(partial, partial + F(1, 21**21))
+pi, euler, r3 = arb.pi(), arb(1).exp(), arb(3).sqrt()
 EXPECT = {
     'smoke': {
-        's1': (A, 6508 / 3465), 's2': (A, 4 / 3), 's3': (A, 2), 's4': (A, 'option', 4), 's5': (A, 1),
+        's1': (A, F(6508, 3465)), 's2': (A, F(4, 3)), 's3': (A, 2), 's4': (A, 'option', 4), 's5': (A, 1),
         's6': (A, -2), 's7': (A, 'option', 1), 's8': (A, 3), 's9': ('INCONCLUSIVE',), 's10': (A, 3), 's11': (A, 3),
-        's12': (A, 1 / 4), 's13': (A, math.pi ** 2), 's14': (A, 2 / math.e), 's15': (A, 3)},
+        's12': (A, F(1, 4)), 's13': (A, pi ** 2), 's14': (A, 2 / euler), 's15': (A, 3)},
     'compress': {
         'c1': (A, 16), 'c2': (A, 15), 'c3': (A, [-r3, 0, r3]), 'c4': (A, 'option', 3),
-        'c5': (A, [math.pi / 2, math.pi]), 'c6': (A, 1)},
+        'c5': (A, [pi / 2, pi]), 'c6': (A, 1)},
     'stdlib': {
         'l1': (A, 5), 'l2': (A, 144), 'l3': (A, 'text', '[true, false, false]'), 'l4': (A, [4, r3])},
     # two building blocks per question; c3 is a known gap (it is refused, not wrong)
     'compose': {'c1': (A, 1033), 'c2': (A, 1), 'c3': ('INCONCLUSIVE',), 'c4': (A, 9), 'c5': (A, 5120), 'c6': (A, 1), 'c7': (A, 4), 'c8': (A, 3),
-                'c9': (A, 6), 'c10': (A, 3 / 8), 'c11': (A, 10), 'c12': (A, 1.7182818285),
-                'c13': (A, 1.5 * math.pi), 'c14': (A, math.exp(1 / 4)), 'c15': (A, math.exp(2 / 3) + math.exp(1 / 3) + math.e), 'c16': ('INCONCLUSIVE',)},
+                'c9': (A, 6), 'c10': (A, F(3, 8)), 'c11': (A, 10), 'c12': (A, euler - 1),
+                'c13': (A, 1.5 * pi), 'c14': (A, arb(0.25).exp()), 'c15': (A, (arb(2)/3).exp() + (arb(1)/3).exp() + euler), 'c16': ('INCONCLUSIVE',)},
     'singular': {
-        'sg1': (A, [-1, 2, 2, -4]), 'sg2': (A, [0, 0]), 'sg3': (A, [4, -2]), 'sg4': (A, [1, 0, 1 / 2, 2]), 'sg5': (A, 0), 'sg6': (A, [1, 2]),
-        'sg7': (A, 0.7834305107121344), 'sg8': ('INCONCLUSIVE',), 'sg9': ('INCONCLUSIVE',), 'sg10': ('INCONCLUSIVE',), 'sg11': ('INCONCLUSIVE',), 'sg12': ('INCONCLUSIVE',), 'sg13': ('INCONCLUSIVE',), 'sg20': (A, 0.14849550677592205), 'sg14': (A, 0),
-        'sg15': ('INCONCLUSIVE',), 'sg16': ('INCONCLUSIVE',), 'sg17': (A, 4.5), 'sg18': ('INCONCLUSIVE',), 'sg19': (A, [-1, math.log(2) / 2]),
-        'ar1': (A, 4), 'ar2': (A, 0), 'ar3': (A, [1 / 2, 7 / 2]), 'ar4': (A, [0, 0, 1 / 6]), 'ar5': (A, 12), 'ar6': (A, [1 / 2, 4 / 3]), 'ar7': (A, [0, 5 / 18])},
+        'sg1': (A, [-1, 2, 2, -4]), 'sg2': (A, [0, 0]), 'sg3': (A, [4, -2], F(1, 10000)), 'sg4': (A, [1, 0, F(1, 2), 2]), 'sg5': (A, 0), 'sg6': (A, [1, 2]),
+        'sg7': (A, sophomore), 'sg8': ('INCONCLUSIVE',), 'sg9': ('INCONCLUSIVE',), 'sg10': ('INCONCLUSIVE',), 'sg11': ('INCONCLUSIVE',), 'sg12': ('INCONCLUSIVE',), 'sg13': ('INCONCLUSIVE',), 'sg20': (A, 1/euler + arb(-1).ei()), 'sg14': (A, 0),
+        'sg15': ('INCONCLUSIVE',), 'sg16': ('INCONCLUSIVE',), 'sg17': (A, F(9, 2)), 'sg18': ('INCONCLUSIVE',), 'sg19': (A, [-1, arb(2).log() / 2]),
+        'ar1': (A, 4), 'ar2': (A, 0), 'ar3': (A, [F(1, 2), F(7, 2)]), 'ar4': (A, [0, 0, F(1, 6)]), 'ar5': (A, 12), 'ar6': (A, [F(1, 2), F(4, 3)]), 'ar7': (A, [0, F(5, 18)])},
     'gruntz': {
-        'gz1': (A, [0, 1, 0]), 'gz2': (A, [math.log(2), -1]), 'gz3': ('INCONCLUSIVE',), 'gz4': (A, [1, 0, 1 / 2]), 'gz5': (A, -1), 'gz6': (A, 1),
+        'gz1': (A, [0, 1, 0]), 'gz2': (A, [arb(2).log(), -1]), 'gz3': ('INCONCLUSIVE',), 'gz4': (A, [1, 0, F(1, 2)]), 'gz5': (A, -1), 'gz6': (A, 1),
         'gz7': (A, 5), 'gz8': (A, 1), 'gz9': (A, [0, 0, 0]), 'gz10': (A, 0), 'gz11': ('INCONCLUSIVE',), 'gz12': ('INCONCLUSIVE',),
         'gz13': ('ERROR',), 'gz14': ('INCONCLUSIVE',), 'gz15': (A, [-1, 1]), 'gz16': (A, 'text', '0 (+/- 2.0e-323)'),
         'gz17': (A, [0, 0]), 'gz18': (A, 0), 'gz19': ('INCONCLUSIVE',), 'gz20': ('INCONCLUSIVE',), 'gz21': ('INCONCLUSIVE',), 'gz22': ('ERROR',), 'gz23': ('INCONCLUSIVE',), 'gz24': (A, 0)},
     'exactcore': {
         'ec1': (A, [3, 2, 0, 0]), 'ec2': (A, [2, 3, 2]), 'ec3': (A, [1, 0, 1]), 'ec4': (A, 4), 'ec5': (A, [3, 3, 1, 3]), 'ec6': (A, 0),
-        'ec7': (A, [3, 2, 0, 1, 2]), 'ec8': (A, 3), 'ec9': (A, 2 * math.sqrt(2)), 'ec10': (A, [1, 8, 1]),
+        'ec7': (A, [3, 2, 0, 1, 2]), 'ec8': (A, 3), 'ec9': (A, 2 * arb(2).sqrt()), 'ec10': (A, [1, 8, 1]),
         'ec11': (A, [0, 2, 0]), 'ec13': (A, [3, 0, 1]), 'ec14': (A, [0, 4, 0]), 'ec12': (A, [1, 2, 1]),
         **{'ec%d' % k: ('INCONCLUSIVE',) for k in range(20, 24)}, 'ec24': (A, 0), **{'ec%d' % k: ('ERROR',) for k in range(30, 44)},  # ec24: X06, a constant's certificate replays
         'ec44': ('INCONCLUSIVE',),
         'ec130': (A, 'text', 'true'), 'ec131': (A, 'text', '[false, true, false]'), 'ec132': (A, 'text', 'true'), 'ec133': ('INCONCLUSIVE',), 'ec134': (A, 'text', 'true'),
-        'ec50': (A, [-2, 1 / 3]), 'ec51': (A, [-math.sqrt(2), 0, math.sqrt(2)]), 'ec52': (A, 2.0945514815423265), 'ec53': (A, [5, 3, 3]),
-        'ec54': (A, [1, 2]), 'ec55': (A, 2), 'ec56': (A, [3, 3]), 'ec60': ('INCONCLUSIVE',), 'ec61': ('INCONCLUSIVE',), 'ec62': ('ERROR',),
-        'ec70': (A, 1.176280818259917), 'ec71': (A, [2, 3 / 2]), 'ec72': (A, [1, 6, 12]), 'ec73': (A, [1, 2, 4, 1, 1, -2, 1]), 'ec74': (A, [-2, 0, 1]),
-        'ec75': (A, [1, 3, 4, 7]), 'ec76': (A, [(1 + math.sqrt(5)) / 2, 1.176280818259917]), 'ec77': (A, 'text', '[true, true, true, true]'),
+        'ec50': (A, [-2, F(1, 3)]), 'ec51': (A, [-arb(2).sqrt(), 0, arb(2).sqrt()]), 'ec52': (A, cubic), 'ec53': (A, [5, 3, 3]),
+        'ec54': (A, [1, 2], F(1, 2)), 'ec55': (A, 2), 'ec56': (A, [3, 3]), 'ec60': ('INCONCLUSIVE',), 'ec61': ('INCONCLUSIVE',), 'ec62': ('ERROR',),
+        'ec70': (A, lehmer), 'ec71': (A, [2, F(3, 2)]), 'ec72': (A, [1, 6, 12]), 'ec73': (A, [1, 2, 4, 1, 1, -2, 1]), 'ec74': (A, [-2, 0, 1]),
+        'ec75': (A, [1, 3, 4, 7]), 'ec76': (A, [(1 + arb(5).sqrt()) / 2, lehmer]), 'ec77': (A, 'text', '[true, true, true, true]'),
         'ec80': ('INCONCLUSIVE',), 'ec81': ('INCONCLUSIVE',), 'ec82': ('INCONCLUSIVE',), 'ec83': ('ERROR',), 'ec84': (A, 3),
-        'ec90': (A, math.e), 'ec91': (A, [math.pi ** 2 / 6, math.pi / 4]), 'ec92': (A, [0.9375482543158437, math.e / 2]), 'ec93': (A, 2 * math.log(2)), 'ec94': (A, 1),
+        'ec90': (A, euler), 'ec91': (A, [pi ** 2 / 6, pi / 4]), 'ec92': (A, [-arb_series([2, 1], prec=2).zeta()[1], euler / 2]), 'ec93': (A, 2 * arb(2).log()), 'ec94': (A, 1),
         **{'ec%d' % k: ('INCONCLUSIVE',) for k in range(100, 110)}, 'ec110': ('ERROR',),
-        'ec116': (A, [-5 / 16, 0, 64 / 25]), **{'ec%d' % k: ('INCONCLUSIVE',) for k in (117, 118, 119, 120)}, 'ec121': (A, 1 / 4),
-        'ec122': (A, [2, 1]), 'ec123': (A, [1, 1]), 'ec124': ('ERROR',), 'ec125': (A, [0, math.sqrt(2)]), 'ec126': (A, [3, 1])},
+        'ec116': (A, [-F(5, 16), 0, F(64, 25)]), **{'ec%d' % k: ('INCONCLUSIVE',) for k in (117, 118, 119, 120)}, 'ec121': (A, F(1, 4)),
+        'ec122': (A, [2, 1]), 'ec123': (A, [1, 1]), 'ec124': ('ERROR',), 'ec125': (A, [0, arb(2).sqrt()]), 'ec126': (A, [3, 1])},
     'fartails': {'ft1': ('INCONCLUSIVE',), 'ft2': ('INCONCLUSIVE',), 'ft3': ('INCONCLUSIVE',), 'ft4': ('INCONCLUSIVE',),
-                 'ft5': ('INCONCLUSIVE',), 'ft6': (A, 2), 'ft7': (A, 1e30), 'ft8': ('INCONCLUSIVE',), 'ft9': (A, 2)},
+                 'ft5': ('INCONCLUSIVE',), 'ft6': (A, 2), 'ft7': (A, 10**30), 'ft8': ('INCONCLUSIVE',), 'ft9': (A, 2)},
     'robust': {'r1': ('ERROR',), 'r2': (A, 3), 'r3': (A, 39), 'r4': (A, -6),
-               'r5': (A, 1), 'r6': ('ERROR',), 'r7': (A, math.sqrt(math.pi) * math.gamma(5 / 4) / (2 * math.gamma(7 / 4))),
-               'r8': (A, 0), 'r9': (A, 8), 'r10': (A, 1 / 4), 'r11': (A, 1 / 4), 'r12': (A, 122), 'r13': ('ERROR',),
+               'r5': (A, 1), 'r6': ('ERROR',), 'r7': (A, pi.sqrt() * arb(1.25).gamma() / (2 * arb(1.75).gamma())),
+               'r8': (A, 0), 'r9': (A, 8), 'r10': (A, F(1, 4)), 'r11': (A, F(1, 4)), 'r12': (A, 122), 'r13': ('ERROR',),
                'r14': ('ERROR',), 'r15': (A, 2), 'r16': (A, 34), 'r17': ('ERROR',),
-               'r18': (A, 217 / 36), 'r19': ('INCONCLUSIVE',), 'r20': (A, 'option', 2), 'r21': (A, [0, 1]), 'r22': ('ERROR',),
-               'r23': (A, 1), 'r24': (A, -2), 'r25': (A, [1, 1 + 1 / 2000000]), 'r26': (A, 1),
-               'r27': (A, [1, 3]), 'r28': ('ERROR',), 'r29': (A, [math.sqrt(2), 3]), 'r30': (A, [1, 3, 1, 3]), 'r31': (A, [1, 1]),
-               'r32': (A, 2), 'r33': ('ERROR',), 'r34': (A, 3), 'r35': ('ERROR',), 'r36': (A, 3), 'r37': (A, [1, 2]), 'r38': (A, 2), 'r39': (A, 3), 'r40': (A, 8), 'r41': (A, 1.01), 'r42': ('INCONCLUSIVE',), 'r43': (A, 2), 'r44': (A, 8), 'r45': (A, 1), 'r46': (A, 2), 'r47': (A, 2), 'r48': (A, 1), 'r49': (A, 0), 'r50': (A, 1), 'r51': (A, 1), 'r52': (A, 1.7182818285), 'r53': (A, 1.0695605578), 'r54': (A, 0.6931471806),
-               'r55': (A, 12.2417438110), 'r56': (A, 6.4), 'r57': (A, 0.6931471806), 'r58': ('INCONCLUSIVE',), 'r59': (A, 1), 'r60': (A, 0.5235987756), 'r61': (A, 1.9899924966), 'r62': (A, 2.3504023873),
+               'r18': (A, F(217, 36)), 'r19': ('INCONCLUSIVE',), 'r20': (A, 'option', 2), 'r21': (A, [0, 1]), 'r22': ('ERROR',),
+               'r23': (A, 1), 'r24': (A, [-2]), 'r25': (A, [1, 1 + F(1, 2000000)]), 'r26': (A, 1),
+               'r27': (A, [1, 3]), 'r28': ('ERROR',), 'r29': (A, [arb(2).sqrt(), 3]), 'r30': (A, [1, 3, 1, 3]), 'r31': (A, [1, 1]),
+               'r32': (A, 2), 'r33': ('ERROR',), 'r34': (A, [3]), 'r35': ('ERROR',), 'r36': (A, 3), 'r37': (A, [1, 2]), 'r38': (A, [2]), 'r39': (A, [3]), 'r40': (A, 8), 'r41': (A, [F(101, 100)]), 'r42': ('INCONCLUSIVE',), 'r43': (A, 2), 'r44': (A, 8), 'r45': (A, 1), 'r46': (A, 2), 'r47': (A, 2), 'r48': (A, 1), 'r49': (A, 0), 'r50': (A, 1), 'r51': (A, 1), 'r52': (A, euler - 1), 'r53': (A, euler - arb(0.5).exp()), 'r54': (A, [arb(2).log()]),
+               'r55': (A, 100 * (1 - arb(0.5).cos())), 'r56': (A, F(32, 5)), 'r57': (A, arb(2).log()), 'r58': ('INCONCLUSIVE',), 'r59': (A, 1), 'r60': (A, [pi / 6]), 'r61': (A, 1 - arb(3).cos()), 'r62': (A, 2 * arb(1).sinh()),
                'r63': (A, 7), 'r64': ('ERROR',), 'r65': ('ERROR',), 'r66': (A, 'option', 2), 'r67': ('ERROR',), 'r68': ('ERROR',), 'r69': ('ERROR',), 'r70': (A, 5), 'r71': (A, [3, -2, -3]), 'r72': ('ERROR',), 'r73': ('ERROR',), 'r74': ('INCONCLUSIVE',), 'r75': (A, [1, 2])},
     'bounds': {'b1': (A, 'text', 'true'), 'b2': (A, 'text', '[true, true, true, true, false, false, false]'), 'b3': (A, 'text', 'false'), 'b4': (A, 'text', 'true'),
                'b5': ('INCONCLUSIVE',), 'b6': (A, 'text', 'true'), 'b7': ('INCONCLUSIVE',), 'b8': (A, 'text', 'false'), 'b9': (A, 'text', 'true'), 'b10': (A, 'text', 'false'),
@@ -101,13 +118,13 @@ EXPECT = {
     'guards': {
         'gh1': ('INCONCLUSIVE',), 'gh2': ('INCONCLUSIVE',), 'gh3': (A, 1), 'g1': (A, 3), 'g2': (A, 'option', 2), 'g3': ('INCONCLUSIVE',), 'g4': (A, 4), 'g5': ('INCONCLUSIVE',),
         'g6': (A, 'option', 2), 'g6b': ('INCONCLUSIVE',), 'g7': ('ERROR',), 'g8': (A, 10), 'g9': ('INCONCLUSIVE',), 'g10': ('INCONCLUSIVE',),
-        'g11': ('OUT_OF_BOUNDS',), 'g12': (A, 1 / 2), 'g13': ('OUT_OF_BOUNDS',), 'g14': ('INCONCLUSIVE',),
+        'g11': ('OUT_OF_BOUNDS',), 'g12': (A, F(1, 2)), 'g13': ('OUT_OF_BOUNDS',), 'g14': ('INCONCLUSIVE',),
         'g15': (A, 1), 'g16': ('OUT_OF_BOUNDS',), 'g17': (A, 'option', 1), 'g18': ('OUT_OF_BOUNDS',), 'g19': ('ERROR',),
         'g20': (A, 3), 'g21': (A, 4), 'g22': ('ERROR',), 'g23': (A, 3), 'g24': ('ERROR',), 'g25': (A, 4),
         'g26': (A, 25), 'g27': (A, 7), 'g28': (A, 3), 'g29': ('ERROR',), 'g30': (A, 5), 'g31': (A, 2)},
     'conventions': {
-        'v1': (A, [1, 3]), 'v2': (A, [1 / 2, 1 / 2]), 'v3': (A, [5 / 6, -1 / 4, 3 / 4, 2 / 3, -1 / 6]), 'v4': (A, [-2, 3]),
-        'v5': (A, [-2, 1 / 2]), 'v6': (A, 5 / 4), 'v7': (A, 'text', '[true, true, false]'), 'v8': (A, 'text', 'false'),
+        'v1': (A, [1, 3]), 'v2': (A, [F(1, 2), F(1, 2)]), 'v3': (A, [F(5, 6), -F(1, 4), F(3, 4), F(2, 3), -F(1, 6)]), 'v4': (A, [-2, 3]),
+        'v5': (A, [-2, F(1, 2)]), 'v6': (A, F(5, 4)), 'v7': (A, 'text', '[true, true, false]'), 'v8': (A, 'text', 'false'),
         'v9': (A, 'option', 2), 'v10': (A, 2), 'v11': ('ERROR',), 'v12': ('INCONCLUSIVE',)},
 }
 # extra facts: question -> (field path, expected)
@@ -140,17 +157,6 @@ def report(name, ok, why=''):
         BAD.append(name)
 
 
-def numbers(text):
-    """The numbers of a shown value: '[4 (+/- 6e-15), 1.7]' -> [4.0, 1.7]"""
-    import re
-    s = re.sub(r'\(\+/- [^)]*\)', '', text).strip('[] ')
-    out = []
-    for x in s.split(',') if s else []:
-        n, _, d = x.strip().partition('/')
-        out.append(float(n) / float(d or 1))
-    return out
-
-
 def matches(r, exp):
     if r['status'] != exp[0]:
         return False
@@ -160,9 +166,11 @@ def matches(r, exp):
         return r['option'] == exp[2]
     if exp[1] == 'text':
         return r['answer'] == exp[2]
-    want = exp[1] if isinstance(exp[1], list) else [exp[1]]
-    got = numbers(r['answer'])
-    return len(got) == len(want) and all(abs(g - w) <= 1e-6 * max(1, abs(w)) for g, w in zip(got, want))
+    # Singular integrals and root discs have wider certified radii. Keep
+    # the original centre-accuracy requirement in addition to containment.
+    cap = exp[2] if len(exp) == 3 else F(1, 10**6)
+    return contains(exp[1], r['answer'], cap, sampled=r.get('level') == 'TESTED',
+                    centre_cap=F(1, 10**6))
 
 
 def expected(name, r):
@@ -296,21 +304,21 @@ def linalg_tests():
     gives('eig repeated 3', 'eigenvalues([[3, 1, 0], [0, 3, 0], [0, 0, -1]])', '[-1, 3, 3]')
     r = q('eigenvalues([[1, 1], [1, 0]])')
     report('linalg eig irrational', r['status'] == 'ANSWERED' and r['level'] == 'BOUNDED'
-           and [round(v, 9) for v in numbers(r['answer'])] == [-0.618033989, 1.618033989], str(r))
+           and contains([(1-math.sqrt(5))/2, (1+math.sqrt(5))/2], r['answer'], F(1, 10**10)), str(r))
     gives('eig near-repeated', 'eigenvalues([[1, 1], [2/10^20, 1]])[0] < 1', 'true', 'True', level='BOUNDED')
     r = q('im(eigenvalues([[0, -1], [1, 0]])[0])')
-    report('linalg eig complex', r['status'] == 'ANSWERED' and numbers(r['answer']) == [-1.0], str(r))
+    report('linalg eig complex', r['status'] == 'ANSWERED' and contains(-1, r['answer']), str(r))
     refuses('eig non-square', 'eigenvalues([[1, 2]])')
     refuses('eig symbolic', 'eigenvalues([[sqrt(2), 0], [0, 1]])')
     r = one('question f\nf(x) := linsolve([[1, -6], [-6, 1]], [1/x, x])[0]\nanswer limit(x*f(x), x, 0)\nend\n')
-    report('linalg limit through linsolve', r['status'] == 'ANSWERED' and abs(numbers(r['answer'])[0] + 1 / 35) < 1e-9, str(r))
+    report('linalg limit through linsolve', r['status'] == 'ANSWERED' and contains(F(-1, 35), r['answer'], F(1, 10**9)), str(r))
 
     r = one('question f\nD(x) := det([[1 + sin(x)/x, 1], [1, sin(x)/x]])\nanswer limit(D(x), x, 0)\nend\n')
-    report('linalg limit through det', r['status'] == 'ANSWERED' and numbers(r['answer']) == [1.0], str(r))
+    report('linalg limit through det', r['status'] == 'ANSWERED' and contains(1, r['answer']), str(r))
 
     head = 'question f\nf(x) := linsolve([[1, -6], [-6, 1]], [35/(3x) - 5/2, 35x/3 - 5/2])[0]\nc := limit(x*f(x), x, 0)\n'
     r = one(head + 'answer -1/c + 2*limit(f(x) - c/x, x, 0)\nend\n')
-    report('linalg nested limit exact', r['status'] == 'ANSWERED' and numbers(r['answer']) == [4.0], str(r))
+    report('linalg nested limit exact', r['status'] == 'ANSWERED' and contains(4, r['answer']), str(r))
     for name, body in (('pole', 'f(x)'), ('wrong constant', 'f(x) - c/(2x)')):
         r = one(head + 'answer limit(%s, x, 0)\nend\n' % body)
         report('linalg no limit: ' + name, r['status'] != 'ANSWERED', str(r))
@@ -734,12 +742,10 @@ TRUE = {}  # question -> its true value
 def sound(r):
     """Is a probe of bench/soundness.flk answered rightly, or refused where it should be or is known to be?"""
     import soundness
-    r = engine_view(r)
     if not TRUE:
-        text = open(os.path.join(ROOT, 'bench', 'soundness.flk'), encoding='utf-8').read()
-        TRUE.update({q: t.strip() for t, q in re.findall(r'(?m)^# TRUE: ([^|\n]*)\|[^\n]*\nquestion (\S+)', text)})
-    true = TRUE[r['q']]
-    return soundness.verdict(true, r) == ('refused' if true == 'REFUSE' or r['q'] in GAPS else 'right')
+        TRUE.update(soundness.keys(os.path.join(ROOT, 'bench', 'soundness.flk')))
+    key = TRUE[r['q']]
+    return soundness.verdict(key, r) == ('refused' if key.truth == 'REFUSE' or r['q'] in GAPS else 'right')
 
 
 def soundness_tests():
@@ -748,7 +754,7 @@ def soundness_tests():
     shared, qs = parse_program(text, 'soundness.flk')
     for q in qs:
         if q.qid not in SLOW_PROBES:
-            r = run_question(q, shared)
+            r = program.run_question(q, shared)
             report('soundness ' + q.qid, sound(r), json.dumps(r))
     sums_tests()
 
@@ -1066,7 +1072,7 @@ def slips_tests():
     shared, qs = parse_program(open(path, encoding='utf-8').read(), 'slips.flk')
     rows = {q.qid: run_question(q, shared) for q in qs}
     for q, a in (('ok1', '2'), ('ok2', '6'), ('okreadings', '5')):
-        report('slips ' + q, q in rows and rows[q]['status'] == A and numbers(rows[q]['answer']) == [float(a)], json.dumps(rows.get(q)))
+        report('slips ' + q, q in rows and rows[q]['status'] == A and contains(int(a), rows[q]['answer']), json.dumps(rows.get(q)))
     for q, cause in (('noanswer', "no 'answer' or 'pick' line"), ('after', "after 'end'"), ('twice', 'more than one'), ('both', 'more than one'),
                      ('onereading', 'reading B'), ('unknown', "unknown 'p'"), ('noend', "no 'end'")):
         r = rows.get(q) or {}
@@ -1371,9 +1377,9 @@ def final_tests():
 
 if __name__ == '__main__':
     idle()
-    want = sys.argv[1:] or list(EXPECT) + ['rounding', 'faults', 'explain', 'tools', 'warnings', 'isolation', 'slips', 'handnumbers', 'coeffs', 'limits', 'soundness', 'exactops', 'cppcheck', 'speed', 'ends', 'areas', 'growth', 'power', 'loop', 'refine', 'levels', 'hiprec', 'linalg', 'strategy', 'final', 'prob', 'mismatch', 'labels', 'hint', 'resume', 'intblock', 'claim', 'floor', 'quantifier', 'k1', 'translation', 'series_x01', 'audit_e', 'checker_x02', 'audit_m', 'audit_med', 'plan_port', 'audit_k2', 'finite_plan', 'phase2_k2', 'phase2_replay_exact', 'plan_pool', 'recur', 'periodic', 'conicbox', 'scope', 'floorexact', 'constlimit', 'claimtails', 'intpromote', 'intpromise', 'divisors', 'witness', 'factorsplit', 'memo', 'reader', 'tailproof', 'eliminate', 'quadopt', 'excluded', 'consistency', 'realset', 'review_regroup', 'review_partial_identity', 'review_integrand', 'review_pole', 'review_series_domain', 'review_area', 'cli', 'cppmode', 'examples', 'lint']
+    want = sys.argv[1:] or list(EXPECT) + ['rounding', 'faults', 'explain', 'tools', 'warnings', 'isolation', 'slips', 'handnumbers', 'coeffs', 'limits', 'soundness', 'exactops', 'cppcheck', 'speed', 'ends', 'areas', 'growth', 'power', 'loop', 'refine', 'levels', 'hiprec', 'linalg', 'strategy', 'final', 'prob', 'mismatch', 'labels', 'hint', 'resume', 'intblock', 'claim', 'floor', 'quantifier', 'k1', 'translation', 'series_x01', 'audit_e', 'checker_x02', 'audit_m', 'audit_med', 'plan_port', 'audit_k2', 'finite_plan', 'phase2_k2', 'phase2_replay_exact', 'plan_pool', 'recur', 'periodic', 'conicbox', 'scope', 'floorexact', 'constlimit', 'claimtails', 'intpromote', 'intpromise', 'divisors', 'witness', 'factorsplit', 'memo', 'reader', 'tailproof', 'eliminate', 'quadopt', 'excluded', 'consistency', 'realset', 'review_regroup', 'review_partial_identity', 'review_integrand', 'review_pole', 'review_series_domain', 'review_gate', 'review_area', 'cli', 'cppmode', 'examples', 'lint']
     for s in want:
         {'rounding': rounding, 'faults': faults, 'explain': explain_tests, 'tools': tools_tests, 'warnings': warning_tests,
-         'isolation': isolation_tests, 'slips': slips_tests, 'handnumbers': handnumbers_tests, 'coeffs': coeffs_tests, 'limits': limits_tests, 'soundness': soundness_tests, 'sums': sums_tests, 'ends': ends_tests, 'growth': growth_tests, 'power': power_tests, 'areas': area_tests, 'loop': loop_tests, 'refine': refine_tests, 'levels': level_tests, 'hiprec': hiprec_tests, 'exactops': exactcore_tests, 'cppcheck': cppcheck_tests, 'speed': speed_tests, 'docs': docs_tests, 'linalg': linalg_tests, 'strategy': strategy_tests, 'final': final_tests, 'prob': prob_tests, 'mismatch': mismatch_tests, 'labels': labels_tests, 'hint': lambda: script_tests('hint'), 'resume': lambda: script_tests('resume'), 'intblock': lambda: script_tests('intblock'), 'claim': lambda: script_tests('claim'), 'floor': lambda: script_tests('floor'), 'quantifier': lambda: script_tests('quantifier'), 'k1': lambda: script_tests('k1'), 'translation': lambda: script_tests('translation'), 'series_x01': lambda: script_tests('series_x01'), 'audit_e': lambda: script_tests('audit_e'), 'checker_x02': lambda: script_tests('checker_x02'), 'audit_m': lambda: script_tests('audit_m'), 'audit_med': lambda: script_tests('audit_med'), 'plan_port': lambda: script_tests('plan_port'), 'audit_k2': lambda: script_tests('audit_k2'), 'finite_plan': lambda: script_tests('finite_plan'), 'phase2_k2': lambda: script_tests('phase2_k2'), 'phase2_replay_exact': lambda: script_tests('phase2_replay_exact'), 'plan_pool': lambda: script_tests('plan_pool'), 'recur': lambda: script_tests('recur'), 'periodic': lambda: script_tests('periodic'), 'conicbox': lambda: script_tests('conicbox'), 'scope': lambda: script_tests('scope'), 'floorexact': lambda: script_tests('floorexact'), 'constlimit': lambda: script_tests('constlimit'), 'claimtails': lambda: script_tests('claimtails'), 'intpromote': lambda: script_tests('intpromote'), 'intpromise': lambda: script_tests('intpromise'), 'divisors': lambda: script_tests('divisors'), 'witness': lambda: script_tests('witness'), 'factorsplit': lambda: script_tests('factorsplit'), 'memo': lambda: script_tests('memo'), 'reader': lambda: script_tests('reader'), 'tailproof': lambda: script_tests('tailproof'), 'eliminate': lambda: script_tests('eliminate'), 'quadopt': lambda: script_tests('quadopt'), 'excluded': lambda: script_tests('excluded'), 'consistency': lambda: script_tests('consistency'), 'realset': lambda: script_tests('realset'), 'review_regroup': lambda: script_tests('review_regroup'), 'review_partial_identity': lambda: script_tests('review_partial_identity'), 'review_integrand': lambda: script_tests('review_integrand'), 'review_pole': lambda: script_tests('review_pole'), 'review_series_domain': lambda: script_tests('review_series_domain'), 'review_area': lambda: script_tests('review_area'), 'cli': lambda: script_tests('cli'), 'cppmode': lambda: script_tests('cppmode'), 'examples': lambda: script_tests('examples'), 'lint': lambda: script_tests('lint')}.get(s, lambda: suite(s))()
+         'isolation': isolation_tests, 'slips': slips_tests, 'handnumbers': handnumbers_tests, 'coeffs': coeffs_tests, 'limits': limits_tests, 'soundness': soundness_tests, 'sums': sums_tests, 'ends': ends_tests, 'growth': growth_tests, 'power': power_tests, 'areas': area_tests, 'loop': loop_tests, 'refine': refine_tests, 'levels': level_tests, 'hiprec': hiprec_tests, 'exactops': exactcore_tests, 'cppcheck': cppcheck_tests, 'speed': speed_tests, 'docs': docs_tests, 'linalg': linalg_tests, 'strategy': strategy_tests, 'final': final_tests, 'prob': prob_tests, 'mismatch': mismatch_tests, 'labels': labels_tests, 'hint': lambda: script_tests('hint'), 'resume': lambda: script_tests('resume'), 'intblock': lambda: script_tests('intblock'), 'claim': lambda: script_tests('claim'), 'floor': lambda: script_tests('floor'), 'quantifier': lambda: script_tests('quantifier'), 'k1': lambda: script_tests('k1'), 'translation': lambda: script_tests('translation'), 'series_x01': lambda: script_tests('series_x01'), 'audit_e': lambda: script_tests('audit_e'), 'checker_x02': lambda: script_tests('checker_x02'), 'audit_m': lambda: script_tests('audit_m'), 'audit_med': lambda: script_tests('audit_med'), 'plan_port': lambda: script_tests('plan_port'), 'audit_k2': lambda: script_tests('audit_k2'), 'finite_plan': lambda: script_tests('finite_plan'), 'phase2_k2': lambda: script_tests('phase2_k2'), 'phase2_replay_exact': lambda: script_tests('phase2_replay_exact'), 'plan_pool': lambda: script_tests('plan_pool'), 'recur': lambda: script_tests('recur'), 'periodic': lambda: script_tests('periodic'), 'conicbox': lambda: script_tests('conicbox'), 'scope': lambda: script_tests('scope'), 'floorexact': lambda: script_tests('floorexact'), 'constlimit': lambda: script_tests('constlimit'), 'claimtails': lambda: script_tests('claimtails'), 'intpromote': lambda: script_tests('intpromote'), 'intpromise': lambda: script_tests('intpromise'), 'divisors': lambda: script_tests('divisors'), 'witness': lambda: script_tests('witness'), 'factorsplit': lambda: script_tests('factorsplit'), 'memo': lambda: script_tests('memo'), 'reader': lambda: script_tests('reader'), 'tailproof': lambda: script_tests('tailproof'), 'eliminate': lambda: script_tests('eliminate'), 'quadopt': lambda: script_tests('quadopt'), 'excluded': lambda: script_tests('excluded'), 'consistency': lambda: script_tests('consistency'), 'realset': lambda: script_tests('realset'), 'review_regroup': lambda: script_tests('review_regroup'), 'review_partial_identity': lambda: script_tests('review_partial_identity'), 'review_integrand': lambda: script_tests('review_integrand'), 'review_pole': lambda: script_tests('review_pole'), 'review_series_domain': lambda: script_tests('review_series_domain'), 'review_gate': lambda: script_tests('review_gate'), 'review_area': lambda: script_tests('review_area'), 'cli': lambda: script_tests('cli'), 'cppmode': lambda: script_tests('cppmode'), 'examples': lambda: script_tests('examples'), 'lint': lambda: script_tests('lint')}.get(s, lambda: suite(s))()
     print('FAILED %d: %s' % (len(BAD), ', '.join(BAD)) if BAD else 'ALL PASSED')
     sys.exit(1 if BAD else 0)

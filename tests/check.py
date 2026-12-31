@@ -97,6 +97,8 @@ FILES = {
     'review_integrand': {'tests/review/integrand.flk', '*'},
     'review_pole': {'tests/review/pole.flk', '*'},
     'review_series_domain': {'tests/review/series_domain.flk', '*'},
+    'review_gate': {'tests/review/gate.flk', 'tests/review_gate_tests.py', 'tests/check.py', 'tests/run_tests.py',
+                    'tests/labels_tests.py', 'bench/soundness.py', 'bench/strict_score.py', 'bench/soundness_keys.py', 'bench/soundness.flk', '*'},
     'review_area': {'quod/evaluate.py', 'quod/sections.py', 'quod/recur.py', 'tests/review/area.flk', '*'},
     'examples': {'docs/EXAMPLES.md', '*'},
     'lint': {'run.py', 'quod/program.py'},
@@ -158,30 +160,37 @@ def answers(files, store, fresh=False, jobs=1, only=None, seen=None):
     cache, engine = load(store), fingerprint.Engine(ROOT)
     tasks, plan, times = [], [], []
     for f in files:
-        text, name = open(f, encoding='utf-8').read(), os.path.basename(f)
+        with open(f, encoding='utf-8') as source:
+            text, name = source.read(), os.path.basename(f)
         for k, (q, key) in enumerate(zip(parse_program(text, name)[1], fingerprint.questions(text, name), strict=True)):
             if only and not only(name, q.qid):
                 continue
             key += limits(q)
             old = cache.get(key)
             if not fresh and usable(old, engine):
-                plan.append((f, key, old['row']))
+                plan.append((f, key, q.qid, old['row']))
             else:
-                plan.append((f, key, None))
+                plan.append((f, key, q.qid, None))
                 tasks.append((f, k, q, isolate.hard_limit(q)))
                 times.append(old['row']['time'] if old else 0)
     slow = [k for k in sorted(range(len(tasks)), key=lambda k: -times[k]) if times[k] > 1]  # the longest first
     rows, done = collections.defaultdict(list), pool.run(tasks, jobs, first=slow)
-    for f, key, row in plan:
+    for f, key, qid, row in plan:
         cached = row is not None
         if not cached:
-            d = next(done)
+            d = next(done, None)
+            if d is None:
+                raise ValueError('missing reply for %s %s' % (f, qid))
             row = d.row
             # without a code it is never used again; only its time is remembered
             cache[key] = {'code': engine.of(d.used) if keep(d) else None, 'used': sorted(d.used), 'row': row}
+        if row.get('q') != qid:
+            raise ValueError('expected %s %s, got %s' % (f, qid, row.get('q')))
         rows[f].append(row)
         if seen:
             seen(f, row, cached)
+    if next(done, None) is not None:
+        raise ValueError('unexpected extra worker reply')
     if fingerprint.Engine(ROOT).rest != engine.rest or fingerprint.Engine(ROOT).functions != engine.functions:
         raise SystemExit('the engine was changed during the run: nothing was kept, run it again')
     save(store, cache)
@@ -236,8 +245,21 @@ def tests(fresh, jobs, suites):
         if not judge(name, row):
             bad.append('%s %s' % (name[:-4], row['q']))
             print('FAIL %s %s' % (bad[-1], json.dumps(row)[:300]), flush=True)
-    r = answers(test_files(), os.path.join(CACHE, 'tests.json'), fresh, jobs, lambda name, q: name != 'soundness.flk' or q not in run_tests.SLOW_PROBES, seen)
+    files = test_files()
+    r = answers(files, os.path.join(CACHE, 'tests.json'), fresh, jobs, lambda name, q: name != 'soundness.flk' or q not in run_tests.SLOW_PROBES, seen)
+    for path in files:
+        suite = os.path.basename(path)[:-4]
+        if suite == 'soundness':
+            import soundness
+            required = set(soundness.keys(path)) - run_tests.SLOW_PROBES
+        else:
+            required = set(run_tests.EXPECT[suite])
+        ids = [row['q'] for row in r.rows.get(path, [])]
+        if not required or set(ids) != required or len(ids) != len(required):
+            bad.append(suite + ': missing, duplicate or unexpected test question')
     n = sum(map(len, r.rows.values()))
+    if not n:
+        bad.append('empty regression corpus')
     print('test questions: %d, computed %d, from the cache %d (%.0f s)' % (n, r.ran, n - r.ran, time.time() - t0), flush=True)
 
     def one(name):
@@ -279,8 +301,14 @@ def main(argv):
     elif what == 'full':
         bad = tests(True, jobs, list(FILES) + ['sums'])
     elif what in ('papers', 'accept'):
+        if not PAPERS:
+            print('No development papers configured in this checkout')
+            return 2
         r = answers(PAPERS, os.path.join(CACHE, 'papers.json'), fresh, jobs)
         n = sum(map(len, r.rows.values()))
+        if not n:
+            print('No paper questions found')
+            return 2
         print('paper answers: %d, computed %d, from the cache %d' % (n, r.ran, n - r.ran))
         if what == 'accept':
             now = {'%s %s' % (os.path.basename(f), row['q']): short(row) for f, rs in r.rows.items() for row in rs}

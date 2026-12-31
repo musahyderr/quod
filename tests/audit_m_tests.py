@@ -50,8 +50,10 @@ import soundness
 row = lambda a: {'status': 'ANSWERED', 'answer': a}
 expect('B07 1/3 against 33333334/100000001 is WRONG', soundness.verdict('1/3', row('33333334/100000001')) == 'WRONG', None)
 expect('B07 1/3 against 2/6 is right', soundness.verdict('1/3', row('2/6')) == 'right', None)
-expect('B07 control: 0.333333333 against 0.333333333333 (+/- 1e-12) is right',
-       soundness.verdict('0.333333333', row('0.333333333333 (+/- 1.0e-12)')) == 'right', None)
+expect('B07 exact decimal outside the bar is wrong',
+       soundness.verdict('0.333333333', row('0.333333333333 (+/- 1.0e-12)')) == 'WRONG', None)
+expect('B07 rational inside the bar is right',
+       soundness.verdict('1/3', row('0.333333333333 (+/- 1.0e-12)')) == 'right', None)
 # B01 (the key loader of the exam benchmark) is not part of this repository
 # review: options written on reading lines are found; when no table can be read, the pair is not called a disagreement
 r = {'option': 2}
