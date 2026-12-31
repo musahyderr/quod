@@ -151,6 +151,7 @@ class Solver:
     def __init__(self, ev_factory, variables, givens):
         self.mk = ev_factory
         self.vars = variables
+        self.original_givens = tuple(givens)
         e0 = ev_factory('interval')
         pre = []
         flat = []
@@ -1735,9 +1736,10 @@ class Solver:
                         lo, lo_open = c.lo, op == '>' and c.lo == c.hi
             if math.isinf(lo) and math.isinf(hi):
                 try:
-                    n = attain.turns([self.flat(target)] + self.givens, v.name)
+                    n = attain.turns([self.flat(target)] + self.givens0, v.name)
                     if n:
-                        lo, hi = 0.0, n * 6.283185307179587  # just above 2pi*n
+                        lo, hi = 0.0, math.nextafter(n * 6.283185307179587, math.inf)
+                        lo_open = hi_open = False
                 except (symdiff.NotDifferentiable, *attain.BAD):
                     pass
             if (lo, hi, lo_open, hi_open) == (v.lo, v.hi, v.lo_open, v.hi_open) or not lo < hi:
@@ -1858,6 +1860,15 @@ class Solver:
     def optimum(self, target, which):
         sgn = 1 if which in ('max', 'sup') else -1
         self.spot = None
+        if not self.ints and len(self.reals) == 1:
+            from . import attain
+            var = self.reals[0]
+            if var.lo == -math.inf and var.hi == math.inf:
+                peak = attain.step_peak(self.mk('exact'), target, self.original_givens, var.name, sgn)
+                if peak is not None:
+                    value, point = peak
+                    self.witnesses = [{var.name: I.of(point)}]
+                    return value
         v = self.at_ones(target, sgn)
         if v is not None:
             return v

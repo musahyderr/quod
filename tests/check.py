@@ -114,6 +114,7 @@ FILES = {
     'review_option_separation': {'tests/review/option_separation.flk', '*'},
     'review_filter_convention': {'tests/review/filter_convention.flk', '*'},
     'review_any_extrema': {'tests/review/any_extrema.flk', '*'},
+    'review_phase_domain': {'tests/review/phase_domain.flk', '*'},
     'review_area': {'quod/evaluate.py', 'quod/sections.py', 'quod/recur.py', 'tests/review/area.flk', '*'},
     'examples': {'docs/EXAMPLES.md', '*'},
     'lint': {'run.py', 'quod/program.py'},

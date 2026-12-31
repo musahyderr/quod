@@ -1,0 +1,54 @@
+question P03
+var x in R
+find m = max cos(cases(x > 10, 0, pi))
+answer m
+end
+
+question P04
+var x in R
+find m = max sin(cases(x > 10, pi/2, 0))
+answer m
+end
+
+question P09
+var x in R
+find m = max cos(sgn(x-10)-1)
+answer m
+end
+
+question P19
+var x in R
+find m = sup cos(floor(x/10)-1)
+answer m
+end
+
+question P20
+var x in R
+find m = max sin(x)
+answer m
+end
+
+question Shift
+var x in R
+find m = max sin(x/3 + pi/4)
+answer m
+end
+
+question Whole
+var x in R
+find m = min cos(cases(x < -9,pi,0))
+answer m
+end
+
+question Blocked
+var x in R
+given x <= 5
+find m = max cos(cases(x > 10,0,pi))
+answer m
+end
+
+question Shadow
+var x in R
+find m = max cos(cases(x > 5,pi,x > 10,0,pi))
+answer m
+end

@@ -25,7 +25,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Rational elimination | inverting a quotient or raising it to power zero could lose its poles | fixed in 1.0.4 |
 | Tangent | a possible pole disappeared under atan or exponent zero | fixed in patch 08 for direct expressions, pending release |
 | Poles | other composed expressions can remove a pole | open |
-| Periodic shortcuts | `floor`, `cases`, `sgn` can give a false period, so a maximum is missed | open |
+| Periodic shortcuts | `floor`, `cases`, `sgn` can give a false period, so a maximum is missed | patch 22 requires a rational affine phase and checks all constraints, pending release |
 | Unused givens | a constant answer could ignore inconsistent constraints | patch 09 checks feasibility when no find is referenced, pending release |
 | Claim witnesses | a finite irrational bound or open rational end could be ignored | patch 10 checks point and box membership, pending release |
 | Linear systems | a possibly singular matrix erased an entire search box | patch 11 distinguishes uncertain and singular determinants, pending release |

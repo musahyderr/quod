@@ -124,32 +124,122 @@ def closed(ev, g, names, env):
     return True
 
 
-def periodic(e, x):
-    """Does x appear only as sin, cos, ... of (rational * x + something free of x)?"""
+def _slope(e, x):
+    """Prove e = r*x + b with rational r and x-independent b, without cancellation."""
+    from .solve import _affine
     if not symdiff.free_in(e, x):
-        return True
-    if isinstance(e, tuple) and e[0] == 'call' and e[1] in ('sin', 'cos', 'tan', 'cot', 'sec', 'csc') and len(e[2]) == 1:
-        slope = symdiff.fold(symdiff.d(e[2][0], x))
-        return slope[0] == 'num'
+        return Fraction(0)
+    line = _affine(e, x)
+    if line is not None:
+        return line[0]
+    if e[0] == 'neg':
+        r = _slope(e[1], x)
+        return -r if r is not None else None
+    if e[0] == 'bin' and e[1] in ('+', '-'):
+        a, b = (_slope(t, x) for t in e[2:])
+        if a is not None and b is not None:
+            return a + b if e[1] == '+' else a - b
+    return None
+
+
+def _period(e, x):
+    """A multiplier of 2*pi, or None. A zero derivative between jumps is insufficient."""
+    from .solve import _affine
+    if not symdiff.free_in(e, x):
+        return 1
+    if e[0] == 'call' and e[1] in ('sin', 'cos', 'tan', 'cot', 'sec', 'csc') and len(e[2]) == 1:
+        slope = _slope(e[2][0], x)
+        return None if slope is None else slope.denominator
     if e[0] in ('name', 'comp'):
-        return False
-    return all(periodic(q, x) for p in e[1:] for q in (p if isinstance(p, list) else [p]) if isinstance(q, tuple))
+        return None
+    if e[0] == 'bin':
+        line = _affine(e, x)
+        if line is not None and not line[0]:
+            return 1  # e.g. 0*x, with no variable denominator
+    n = 1
+    for part in e[1:]:
+        for child in part if isinstance(part, list) else [part]:
+            if isinstance(child, tuple):
+                k = _period(child, x)
+                if k is None:
+                    return None
+                n = math.lcm(n, k)
+    return n
+
+
+def periodic(e, x):
+    return _period(e, x) is not None
 
 
 def turns(es, x):
-    """n if 2pi*n is a period: x appears, and only as sin, cos, ... of (rational * x + something free of x). Else 0."""
-    n, es = [1], [symdiff.fold(e) for e in es]
+    """Check the objective and every constraint before shortening a search."""
+    n = 1
+    for e in es:
+        k = _period(e, x)
+        if k is None:
+            return 0
+        n = math.lcm(n, k)
+        if n > 60:
+            return 0
+    return n if any(symdiff.free_in(e, x) for e in es) else 0
 
-    def whole(e):
-        if not isinstance(e, tuple) or not symdiff.free_in(e, x):
-            return True
-        if e[0] == 'call' and e[1] in ('sin', 'cos', 'tan', 'cot', 'sec', 'csc') and len(e[2]) == 1:
-            slope = symdiff.fold(symdiff.d(e[2][0], x))
-            if slope[0] == 'num':
-                n[0] = math.lcm(n[0], slope[1].denominator)
-            return slope[0] == 'num'
-        return e[0] not in ('name', 'comp') and all(whole(q) for p in e[1:] for q in (p if isinstance(p, list) else [p]))
-    return n[0] if any(symdiff.free_in(e, x) for e in es) and all(whole(e) for e in es) and n[0] <= 60 else 0
+
+def step_peak(ev, target, givens, x, sgn):
+    """Exact extrema on R for a trig function of constant branches with affine tests."""
+    from .solve import _affine
+    if target[0] != 'call' or target[1] not in ('sin', 'cos') or len(target[2]) != 1:
+        return None
+    fn, phase = target[1], target[2][0]
+    if fn in ev.defs or fn in ev.odes or x == 'pi' or 'pi' in ev.lets:
+        return None
+
+    # A shifted integer step need not repeat. A single exact zero of its
+    # real phase attains the universal upper bound of cosine.
+    if fn == 'cos' and sgn == 1 and not givens and phase[:2] == ('bin', '-'):
+        step, shift = phase[2:]
+        if (step[0] == 'call' and step[1] in ('sgn', 'floor', 'ceil') and len(step[2]) == 1
+                and step[1] not in ev.defs and step[1] not in ev.odes and shift[0] == 'num'):
+            line = _affine(step[2][0], x)
+            if line and line[0]:
+                p = (shift[1] - line[1]) / line[0]
+                if ev.ev(phase, {x: p}) == 0:
+                    return Fraction(1), p
+        return None
+
+    if phase[:2] != ('call', 'cases') or len(phase[2]) % 2 != 1:
+        return None
+    args = phase[2]
+    cuts = set()
+    for test in list(givens) + args[:-1:2]:
+        if test[0] != 'cmp' or len(test[1]) != 1 or test[1][0] not in ('<', '<=', '>', '>=', '=', '!='):
+            return None
+        line = _affine(('bin', '-', *test[2]), x)
+        if line is None:
+            return None
+        if line[0]:
+            cuts.add(-line[1] / line[0])
+    if not cuts or len(cuts) > 64:
+        return None
+    edges = sorted(cuts)
+    # Signs are fixed on the open cells. Test singleton edges separately.
+    points = [edges[0]-1, edges[-1]+1] + edges + [(a+b)/2 for a, b in zip(edges, edges[1:])]
+    best = None
+    for p in points:
+        ev.tick()
+        if not all(ev.ev(g, {x: p}) is True for g in givens):
+            continue
+        branch = next((args[i+1] for i in range(0, len(args)-1, 2)
+                       if ev.ev(args[i], {x: p}) is True), args[-1])
+        line = _affine(branch, 'pi')
+        if line is None or line[1]:
+            return None
+        q = (line[0] if fn == 'cos' else line[0] - Fraction(1, 2)) % 2
+        v = COS.get(min(q, 2-q))
+        if v is None:
+            return None
+        if best is None or sgn*v > sgn*best[0]:
+            best = Fraction(v), p
+    return best
 
 
 def poly(e, x):
