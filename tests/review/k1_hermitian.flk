@@ -1,0 +1,40 @@
+question length
+answer norm([3,4*i])
+end
+question isometry
+v := [3,4]
+answer norm(i*v)=norm(v)
+end
+question distance
+answer dist([2+i,3],[2,2])
+end
+question projection
+a := [1,i,1]
+b := [1,0,0]
+answer norm(proj(b,a))^2
+end
+question direction
+a := [1,i,1]
+b := [0,1,0]
+answer im(proj(b,a)[0])
+end
+question unitary
+A := [[i,0],[0,1]]
+u := [3/5,4/5]
+answer norm(A*u)^2
+end
+question realDot
+answer dot([1,4],[2,3])
+end
+question determinant
+answer det([[1,2],[3,4]])
+end
+question notDot
+answer dot([1,i],[2,3])
+end
+question zero
+answer norm(proj([1,i],[0,0]))^2
+end
+question mismatch
+answer dist([1,2],[1])
+end

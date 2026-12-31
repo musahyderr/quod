@@ -138,6 +138,13 @@ def approved(q, shared, answer):
             return k1geometric.query(q, shared)
         except Unsupported:
             pass
+    if not q.finds and q.answer and (q.answer[0] == 'cmp' or q.answer[:2] == ('bin', '^')
+            or (q.answer[0] == 'call' and q.answer[1] in ('norm', 'dist', 'dot', 'det', 'im'))):
+        from . import k1hermitian
+        try:
+            return k1hermitian.query(q, shared, answer)
+        except Unsupported:
+            pass
     from . import k1finite
     if (q.lets and not q.finds) or (q.finds and q.vars and all('..' in spec for _, spec in q.vars)):
         return k1finite.query(q, shared)
