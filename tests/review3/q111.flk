@@ -1,0 +1,7 @@
+question 111
+answer closed_form(sin(pi/6),0.50000000000000001)
+end
+
+question 112
+answer closed_form(sin(pi/6),1/2)
+end

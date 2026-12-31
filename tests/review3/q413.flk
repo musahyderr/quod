@@ -1,0 +1,8 @@
+question 413
+var n in 0..3
+var x in [0,6]
+given x >= n
+find a = max x
+find b = min x
+answer b <= 1 and a >= 5
+end

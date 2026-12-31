@@ -1,0 +1,8 @@
+question 213
+var n in 0..3
+var x in [0,8]
+given n <= x <= 8-n
+find a = min x
+find b = max x
+answer b-a
+end

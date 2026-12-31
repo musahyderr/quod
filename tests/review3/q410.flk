@@ -1,0 +1,5 @@
+question 410
+f(t) := t/sqrt(2)
+g(u) := 1.00000000000000001*sqrt(2)*u
+answer identity(g(f(x)),x,x)
+end

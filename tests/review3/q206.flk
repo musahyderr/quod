@@ -1,0 +1,25 @@
+question 206
+var n in 1..4
+var x in [0,5]
+given x <= 5-n
+find low = min x
+find high = max x
+answer [low,high]
+end
+
+question 207
+var n in 1..4
+var x in [0,5]
+given x <= 5-n
+find high = max x
+answer high
+end
+
+question 208
+var n in 1..4
+var x in [0,5]
+given x <= 5-n
+find high = max x
+find low = min x
+answer [low,high]
+end

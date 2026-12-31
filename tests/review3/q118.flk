@@ -1,0 +1,7 @@
+question 118
+answer closed_form(atan(0.33333333333333333*sqrt(3)),pi/6)
+end
+
+question 120
+answer closed_form(atan(sqrt(3)/3),pi/6)
+end

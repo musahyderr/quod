@@ -1,0 +1,18 @@
+question 406
+var n in 0..2
+var x in [0,5]
+given x >= 2*n
+f(t) := (t-1)^2
+find u = max f(x)
+find v = min f(x)
+answer [v,u]
+end
+
+question 407
+var n in 0..2
+var x in [0,5]
+given x >= 2*n
+f(t) := (t-1)^2
+find v = min f(x)
+answer v
+end

@@ -1,0 +1,16 @@
+question 513
+var k in 1..3
+var x in [0,6]
+given x >= k
+find u = sup variance([x,1])
+find l = inf variance([x,1])
+answer [l,u]
+end
+
+question 514
+var k in 1..3
+var x in [0,6]
+given x >= k
+find l = inf variance([x,1])
+answer l
+end

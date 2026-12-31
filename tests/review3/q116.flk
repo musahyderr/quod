@@ -1,0 +1,3 @@
+question 116
+answer closed_form(sin(pi/6)+1/10^18,1/2)
+end

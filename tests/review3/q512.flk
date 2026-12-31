@@ -1,0 +1,16 @@
+question 512
+var k in 1..3
+var x in [0,6]
+given x >= k
+find u = sup mean([x,2,4])
+find l = inf mean([x,2,4])
+answer [l,u]
+end
+
+question 509
+var k in 1..3
+var x in [0,6]
+given x >= k
+find l = min mean([x,2,4])
+answer l
+end

@@ -1,0 +1,16 @@
+question 209
+var n in 1..3
+var x in [0,4]
+given x >= n
+find upper = max x
+find lower = min x
+answer [lower,upper]
+end
+
+question 212
+var n in 1..3
+var x in [0,4]
+given x >= n
+find lower = min x
+answer lower
+end

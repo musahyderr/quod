@@ -1,0 +1,3 @@
+question 119
+answer closed_form(asin(0.50000000000000001),pi/6)
+end

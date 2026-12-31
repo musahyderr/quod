@@ -1,0 +1,7 @@
+question 115
+answer identity(cos(x+pi/3)+cos(x-pi/3),1.00000000000000001*cos(x),x)
+end
+
+question 117
+answer identity(cos(x+pi/3)+cos(x-pi/3),cos(x),x)
+end
