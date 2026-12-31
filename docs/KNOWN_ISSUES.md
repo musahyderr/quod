@@ -43,6 +43,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | P08 | fractional orders and jet inputs were truncated, negative orders acted like zero | validate orders and require integer jet literals (patch 24, pending release) |
 | P12–P15, P17 | differentiation erased undefined constants or a divergent integral | retain and evaluate the original domain obligation (patch 25, pending release) |
 | T29 | a narrow range hid a nonconvergent sine or cosine with unbounded phase | require a vanishing scale or a separate limit argument for detected waves (patch 26, pending release) |
+| Q109, Q209, Q306, Q308, Q408, Q508, Q609 | loop indices captured substituted arguments and local bindings changed global values | rename conflicting parameters and indices in lexical scope (patch 27, pending release) |
 
 ## Other issues
 

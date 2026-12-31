@@ -697,6 +697,12 @@ def compute(q, shared, ctx):
         lets.update(shared.lets)
     defs.update(q.defs)
     lets.update(q.lets)
+    # A formal parameter is local even when a later symbolic pass inlines lets.
+    from . import symdiff
+    outer = NAMES | lets.keys() | {n for n, _ in q.vars}
+    for f, (params, body) in defs.items():
+        if not outer.isdisjoint(params):
+            defs[f] = symdiff.local_params(params, body, outer)
     flags = set()
 
     letcache = {}

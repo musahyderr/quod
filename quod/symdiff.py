@@ -191,6 +191,38 @@ def _binder_positions(e):
     return [k for k in BINDERS.get(e[1], []) if k < len(e[2]) and e[2][k][0] == 'name']
 
 
+def _local():
+    # @ cannot occur in a source identifier.
+    _fresh[0] += 1
+    return ('name', '@bound_%d' % _fresh[0])
+
+
+def local_params(params, body, globals_):
+    rename = {n: _local() for n in params if n in globals_}
+    if not rename:
+        return params, body
+    return [rename[n][1] if n in rename else n for n in params], subst(body, rename)
+
+
+def subst_comp(e, m, avoid=()):
+    # A generator binds in later iterables, the filter and the body, never
+    # in its own iterable. Inserted expressions keep their free variables.
+    gens, scope = [], dict(m)
+    for v, it in e[3]:
+        source = subst(it, scope)
+        names = v if isinstance(v, list) else [v]
+        for name in names:
+            scope.pop(name, None)
+        bound = []
+        for name in names:
+            if name in avoid or any(free_in(arg, name) for arg in scope.values()):
+                scope[name] = _local()
+                name = scope[name][1]
+            bound.append(name)
+        gens.append((bound if isinstance(v, list) else bound[0], source))
+    return ('comp', e[1], subst(e[2], scope), gens, subst(e[4], scope) if e[4] else None)
+
+
 def subst(e, m):
     t = e[0]
     if t == 'name':
@@ -205,8 +237,7 @@ def subst(e, m):
             ren = {}
             for nme in names:
                 if any(free_in(v, nme) for v in m2.values()):
-                    _fresh[0] += 1
-                    ren[nme] = ('name', '%s__%d' % (nme, _fresh[0]))
+                    ren[nme] = _local()
             bodies = (0, 1) if e[1] == 'identity' and pos == [2] else BODIES.get(e[1], (0,))
             if ren:
                 args = [subst(a, ren) if k in bodies else a for k, a in enumerate(args)]
@@ -225,13 +256,7 @@ def subst(e, m):
     if t in ('num', 'str'):
         return e
     if t == 'comp':
-        # Each iterable sees preceding generators, never its own index.
-        gens, m2 = [], dict(m)
-        for v, it in e[3]:
-            gens.append((v, subst(it, m2)))
-            for name in v if isinstance(v, list) else [v]:
-                m2.pop(name, None)
-        return ('comp', e[1], subst(e[2], m2), gens, subst(e[4], m2) if e[4] else None)
+        return subst_comp(e, m)
     out = [t]
     for part in e[1:]:
         if isinstance(part, tuple):

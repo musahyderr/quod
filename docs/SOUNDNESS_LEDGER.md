@@ -45,6 +45,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 39 | P08 | fractional orders and jet inputs were truncated, negative orders acted like zero | validate orders and require integer jet literals | review_derivative_order_tests | see patch report |
 | 40 | P12–P15, P17 | differentiation erased undefined constants or a divergent integral | retain and evaluate the original domain obligation | review_derivative_domain_tests | see patch report |
 | 41 | T29 | a narrow range hid a nonconvergent sine or cosine with unbounded phase | require a vanishing scale or a separate limit argument for detected waves | review_oscillation_tests | see patch report |
+| 42 | Q109, Q209, Q306, Q308, Q408, Q508, Q609 | loop indices captured substituted arguments and local bindings changed global values | rename conflicting parameters and indices in lexical scope | review_lexical_names_tests | see patch report |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 
