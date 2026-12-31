@@ -124,7 +124,7 @@ def approved(q, shared, answer):
                  'defs', 'lets', 'odes', 'derived', 'defects'):
         require(getattr(original, attr) == getattr(q, attr))
     from . import k1finite
-    if q.lets or (q.finds and q.vars and all('..' in spec for _, spec in q.vars)):
+    if (q.lets and not q.finds) or (q.finds and q.vars and all('..' in spec for _, spec in q.vars)):
         return k1finite.query(q, shared)
     if q.finds:
         if shared is not None:
@@ -132,6 +132,7 @@ def approved(q, shared, answer):
         if len(q.finds) == 1 and q.finds[0][1] in ('max', 'min', 'inf', 'sup', 'value'):
             from . import k1extrema
             return k1extrema.query(q, shared)
+        require(not q.lets)
         return claim(q)
     require(not (q.vars or q.givens) and q.answer is not None)
     from . import k1roots, k1scalar

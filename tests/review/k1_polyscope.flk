@@ -1,0 +1,35 @@
+question parameter
+c := 19/10
+var x in (0,inf)
+given x < 1
+find m = min x^2-c*x
+answer m
+end
+question boundary
+c := 2
+var x in (0,inf)
+given x < 1
+find m = inf x^2-c*x
+answer m
+end
+question discreteSum
+var x in [-10,10]
+find m = min sum((x-k)^2 for k in 1..5)
+answer m
+end
+question signed
+var x in [-3,1]
+find m = min sum((x-k)^2 for k in -2..0)
+answer m
+end
+question partial
+var x in [-1,1]
+find m = max sum(1/(x-k) for k in 0..1)
+answer m
+end
+question undefined
+c := 1/0
+var x in [-1,1]
+find m = min x^2+c
+answer m
+end

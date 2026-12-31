@@ -115,6 +115,7 @@ FILES = {
     'review_filter_convention': {'tests/review/filter_convention.flk', '*'},
     'review_any_extrema': {'tests/review/any_extrema.flk', '*'},
     'review_phase_domain': {'tests/review/phase_domain.flk', '*'},
+    'review_k1_polyscope': {'tests/review/k1_polyscope.flk', 'tests/review_k1_polyscope_tests.py', '*'},
     'review_k1_affine': {'tests/review/k1_affine.flk', 'tests/review_k1_affine_tests.py', '*'},
     'review_k1_extrema': {'tests/review/k1_extrema.flk', 'tests/review_k1_extrema_tests.py', '*'},
     'review_k1_warm': {'tests/review/k1_warm.flk', 'tests/review_k1_warm_tests.py', '*'},

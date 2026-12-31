@@ -4,8 +4,50 @@ from .k1bind import polynomial, rational, require, token
 from .parse import parse_expr
 
 
+def scoped(q, shared, expr):
+    """Only a closed rational local or a single small literal sum. No capture."""
+    reserved = {'e', 'pi', 'i', 'inf', 'true', 'false', 'sum', q.finds[0][0]}
+    reserved.update(n for n, _ in q.vars)
+    if shared is not None:
+        reserved.update(shared.lets)
+        reserved.update(shared.defs)
+    if q.lets:
+        require(len(q.lets) == 1)
+        name, value = next(iter(q.lets.items()))
+        require(name not in reserved)
+        value = rational(value)
+        lo = hi = value
+    else:
+        require(expr[:2] == ('comp', 'sum') and len(expr[3]) == 1 and expr[4] is None)
+        (name, source), = expr[3]
+        require(name not in reserved and source[0] == 'range')
+        lo, hi = map(rational, source[1:])
+        require(lo.denominator == hi.denominator == 1 and 0 <= hi-lo < 32)
+        expr = expr[2]
+
+    used = False
+
+    def expand(e, v):
+        nonlocal used
+        if e == ('name', name):
+            used = True
+            return ('num', v)
+        if e[0] == 'neg':
+            return ('neg', expand(e[1], v))
+        if e[0] == 'bin':
+            return ('bin', e[1], expand(e[2], v), expand(e[3], v))
+        require(e[0] in ('num', 'name'))
+        return e
+
+    result = expand(expr, lo)
+    require(used)
+    for i in range(1, int(hi-lo)+1):
+        result = ('bin', '+', result, expand(expr, lo+i))
+    return result
+
+
 def query(q, shared):
-    require(1 <= len(q.vars) <= 2 and len(q.finds) == 1 and not q.lets)
+    require(1 <= len(q.vars) <= 2 and len(q.finds) == 1)
     x = q.vars[0][0]
     (name, mode, objective), = q.finds
     require(q.answer == ('name', name) and mode in ('min', 'max', 'inf', 'sup', 'value'))
@@ -13,6 +55,9 @@ def query(q, shared):
     if shared is not None:
         require({x, name, 'inf'}.isdisjoint(set(shared.lets) | set(shared.defs)))
 
+    if q.lets or objective[0] == 'comp':
+        require(len(q.vars) == 1)
+        objective = scoped(q, shared, objective)
     guards = []
     if len(q.vars) == 2:
         # A globally invertible parametrisation, never an engine substitution.
