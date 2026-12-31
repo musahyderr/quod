@@ -112,6 +112,10 @@ def certificate(query, result, *, evidence=None):
     elif kind in ('exact', 'bound', 'floor'):
         require(not supplied)
         evidence = [values(query[1], steps)[0]]
+    elif kind == 'extremum':
+        from .k1extrema import propose
+        if not supplied:
+            evidence = propose(query, result)
     elif kind == 'mahler':
         if not supplied:
             evidence = measure(query[1], result)

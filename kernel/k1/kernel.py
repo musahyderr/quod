@@ -571,6 +571,41 @@ def chart(polys, l, h, raw):
     return atoms
 
 
+def extremum(query, evidence, result):
+    """Sturm signs on every point, gap and ray. Never trust a list of optimisers."""
+    _, mode, numerator, denominator, guards = seq(query, 5)
+    check(mode in ("min", "max", "inf", "sup", "value"))
+    guess, cuts = seq(evidence, 2)
+    v = rat(guess)
+    check(contains(pair(result), (v, v)))
+    ops, polys = [], []
+    for op, cs in [[0, numerator], [0, denominator], *seq(guards)]:
+        ops.append(op)
+        polys.append(trim(list(map(rat, seq(cs)))))
+        check(polys[-1])
+    polys[0] = add(polys[0], polys[1], -v)
+    budget(sum(map(len, polys)) <= 128 and len(seq(cuts)) <= 256)
+    # Outside these artificial endpoints every sign is constant (Cauchy).
+    l, h = rat(cuts[0]), rat(cuts[-1])
+    for p in polys:
+        check(min(-l, h) > 1 + max((abs(c/p[-1]) for c in p[:-1]), default=0))
+    atoms = chart(polys, l, h, cuts)
+    tight = False
+    for i, (delta, den, *gs) in enumerate(atoms):
+        if not all(truth(op, s) for op, s in zip(ops[2:], gs)):
+            continue
+        check(den, "undefined objective")
+        check(truth({"max": "<=", "sup": "<=", "min": ">=", "inf": ">=",
+                     "value": "="}[mode], delta*den), "counterexample")
+        tight |= delta == 0
+        if mode in ("inf", "sup"):
+            if i % 2:  # approach an excluded endpoint only from a feasible gap
+                tight |= any(not atoms[j][0] and bool(atoms[j][1]) for j in (i-1, i+1))
+            if i in (0, len(atoms)-1):
+                tight |= len(polys[0]) < len(polys[1])
+    check(tight, "missing attainment or limit")
+
+
 def trig(name, k, l, h, raw):
     check(integer(k) > 0)
     # z = k*x/pi for real x. Iterating integer phases includes all full periods.
@@ -935,6 +970,8 @@ def replay(approved, proof):
     check(not steps, "unexpected prefix")
     if op == "claim":
         claim(query, evidence, result)
+    elif op == "extremum":
+        extremum(query, evidence, result)
     elif op == "finite":
         check(evidence == [], "finite replay takes no proposed cases")
         finite(query, result)

@@ -129,6 +129,9 @@ def approved(q, shared, answer):
     if q.finds:
         if shared is not None:
             require(not (set(shared.lets) | set(shared.defs)) & {n for n, _ in q.vars})
+        if len(q.finds) == 1 and q.finds[0][1] in ('max', 'min', 'inf', 'sup', 'value'):
+            from . import k1extrema
+            return k1extrema.query(q, shared)
         return claim(q)
     require(not (q.vars or q.givens) and q.answer is not None)
     from . import k1roots, k1scalar
@@ -143,6 +146,9 @@ def approved(q, shared, answer):
 
 
 def expected(query, answer):
+    if query[0] == 'extremum':
+        from .k1scalar import printed
+        return list(map(token, printed(answer)))
     if query[0] == 'finite':
         from . import k1finite
         return k1finite.expected(answer)

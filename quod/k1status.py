@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 KERNEL = Path(__file__).resolve().parents[1] / 'kernel' / 'k1' / 'kernel.py'
-SHA256 = '35adafbc87dcb9fef12fc662813333b15c198966b98766041fff1aa8672d19f7'
+SHA256 = '14a9b278499a8fe41f5a36748084977370bbcea6af41d13da8f49738c45de172'
 MARK = 'checked by K1'
 
 

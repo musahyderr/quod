@@ -132,7 +132,7 @@ def attach(q, shared, row):
         try:
             from .k1values import certificate
             query = k1bind.approved(q, shared, row['answer'])
-            if q.finds and query[0] != 'finite':
+            if q.finds and query[0] not in ('finite', 'extremum'):
                 return  # Existing real-box claims require the solver's own evidence.
             row['k1'] = certificate(query, k1bind.expected(query, row['answer']))
         except k1bind.Unsupported:

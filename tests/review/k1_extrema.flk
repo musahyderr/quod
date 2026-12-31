@@ -1,0 +1,44 @@
+question quartic
+var x in R
+find v = min x^4 - 4x^2
+answer v
+end
+question strict
+var x in [0,1]
+given x < 1
+find v = sup x^2
+answer v
+end
+question ray
+var x in (0,inf)
+find m = min x + 1/x
+answer m
+end
+question infinity
+var x in R
+find m = sup x^2/(x^2+1)
+answer m
+end
+question constrained
+var x in [0,10]
+given x^2-5x+6=0
+given x>5/2
+find m = value x
+answer m
+end
+question empty
+var x in [0,1]
+given x>2
+find m = max x
+answer m
+end
+question missing
+var x in (0,1)
+find m = max x
+answer m
+end
+question hole
+var x in [-1,1]
+find m = max x/x
+answer m
+end
