@@ -1,0 +1,18 @@
+question P08
+var x in [-2,2]
+given deriv(x^2,x,x,1.5) = 2
+find s = solutions x
+answer s
+end
+
+question Negative
+answer deriv(x^2,x,3,-1)
+end
+
+question Second
+answer deriv(x^3,x,2,2)
+end
+
+question Zero
+answer deriv(x^2,x,3,0)
+end

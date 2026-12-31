@@ -169,7 +169,7 @@ class Solver:
         for g in flat:
             try:
                 g2 = symdiff.expand_deriv(symdiff.inline(g, e0.defs, self.inl_lets))
-            except MemoryError:
+            except (MemoryError, symdiff.InvalidOrder):
                 raise
             except Exception:
                 g2 = g

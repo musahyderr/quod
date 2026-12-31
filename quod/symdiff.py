@@ -9,6 +9,10 @@ class NotDifferentiable(Exception):
     pass
 
 
+class InvalidOrder(NotDifferentiable):
+    pass
+
+
 def N(v):
     return ('num', Fraction(v))
 
@@ -535,7 +539,10 @@ def expand_deriv(e):
         if len(e[2]) == 4:
             if e[2][3][0] != 'num':
                 raise NotDifferentiable('derivative order must be a number')
-            n = int(e[2][3][1])
+            order = e[2][3][1]
+            if order < 0 or order.denominator != 1:
+                raise InvalidOrder('derivative order must be a nonnegative integer')
+            n = int(order)
         if e[1] == 'deriv':
             return subst(derivative(body, t, n), {t: at})
         for _ in range(n):

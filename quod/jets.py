@@ -3,13 +3,19 @@ from fractions import Fraction as F
 from math import factorial
 from .finite_math import need, checked, literal
 
+def _integer(e):
+    value = literal(e)
+    need(value.denominator == 1)
+    return int(value)
+
+
 def parameters(e):
     need(e[:2] == ('call','deriv') and len(e[2]) == 4)
     tree, name, at, order = e[2]
     need(name[0]=='name' and name[1] not in ('pi','inf','i','e','true','false'))
-    n = int(literal(order))
+    n = _integer(order)
     need(2 <= n <= 64)
-    return tree, name[1], int(literal(at)), n
+    return tree, name[1], _integer(at), n
 
 
 def coefficients(tree, name, at, n):
@@ -26,7 +32,7 @@ def coefficients(tree, name, at, n):
         if e in memo:
             return memo[e]
         if e[0]=='num':
-            out = [int(literal(e))]
+            out = [_integer(e)]
         elif e[0]=='name':
             need(e[1]==name)
             out = [at,1]
@@ -38,7 +44,7 @@ def coefficients(tree, name, at, n):
             a = visit(l)
             if op == '^':
                 need(r[0]=='num' and 1 <= r[1] <= 128)
-                power,out = int(r[1]),[1]
+                power,out = _integer(r),[1]
                 while power:
                     if power & 1:
                         out = mul(out,a)

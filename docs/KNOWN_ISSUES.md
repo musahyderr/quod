@@ -40,6 +40,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | "No solution" vs undefined target | undefined targets could hide feasible points | patch 14 covers find value and empty integer objectives, pending release |
 | Complex vectors | a nonzero complex vector can get length 0 | open |
 | AI interface (MCP) | an integer assumption can be dropped from a verdict | open |
+| P08 | fractional orders and jet inputs were truncated, negative orders acted like zero | validate orders and require integer jet literals (patch 24, pending release) |
 
 ## Other issues
 

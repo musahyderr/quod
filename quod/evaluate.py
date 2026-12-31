@@ -1841,6 +1841,8 @@ class Ev:
             raise FlkError('deriv: second argument must be a variable name')
         at = self.ev(args[2], env)
         n = self.as_int(self.ev(args[3], env)) if len(args) == 4 else 1
+        if n < 0:
+            raise Inconclusive('derivative order must be a nonnegative integer')
         e = _cached_d(self.defs, self.lets, body, xname[1], n, guard)
         env2 = dict(env)
         env2[xname[1]] = at
