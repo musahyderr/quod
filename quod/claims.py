@@ -119,7 +119,10 @@ class Range:
             return self.positive(u[2][0])
         if u[0] == 'call' and u[1] == 'abs':
             return self.sign(u[2][0]) is not None
-        if u[0] == 'call' and u[1] in ('exp', 'cosh', 'fact', 'C'):
+        if u[0] == 'call' and u[1] in ('exp', 'cosh'):
+            arg = creal(self.ev.ev(u[2][0], {self.x: I(self.A.lo, self.B.hi)}))
+            return isinstance(arg, (I, Fraction, int)) and not isinstance(arg, bool)
+        if u[0] == 'call' and u[1] in ('fact', 'C'):
             return True
         if u[0] == 'bin' and u[1] in '*/':
             s = self.sign(u[2])

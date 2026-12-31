@@ -115,6 +115,7 @@ FILES = {
     'review_filter_convention': {'tests/review/filter_convention.flk', '*'},
     'review_any_extrema': {'tests/review/any_extrema.flk', '*'},
     'review_phase_domain': {'tests/review/phase_domain.flk', '*'},
+    'review_imaginary_cosh': {'tests/review/imaginary_cosh.flk', 'tests/review_imaginary_cosh_tests.py', '*'},
     'review_lexical_names': {'tests/review/lexical_names.flk', 'tests/review_lexical_names_tests.py', '*'},
     'review_oscillation': {'tests/review/oscillation.flk', 'tests/review_oscillation_tests.py', '*'},
     'review_derivative_domain': {'tests/review/derivative_domain.flk', 'tests/review_derivative_domain_tests.py', '*'},

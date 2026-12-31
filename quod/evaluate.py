@@ -737,7 +737,9 @@ class Ev:
             s1 = self.sign_of(e[1], env, depth + 1)
             return None if s1 is None else -s1
         if t == 'call' and e[1] in ('exp', 'cosh') and len(e[2]) == 1:
-            return 1
+            # Positivity holds only on the real axis.
+            arg = creal(self.ev(e[2][0], env))
+            return 1 if isinstance(arg, (int, Fraction, I)) and not isinstance(arg, bool) else None
         if t == 'bin' and e[1] in ('*', '/'):
             s1 = self.sign_of(e[2], env, depth + 1)
             if s1 == 0:
@@ -1083,6 +1085,10 @@ class Ev:
             result = fn(args, env)
             self.handled += self.unhandled() - before
             return result
+        if f == 'cosh' and len(args) == 1 and f not in self.defs and f not in self.odes:
+            value = self._imaginary_cosh(args[0], env)
+            if value is not None:
+                return self.num(value)
         if f in ('floor', 'ceil') and len(args) == 1 and args[0][:2] == ('call', 'sqrt') and len(args[0][2]) == 1 and not {f, 'sqrt'} & set(self.defs):
             u = self.ev(args[0][2][0], env)
             u = Fraction(int(u.lo)) if isinstance(u, I) and u.lo == u.hi and abs(u.lo) < 2 ** 53 and u.lo == int(u.lo) else u
@@ -1283,6 +1289,47 @@ class Ev:
 
     def b_sinh(self, x):
         return self.arith('/', self.arith('-', self.b_exp(x), self.b_exp(self.arith('*', self.num(-1), x))), self.num(2))
+
+    def _imaginary_cosh(self, arg, env):
+        """cosh(i*pi*q) = cos(pi*q). Match exact products only, never rounded angles."""
+        from .attain import COS
+
+        def product(e, scope, depth=0):
+            if depth > 60:
+                return None
+            if e[0] == 'num':
+                return Fraction(e[1]), 0, 0
+            if e[0] == 'name':
+                n = e[1]
+                if n in scope:
+                    v = scope[n]
+                    return (Fraction(v), 0, 0) if type(v) in (int, Fraction) else None
+                if n in self.lets:
+                    return product(self.lets[n], self.definition_env(scope), depth + 1)
+                if n in ('i', 'pi'):
+                    return Fraction(1), int(n == 'i'), int(n == 'pi')
+            if e[0] == 'neg':
+                a = product(e[1], scope, depth + 1)
+                return (-a[0], *a[1:]) if a else None
+            if e[0] == 'bin' and e[1] in ('*', '/'):
+                a = product(e[2], scope, depth + 1)
+                if a is None:
+                    return None
+                b = product(e[3], scope, depth + 1)
+                if b is not None:
+                    if e[1] == '*':
+                        return a[0]*b[0], a[1]+b[1], a[2]+b[2]
+                    if b[0] and b[1:] == (0, 0):
+                        return a[0]/b[0], a[1], a[2]
+            return None
+
+        term = product(arg, env)
+        if term is not None and term[1:] == (1, 1):
+            q = term[0] % 2
+            value = COS.get(min(q, 2-q))
+            if value is not None:
+                return Fraction(value)
+        return None
 
     def b_cosh(self, x):
         return self.arith('/', self.arith('+', self.b_exp(x), self.b_exp(self.arith('*', self.num(-1), x))), self.num(2))
