@@ -42,3 +42,15 @@ definitions. It cannot establish that a referenced result matters mathematically
 For example, 0*c + 42 still refers to c. The confirmed rule requires a
 feasible point for an unrelated answer. The current dependency check alone
 cannot recognise all such algebraic cancellations.
+
+## Target domains (T09, proposed)
+
+For find value, require a defined value at every solution. A surviving
+candidate with an undefined target prevents a proof of a single answer.
+The alternative is to restrict the givens implicitly to the target domain,
+which can conceal a second root. Use the stricter reading provisionally.
+
+For extrema keep the existing restriction to points where the objective
+is defined. If all feasible integer points are excluded by the objective,
+report that fact without refuting the givens. Requiring the objective
+to be defined everywhere would change the meaning of existing extrema.

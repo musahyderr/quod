@@ -1027,6 +1027,8 @@ def merge(vals, mk, one_image=False):
     if any(_shape(v) != shape for v in vals):
         raise Refuted('the conditions give lists of different lengths')
     rows = [[creal(x) for x in _entries(v)] for v in vals]
+    if any(isinstance(x, (QC, CI)) for row in rows for x in row):
+        raise Inconclusive('cannot merge a nonreal target in a real value search')
     if all(isinstance(x, (int, Fraction)) for row in rows for x in row):
         if all(row == rows[0] for row in rows):
             return vals[0]

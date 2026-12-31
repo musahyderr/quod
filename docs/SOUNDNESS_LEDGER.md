@@ -32,6 +32,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 26 | T04, T05 | a singular endpoint of linsolve erased feasible witnesses and counterexamples | return uncertainty when equality of the determinant to zero is undecided | review_matrixbox_tests | see patch report |
 | 27 | T06 | nearby inconsistent equations produced a BOUNDED value | verify a common root before accepting a real solution cluster | review_common_root_tests | see patch report |
 | 28 | T07 | distinct nearby results merged into one BOUNDED value | compare exact entries, separate disjoint images and require a reason to merge overlapping ones | review_value_unique_tests | see patch report |
+| 29 | T09 | a target outside its domain erased feasible solutions | separate value evaluation from exclusion by the givens | review_target_domain_tests | see patch report |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 

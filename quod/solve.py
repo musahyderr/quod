@@ -817,11 +817,14 @@ class Solver:
             if early and (sz < 1e-6 or (sz < 1e-3 and box in self.unique_boxes)):
                 try:
                     tv = ev.ev(target, env)
-                except EmptyDomain:
-                    continue
-                if _width(tv) < ttol * max(1.0, _mag(tv)):
-                    out.append((box, st))
-                    continue
+                except NOWHERE:
+                    # Only the givens may exclude a box. Continue refining
+                    # until feasibility or the ordinary stopping condition.
+                    pass
+                else:
+                    if _width(tv) < ttol * max(1.0, _mag(tv)):
+                        out.append((box, st))
+                        continue
             if sz < tol:
                 out.append((box, st))
                 continue
@@ -951,22 +954,28 @@ class Solver:
         self.one_image = self.fixed_target(target)
         self.image_groups = []
         self.witnesses = []
+
+        def value_at(env, ev=None):
+            try:
+                if ev is None:
+                    try:
+                        return self.mk('exact').ev(target, dict(env))
+                    except Inexact:
+                        ev = self.mk('interval')
+                return ev.ev(target, dict(env))
+            except NOWHERE as ex:
+                raise Inconclusive('target undefined at a possible solution') from ex
+
         for asg in self.int_candidates():
             if not self.reals:
                 self.witnesses.append(dict(asg))
-                try:
-                    results.append(self.mk('exact').ev(target, dict(asg)))
-                except Inexact:
-                    results.append(self.mk('interval').ev(target, dict(asg)))
+                results.append(value_at(asg))
                 continue
             ev = self.ev()
             point = self.linear_point(asg)
             if point is not None:
                 for env in point:
-                    try:
-                        results.append(self.mk('exact').ev(target, dict(env)))
-                    except Inexact:
-                        results.append(ev.ev(target, dict(env)))
+                    results.append(value_at(env))
                     self.witnesses.append(self.exact_env(env))
                 continue
             try:
@@ -1003,7 +1012,7 @@ class Solver:
                     if sure is env:
                         keep.extend(lv[i] for i in members)
                     elif sure is not None:
-                        results.append(ev.ev(target, dict(sure)))
+                        results.append(value_at(sure, ev))
                         self.witnesses.append(sure)
                         self._flags.add('TESTED')  # met numerically at one point, not enclosed
                     else:
@@ -1014,12 +1023,8 @@ class Solver:
             self.witnesses.extend(self.box_env(bx, asg) for bx, _ in keep[::step])
             start = len(results)
             for bx, _ in keep:
-                try:
-                    results.append(ev.ev(target, self.box_env(bx, asg)))
-                except EmptyDomain:
-                    pass
-            if len(results) == start + len(keep):
-                self.image_groups.extend((start + a, start + b) for a, b in groups)
+                results.append(value_at(self.box_env(bx, asg), ev))
+            self.image_groups.extend((start + a, start + b) for a, b in groups)
         return results
 
     def sample_points(self, asg, want=24, tries=None):
@@ -1053,7 +1058,9 @@ class Solver:
         for env in self.sample_points(asg, want, 40 * want):
             try:
                 vals.append(I.of(creal(ev.ev(target, dict(env)))))
-            except (EmptyDomain, NoValue, Inexact, Inconclusive, ZeroDivisionError, OverflowError, TypeError):
+            except NOWHERE as ex:
+                raise Inconclusive('target undefined at a feasible sample') from ex
+            except (Inexact, Inconclusive, OverflowError, TypeError):
                 continue
             self.witnesses.append(env)
         if len(vals) < want // 2:
@@ -1768,12 +1775,14 @@ class Solver:
             return v
         self.tighten(target)
         best, at, open_ = [], [], []
+        undefined = False
         for asg in self.int_candidates():
             if not self.reals:
                 try:
                     val = I.of(creal(self.mk('interval').ev(target, dict(asg))))
                 except NOWHERE:
-                    continue  # no value at this point (k = 0 in 1/k^2): it is outside the domain, no candidate
+                    undefined = True
+                    continue  # optimise over the defined part of the domain
                 best.append(val)
                 at.append(dict(asg))
                 open_.append([])
@@ -1782,6 +1791,8 @@ class Solver:
             at.append(self.best_env)
             open_.append(self.rest)
         if not best:
+            if undefined:
+                raise Inconclusive('target undefined at every feasible integer assignment')
             raise Refuted('no feasible point')
         k = max(range(len(best)), key=lambda j: best[j].lo if sgn == 1 else -best[j].hi)
         self.witnesses = [at[k]] if at[k] is not None else []

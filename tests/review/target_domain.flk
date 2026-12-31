@@ -1,0 +1,72 @@
+question T09
+var x in [0,2]
+given x^2 = 2
+find v = value ln(x-2)
+answer v
+end
+
+question Partial
+var x in [-2,2]
+given x^2 = 2
+find v = value sqrt(x)
+answer v
+end
+
+question Slow
+var x in [0,2]
+given x^2 = 2
+find v = value ln(x-2)+(x-x)+(x-x)+(x-x)+(x-x)+(x-x)+(x-x)
+answer v
+end
+
+question MissingMax
+var k in 1..3
+find v = max sqrt(k-4)
+answer v
+end
+
+question MissingMin
+var k in 1..3
+find v = min ln(k-4)
+answer v
+end
+
+question SomeMax
+var k in 1..3
+find v = max sqrt(k-2)
+answer v
+end
+
+question Impossible
+var x in [0,2]
+given x^2 = 5
+find v = value ln(x-3)
+answer v
+end
+
+question Positive
+var x in [0,2]
+given x^2 = 2
+find v = value sqrt(x)
+answer v
+end
+
+question MixedLog
+var x in [-2,2]
+given x^2 = 2
+find v = value ln(x)
+answer v
+end
+
+question Linear
+var x in [-2,2]
+given x = -1
+find v = value ln(x)
+answer v
+end
+
+question Integer
+var k in 0..1
+find v = value 1/k
+answer v
+end

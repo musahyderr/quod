@@ -30,7 +30,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Linear systems | a possibly singular matrix erased an entire search box | patch 11 distinguishes uncertain and singular determinants, pending release |
 | Joint feasibility | overlapping enclosures need not share a solution | patch 12 checks real equality clusters in find value, pending release |
 | Value uniqueness | nearby scalar or vector results merged by tolerance | patch 13 removes tolerance merging. A single general nonpolynomial search box can still hide multiple roots |
-| "No solution" vs undefined target | an undefined target can be reported as "no solution" | open |
+| "No solution" vs undefined target | undefined targets could hide feasible points | patch 14 covers find value and empty integer objectives, pending release |
 | Complex vectors | a nonzero complex vector can get length 0 | open |
 | AI interface (MCP) | an integer assumption can be dropped from a verdict | open |
 
