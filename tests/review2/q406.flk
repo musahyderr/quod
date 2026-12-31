@@ -1,0 +1,3 @@
+question 406
+answer count(cosh(k*i*pi/2) = 0 for k in 1..6)
+end

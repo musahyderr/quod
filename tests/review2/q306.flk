@@ -1,0 +1,11 @@
+question 306
+r := 1/3
+tail(r) := suminf(r^k,k,1)
+answer tail(1/2) - tail(r)
+end
+
+question 307
+r := 1/3
+tail(t) := suminf(t^k,k,1)
+answer tail(1/2) - tail(r)
+end

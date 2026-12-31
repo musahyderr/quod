@@ -1,0 +1,15 @@
+question 209
+f(n) := count(mod(n,d) = 0 for d in divisors(12))
+var d in 1..12
+given f(d) = 3
+find c = count d
+answer c
+end
+
+question 210
+f(n) := count(mod(n,j) = 0 for j in divisors(12))
+var d in 1..12
+given f(d) = 3
+find c = count d
+answer c
+end

@@ -1,0 +1,13 @@
+question 609
+var a in 1..6
+given prob_given(divisors(6),[a],1..6) = 0
+find c = count a
+answer c
+end
+
+question 610
+var t in 1..6
+given prob_given(divisors(6),[t],1..6) = 0
+find c = count t
+answer c
+end

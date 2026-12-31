@@ -1,0 +1,9 @@
+question 508
+A := diag(i,2*i,3*i)
+answer sum(im(A[i][i]) for i in 0..2)
+end
+
+question 509
+A := diag(i,2*i,3*i)
+answer sum(im(A[j][j]) for j in 0..2)
+end

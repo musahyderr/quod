@@ -1,0 +1,15 @@
+question 109
+f(n) := count(k^2 < n for k in 1..5)
+var k in 1..25
+given f(k) = 3
+find c = count k
+answer c
+end
+
+question 110
+f(n) := count(j^2 < n for j in 1..5)
+var k in 1..25
+given f(k) = 3
+find c = count k
+answer c
+end

@@ -1,0 +1,9 @@
+question 308
+f(n) := sum(n*j for j in 1..3)
+answer suminf(f(j)/2^j,j,1)
+end
+
+question 309
+f(n) := sum(n*t for t in 1..3)
+answer suminf(f(j)/2^j,j,1)
+end

@@ -1,0 +1,9 @@
+question 408
+z := 1+i
+answer sum(im(z) for i in 1..4)
+end
+
+question 409
+z := 1+i
+answer sum(im(z) for j in 1..4)
+end
