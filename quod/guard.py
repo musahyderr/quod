@@ -27,7 +27,7 @@ KINDS = {'probability', 'integer', 'positive', 'negative', 'nonnegative', 'nonze
 
 # ---------------------------------------------------------------- expect
 def value_in(v, lo, hi, lo_open, hi_open):
-    """Is v inside the range? True / False / None. A closed end is met within 1e-9."""
+    """Is v inside the range? True / False / None. Overlap alone cannot settle a closed bound."""
     x, a, b = I.of(v), I.of(lo), I.of(hi)
     if is_real_exact(v) and is_real_exact(lo) and is_real_exact(hi):
         return (lo < v if lo_open else lo <= v) and (v < hi if hi_open else v <= hi)
@@ -35,10 +35,9 @@ def value_in(v, lo, hi, lo_open, hi_open):
     for left, right, is_open in ((a, x, lo_open), (x, b, hi_open)):
         if math.isinf(left.lo) and left.lo < 0 or math.isinf(right.hi) and right.hi > 0:
             continue
-        eps = 0.0 if is_open else 1e-9 * max(1.0, abs(left.mid), abs(right.mid))
-        if left.hi < right.lo or (not is_open and left.hi <= right.lo + eps):
+        if left.hi < right.lo or (not is_open and left.hi <= right.lo):
             continue
-        if left.lo > right.hi + eps or (is_open and left.lo >= right.hi):
+        if left.lo > right.hi or (is_open and left.lo >= right.hi):
             return False
         out = None
     return out
@@ -48,10 +47,31 @@ def is_integer(v):
     if is_real_exact(v):
         return Fraction(v).denominator == 1
     x = I.of(v)
-    eps = 1e-9 * max(1.0, abs(x.mid))
-    if math.floor(x.hi + eps) < math.ceil(x.lo - eps):
+    if not math.isfinite(x.lo) or not math.isfinite(x.hi):
+        return None
+    if math.floor(x.hi) < math.ceil(x.lo):
         return False
-    return True if x.width < 1e-6 else None
+    return True if x.lo == x.hi else None
+
+
+def exact_endpoint(e, v, mk):
+    """Try a closed identity at the sole integer inside a narrow enclosure."""
+    from . import claims
+    if not isinstance(v, I) or not math.isfinite(v.width) or v.width >= 1:
+        return None
+    n = math.ceil(v.lo)
+    if n > v.hi or e is None or claims.names(e):
+        return None
+    ev = mk('interval')
+    if not claims.trig(e) or calls(e, set(ev.defs) | set(ev.odes)):
+        return None
+    try:
+        dom = claims.Range(ev, None, claims.N(0), claims.N(1))
+        if claims.equal(ev, dom, e, claims.N(n)):
+            return Fraction(n)
+    except (claims.Unknown, claims.Restart, *claims.BAD) as ex:
+        claims.quiet(ex)
+    return None
 
 
 def expectation(kind, v, evaluate):

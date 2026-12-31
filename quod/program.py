@@ -652,6 +652,10 @@ def run_single(q, shared=None, choices=None):
         for src, kind, target in q.expects:
             v = ctx['ans'] if target is None else ctx['evaluate'](target, env)
             r = guard.expectation(kind, v, ctx['evaluate'])
+            if r is None and (target is not None or not q.options):
+                exact = guard.exact_endpoint(q.answer if target is None else target, v, mk)
+                if exact is not None:
+                    r = guard.expectation(kind, exact, ctx['evaluate'])
             if r is False:
                 return refuse('OUT_OF_BOUNDS', 'expected %s, got %s' % (src, show(v)), True)
             if r is None:

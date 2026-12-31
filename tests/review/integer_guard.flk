@@ -1,0 +1,55 @@
+question T16
+answer sqrt(1+1/10^10)
+expect integer
+end
+
+question Large
+answer 10^12+sqrt(2)
+expect integer
+end
+
+question Uncertain
+answer sqrt(1+1/10^50)
+expect integer
+end
+
+question Rational
+answer -42/7
+expect integer
+end
+
+question Noninteger
+answer 7/2
+expect integer
+end
+
+question Let
+x := sqrt(1-1/10^11)
+expect integer of x
+answer 3
+end
+
+question U01
+answer cbrt(1+1/10^10)
+expect probability
+end
+
+question Lower
+answer -sqrt(2)/10^12
+expect nonnegative
+end
+
+question Inside
+answer cbrt(1-1/10^10)
+expect probability
+end
+
+question Boundary
+answer sin(1)^2+cos(1)^2
+expect probability
+end
+
+question Custom
+answer sqrt(4+1/10^10)
+expect in [1,2]
+end

@@ -109,6 +109,7 @@ FILES = {
     'review_target_domain': {'tests/review/target_domain.flk', '*'},
     'review_boolean_domain': {'tests/review/boolean_domain.flk', '*'},
     'review_reading_pick': {'tests/review/reading_pick.flk', '*'},
+    'review_integer_guard': {'tests/review/integer_guard.flk', '*'},
     'review_area': {'quod/evaluate.py', 'quod/sections.py', 'quod/recur.py', 'tests/review/area.flk', '*'},
     'examples': {'docs/EXAMPLES.md', '*'},
     'lint': {'run.py', 'quod/program.py'},
