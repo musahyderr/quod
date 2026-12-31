@@ -127,7 +127,7 @@ answer identity(x + 1/10^30, x, x)
 end
 
 question id7b
-note the same without 0 in the range: no point can tell them apart, and equality is not proved
+note the difference is 10^-30 at every interior point, including in (1,2)
 answer identity(x + 1/10^30, x, x, 1, 2)
 end
 

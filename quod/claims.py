@@ -404,7 +404,9 @@ class Normal:
                     out = plus(out, self.tidy({n: c}))
                 elif kind == 'prime' and not 0 <= p < 1:
                     n = join(m, [(a, -math.floor(p))])
-                    out = plus(out, self.tidy({n: c * data ** math.floor(p)}))
+                    # A negative integer power of an int would leak a float
+                    # into the exact coefficients (e.g. sqrt(1/3)).
+                    out = plus(out, self.tidy({n: c * Fraction(data) ** math.floor(p)}))
                 elif kind == 'sin' and p >= 2 or kind == 'root' and p >= 1:
                     q = 2 if kind == 'sin' else 1
                     more = data if kind == 'root' else {ONE_M: F1, frozenset([(data, Fraction(2))]): -F1}
@@ -898,11 +900,75 @@ def two_sides(args, env, defs, lets):
     return e[0] in ('num', 'name', 'neg', 'bin') or e[0] == 'call' and e[1] in FUNCTIONS
 
 
+def _separate(ev, dom, l, r):
+    """Refute equality at a rational interior point using disjoint real balls.
+    Only the indicated elementary operations on the expanded trees are allowed.
+    Overlap, a non-finite ball or an unsupported operation proves nothing.
+    """
+    try:
+        from flint import arb, ctx, fmpq
+    except ImportError:
+        return False
+
+    def ball(e, p):
+        ev.tick()
+        if e[0] == 'num' or e == ('name', dom.x):
+            q = e[1] if e[0] == 'num' else p
+            if type(q) in (int, Fraction):
+                return arb(fmpq(q.numerator, q.denominator))
+        if e == PI:
+            return arb.pi()
+        if e[0] == 'neg':
+            return -ball(e[1], p)
+        if e[0] == 'bin':
+            op, a, b = e[1:]
+            u = ball(a, p)
+            if op == '^' and b[0] == 'num' and b[1].denominator == 1 and 0 < b[1] <= 1024:
+                return u ** int(b[1])
+            if op in ('+', '-', '*', '/'):
+                v = ball(b, p)
+                if op == '+':
+                    return u + v
+                if op == '-':
+                    return u - v
+                if op == '*':
+                    return u * v
+                return u / v
+        if (e[0] == 'call' and len(e[2]) == 1 and e[1] in ('sqrt', 'sin', 'cos', 'asin', 'atan')
+                and e[1] not in ev.defs and e[1] not in ev.odes):
+            return getattr(ball(e[2][0], p), e[1])()
+        raise Unknown('unsupported refinement')
+
+    # A closed form is constant. For an identity try a few interior witnesses.
+    for p in dom.points()[:1 if dom.x == '0' else 4]:
+        try:
+            for bits in (128, 256, 512):
+                with ctx.workprec(bits):
+                    a, b = ball(l, p), ball(r, p)
+                    if a.is_finite() and b.is_finite() and not a.overlaps(b):
+                        return True
+        except Unknown:
+            return False
+        except (ZeroDivisionError, OverflowError, ValueError):
+            continue
+    return False
+
+
+def _exact_claim(ev, dom, l, r):
+    try:
+        return equal(ev, dom, l, r)
+    except Unknown:
+        if _separate(ev, dom, l, r):
+            ev.flags.add('BOUNDED')
+            return False
+        raise
+
+
 def identity(ev, args, env):
     def claim(ev):
         dom = interval_range(ev, 'identity', args[2:], env)
         l, r = (cases_on(dom, without(plain(ev, q, env, (dom.x,)))) for q in args[:2])
-        return not refuted(ev, dom, l, r) and equal(ev, dom, l, r)
+        return not refuted(ev, dom, l, r) and _exact_claim(ev, dom, l, r)
     return checked(ev, 'identity', claim)
 
 
@@ -1147,8 +1213,7 @@ def closed_form(ev, args, env):
         try:  # by the rules for roots, logarithms and sines
             side = ev._child('interval', {})
             l, r = (without(plain(side, integrated(symdiff.inline(q, side.defs, side.lets)), env, ())) for q in args)
-            if equal(side, Range(side, '0', N(0), N(1)), l, r):
-                return True
+            return _exact_claim(side, Range(side, '0', N(0), N(1)), l, r)
         except (Unknown,) + BAD as ex:
             quiet(ex)
     side = ev._child('interval', {})
