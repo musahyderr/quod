@@ -21,20 +21,14 @@ unchanged. For compound guards the proof checks both simple comparisons before
 combining their truth values. A future short-circuit rule would need to show
 where the second comparison is actually reached.
 
-## Partial Boolean expressions (T13, proposed)
+## Partial Boolean expressions (T13, confirmed)
 
-A comparison involving an undefined value cannot establish its own truth.
-When evaluation actually clips a domain outside a successful binder, this
-patch refuses the result, even if another operand might determine it.
-Ordered cases keep the confirmed rule above.
+Every operand of and/or must be defined. A defined false conjunct or true
+disjunct does not excuse an undefined operand. Ordered cases keep the rule
+above. Patch 07 addresses exposed clipping. This decision also applies where
+an implementation shortcut might skip an operand.
 
-Three choices remain for general and/or. Require all operands to be defined,
-evaluate left to right until the result is known, or allow any defined false
-conjunct or true disjunct to decide the result regardless of order. The first
-is the most conservative for a proof. This patch does not change which
-operands the evaluator visits or decide the general policy.
-
-## Unused givens (T01, U21, proposed)
+## Unused givens (T01, U21, confirmed)
 
 When variables and givens are present and the answer refers to no find
 result, require a feasible point. Replay the original conditions and the
@@ -45,6 +39,6 @@ about the empty set.
 
 This is a syntactic rule about free references, including through lets and
 definitions. It cannot establish that a referenced result matters mathematically.
-For example, 0*c + 42 still refers to c. Other choices are to reject unrelated
-answers even for consistent data, to allow unrelated constants regardless of
-the data, or to require an explicit feasibility assertion in the language.
+For example, 0*c + 42 still refers to c. The confirmed rule requires a
+feasible point for an unrelated answer. The current dependency check alone
+cannot recognise all such algebraic cancellations.

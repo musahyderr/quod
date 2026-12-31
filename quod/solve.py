@@ -972,6 +972,8 @@ class Solver:
                         env[v.name] = x
                     resolved = {v.name for v, x in zip(self.reals, hull) if x.width <= 1e-6 * max(1.0, abs(x.mid))}
                     sure = self.confirm(env, resolved)
+                    if sure is not None and not certify.common_root(self, asg, env):
+                        raise Inconclusive('cannot prove a simultaneous solution near ' + self.near(env))
                     if sure is env:
                         keep.extend(lv[i] for i in members)
                     elif sure is not None:

@@ -28,6 +28,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Unused givens | a constant answer could ignore inconsistent constraints | patch 09 checks feasibility when no find is referenced, pending release |
 | Claim witnesses | a finite irrational bound or open rational end could be ignored | patch 10 checks point and box membership, pending release |
 | Linear systems | a possibly singular matrix erased an entire search box | patch 11 distinguishes uncertain and singular determinants, pending release |
+| Joint feasibility | overlapping enclosures need not share a solution | patch 12 checks real equality clusters in find value, pending release |
 | Value uniqueness | two different values close together can pass as one value | open |
 | "No solution" vs undefined target | an undefined target can be reported as "no solution" | open |
 | Complex vectors | a nonzero complex vector can get length 0 | open |

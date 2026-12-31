@@ -72,6 +72,118 @@ def parse_hints(lines):
     return out
 
 
+def common_root(s, base, env):
+    """Is there a solution in this cluster? A numerical residual is not evidence."""
+    from .interval import brink
+    from .evaluate import Inconclusive
+    cert = Certificates(s, base)
+    if any(not math.isfinite(env[v.name].mid) for v in s.reals):
+        return False
+    xs = [env[v.name].mid for v in s.reals]
+    point = {v.name: Fraction(x) for v, x in zip(s.reals, xs)}
+
+    def within(box):
+        return all(v.admits(q) and env[v.name].lo <= (q.lo if isinstance(q, I) else q)
+                   and (q.hi if isinstance(q, I) else q) <= env[v.name].hi for v, q in zip(s.reals, box))
+
+    edge = brink[0]
+    exact = cert.exact_point(point, xs)
+    if exact is not None and within(exact) and brink[0] == edge:
+        return True
+    if s.newton is not None:
+        edge = brink[0]
+        cert.add_all([point])
+        if brink[0] == edge and any(within(root) for _, root, _ in cert.found):
+            return True
+    if len(s.reals) != 1:
+        return False
+    v = s.reals[0]
+    x = env[v.name]
+    if not v.admits(x) or not math.isfinite(x.width):
+        return False
+    # Rational points can also settle equations involving exact special forms.
+    q = point[v.name].limit_denominator(10**6)
+    if x.lo <= q <= x.hi:
+        try:
+            edge = brink[0]
+            if _at_rational(s, dict(base, **{v.name: q})) and brink[0] == edge:
+                return True
+        except Inconclusive as ex:
+            if 'time limit' in str(ex):
+                raise
+        except (ArithmeticError, *attain.BAD):
+            pass
+    # Over R, several polynomial residuals vanish simultaneously iff
+    # their sum of squares vanishes. Replay the exact root count on this hull.
+    from .exactcore.adapter import call
+    total = [Fraction(0)]
+    ev = s.mk('interval')
+    ev.flags, ev.letcache = set(), {}
+    edge = brink[0]
+    for g in s.givens:
+        if g[0] == 'cmp' and g[1] == ['=']:
+            c = attain.poly(('bin', '-', *g[2]), v.name)
+            if c is None or len(c) > 65:
+                return False
+            total.extend([Fraction(0)] * (2*len(c)-1-len(total)))
+            for i, a in enumerate(c):
+                for j, b in enumerate(c):
+                    total[i+j] += a*b
+        elif ev.ev(g, dict(env)) is not True:
+            return False
+    if edge != brink[0] or 'TESTED' in ev.flags:
+        return False
+    if not any(total):
+        return True
+    result = call('countroots', total, Fraction(x.lo), Fraction(x.hi))
+    return result['level'] == 'EXACT' and result['value'] > 0
+
+
+def _at_rational(s, point):
+    """Specialise before testing a removable limit or a polynomial integral."""
+    from . import symdiff
+    from .solve import _plain_terms
+    ev = s.mk('exact')
+    ev.flags, ev.letcache = set(), {}
+
+    def number(e):
+        x = ev.ev(e, {})
+        if type(x) not in (int, Fraction):
+            raise ValueError
+        return Fraction(x)
+
+    def side(e):
+        if e[:2] == ('call', 'limit') and len(e[2]) == 3:
+            body, _, _ = e[2]
+            if body[:2] == ('bin', '/') and all(_plain_terms(t) for t in body[2:]):
+                return symdiff.expand_deriv(e)
+        if e[:2] == ('call', 'integral'):
+            f, x, a, b = e[2]
+            c = attain.poly(f, x[1])
+            if c is not None:
+                lo, hi = number(a), number(b)
+                return ('num', sum(t * (hi**k-lo**k)/k for k, t in enumerate(c, 1)))
+        if e[:2] == ('call', 'area2'):
+            cond, x, a, b, y, c, d = e[2]
+            # An affine upper edge inside the rectangle gives a trapezoid.
+            if cond[0] == 'cmp' and cond[1] in (['<'], ['<=']) and cond[2][0] == y and x != y:
+                f = attain.poly(cond[2][1], x[1])
+                if f is not None and len(f) <= 2:
+                    lo, hi, bottom, top = map(number, (a, b, c, d))
+                    u, v = (f[0] + (f[1] if len(f) == 2 else 0)*z for z in (lo, hi))
+                    if lo <= hi and bottom <= min(u, v) <= max(u, v) <= top:
+                        return ('num', (hi-lo)*(u+v-2*bottom)/2)
+        return e
+
+    replacements = {n: ('num', Fraction(v)) for n, v in point.items()}
+    for g in s.givens:
+        if g[0] == 'cmp' and g[1] == ['=']:
+            g = ('cmp', ['='], [side(symdiff.subst(t, replacements)) for t in g[2]])
+        if ev.ev(g, dict(point)) is not True:
+            return False
+    return 'TESTED' not in ev.flags
+
+
 class Certificates:
     """The certified solutions of one integer case of a search: (unique box X, small enclosure of the root)."""
 

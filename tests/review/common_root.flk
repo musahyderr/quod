@@ -1,0 +1,55 @@
+question T06
+var x in [0,2]
+given x^2 = 2
+given x^2 = 2+1/10^20
+find v = value x
+answer v
+end
+
+question Shift
+var x in [0,2]
+given x^2 = 2
+given x^4 = 4-1/10^28
+find v = value x
+answer v
+end
+
+question Extra
+var x,y in [0,2]
+given x^2 = 2
+given y=x
+given x*y=2+1/10^26
+find v = value x+y
+answer v
+end
+
+question Common
+var x in [0,2]
+given x^2 = 2
+given x^4 = 4
+find v = value x
+answer v
+end
+
+question Simple
+var x in [0,2]
+given x^2 = 2
+find v = value x
+answer v
+end
+
+question Square
+var x,y in [0,2]
+given x^2 = 2
+given y=x
+find v = value y
+answer v
+end
+
+question Same
+var x in [0,2]
+given x^2=1
+given x^3=1
+find v = value x
+answer v
+end
