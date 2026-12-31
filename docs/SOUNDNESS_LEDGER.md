@@ -27,6 +27,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 21 | release gate review of v1.0.4 | a missing reply could pass and an interval missing 1 by more than its radius scored right | require the whole corpus in order, verify printed radii against exact or enclosed keys and separate matches from proof claims | review_gate_tests | 310 matches on v1.0.4, 311 on both saved v1.0.3 runs |
 | 22 | T13 | an unrelated integral allowed ln(pi-pi)<1 to be called true | count domain probes only during the binder that handled them, check integral limits separately and skip caching clipped values | review_binder_scope_tests | see patch report |
 | 23 | T14, U20 | atan(tan(pi/2)) had a finite enclosure and tan(pi/2)^0 gave 1 | record a possible domain violation before returning the entire line | review_tangent_tests | see patch report |
+| 24 | T01, U21 | a constant was independently confirmed on impossible data | require and replay a feasible point when no find is referenced, including unused counts | review_unused_tests | see patch report |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 

@@ -1,0 +1,74 @@
+question T01
+var x in 1..2
+given x = 3
+answer 42
+end
+
+question U21
+var x in 1..2
+given x=3
+find c = count x
+answer 42
+end
+
+question EmptyCount
+var x in 1..2
+given x = 3
+find c = count x
+answer c
+end
+
+question EmptyList
+var x in 1..2
+given x = 3
+find s = solutions x
+answer s
+end
+
+question Feasible
+var x in 1..2
+given x = 2
+answer 42
+end
+
+question Hidden
+var x in 1..2
+given x = 3
+find c = count x
+f(c) := c+1
+answer f(41)
+end
+
+question RealOutside
+var x in (1/3,1]
+given x = 1/3
+answer 42
+end
+
+question RealInside
+var x in (1/3,1]
+given x = 2/3
+answer 42
+end
+
+question FalsePick
+var x in 1..2
+given x = 3
+options 41 | 42
+pick OPT=42
+end
+
+question UsedViaLet
+var x in 1..2
+given x = 3
+find c = count x
+a := c+1
+answer a
+end
+
+question EmptyExists
+var x in 1..2
+given x = 3
+find t = exists x=1
+answer t
+end

@@ -33,3 +33,18 @@ evaluate left to right until the result is known, or allow any defined false
 conjunct or true disjunct to decide the result regardless of order. The first
 is the most conservative for a proof. This patch does not change which
 operands the evaluator visits or decide the general policy.
+
+## Unused givens (T01, U21, proposed)
+
+When variables and givens are present and the answer refers to no find
+result, require a feasible point. Replay the original conditions and the
+declared real bounds at that point. Without a verified point, refuse without
+claiming inconsistency. A pick includes its option expressions. A named count
+of zero, empty solution list or false existential can still answer a question
+about the empty set.
+
+This is a syntactic rule about free references, including through lets and
+definitions. It cannot establish that a referenced result matters mathematically.
+For example, 0*c + 42 still refers to c. Other choices are to reject unrelated
+answers even for consistent data, to allow unrelated constants regardless of
+the data, or to require an explicit feasibility assertion in the language.

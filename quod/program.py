@@ -757,6 +757,14 @@ def compute(q, shared, ctx):
             solver.base_givens = q.givens + extra  # without the implied ones, for find set (quod/realset.py)
             ctx['solver'], ctx['givens'] = solver, q.givens + extra
             solver.hints = certify.parse_hints(q.hints)
+            if q.givens:
+                # Counts, lists and quantifiers can legitimately describe an empty set.
+                # A find never referenced by the question cannot justify a constant.
+                asked = [q.pick, *(q.options or [])] if q.pick is not None else q.answer
+                used = free_names(asked, frozenset(), defs, lets, frozenset())
+                if not any(n in used for n, _, _ in q.finds):
+                    _require_feasible(q, solver, evaluate)
+                    flags.update(solver.flags)
         elif q.givens:  # conditions on the data alone (T1 Q21, 72% + 65% - 30% > 100%): a false one means no answer, never skipped
             for g in q.givens:
                 v = evaluate(g, env)
@@ -898,6 +906,28 @@ def compute(q, shared, ctx):
     except (FlkError, FlkSyntaxError, EmptyDomain, ZeroDivisionError, OverflowError, RecursionError,
             TypeError, ValueError, IndexError, KeyError, AttributeError, Inexact) as e:
         return finish(res, 'ERROR', None, None, flags, t0, '%s: %s' % (type(e).__name__, e))
+
+
+def _require_feasible(q, solver, evaluate):
+    # The search proposes a witness. It cannot prove inconsistency here.
+    ok, candidate = solver.claim('exists', ('name', 'true'))
+    fail = 'cannot establish a feasible assignment for the given conditions'
+    if not ok or candidate is None:
+        raise Inconclusive(fail)
+    # Replay original givens at a single point. The search can return a box,
+    # and outward-rounded endpoints are insufficient for membership.
+    point = {n: Fraction(x.mid) if isinstance(x, I) else Fraction(x) for n, x in candidate.items()}
+    for n, spec in q.vars:
+        if spec[0] not in '[(':
+            continue  # R or a finite integer range enumerated by the solver
+        bounds = split_top(spec[1:-1], ',')
+        for text, op in zip(bounds, ('>' if spec[0] == '(' else '>=', '<' if spec[-1] == ')' else '<=')):
+            if text.strip() in ('inf', '+inf', '-inf'):
+                continue
+            if evaluate(('cmp', [op], [('num', point[n]), parse_expr(text)]), {}) is not True:
+                raise Inconclusive(fail)
+    if not all(evaluate(g, point) is True for g in q.givens):
+        raise Inconclusive(fail)
 
 
 def run_find(solver, kind, body, mk):

@@ -1288,6 +1288,10 @@ def recompute(q, shared, lib, deadline):
                 raise Cannot('the solution set is not re-checked: %s' % ex)
         elif q.vars:
             sols = solve(ev, q)
+            if not sols and q.givens:
+                asked = [q.pick, *(q.options or [])] if q.pick is not None else q.answer
+                if set(used_names(asked)).isdisjoint(n for n, _, _ in q.finds):
+                    raise Cannot('empty solution set cannot confirm an unrelated answer')
         elif q.givens:
             raise Cannot('conditions without unknowns are not re-checked')
         for name, kind, body in q.finds:

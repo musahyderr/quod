@@ -25,6 +25,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Tangent | a possible pole disappeared under atan or exponent zero | fixed in patch 08 for direct expressions, pending release |
 | Poles | other composed expressions can remove a pole | open |
 | Periodic shortcuts | `floor`, `cases`, `sgn` can give a false period, so a maximum is missed | open |
+| Unused givens | a constant answer could ignore inconsistent constraints | patch 09 checks feasibility when no find is referenced, pending release |
 | Domains and endpoints | a witness outside a finite domain, or an open rational endpoint, can be accepted | open |
 | Linear systems | a possibly singular matrix can lead to a wrong claim | open |
 | Value uniqueness | two different values close together can pass as one value | open |
