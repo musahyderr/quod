@@ -1,0 +1,27 @@
+question Long
+var x in [0,4]
+given any(ln(x-j)>0 for j in 1..3)
+find m = max x
+answer m
+end
+
+question Short
+var x in [0,5/2]
+given any(ln(x-j)>0 for j in 1..3)
+find m = max x
+answer m
+end
+
+question Open
+var x in [0,4)
+given any(ln(x-j)>0 for j in 1..3)
+find m = max x
+answer m
+end
+
+question Strict
+var x in [0,5/2]
+given ln(x-1)>0 or ln(x-3)>0
+find m = max x
+answer m
+end

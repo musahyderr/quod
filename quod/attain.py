@@ -7,7 +7,7 @@ Everything else is "not proved": a refusal, never a claim that it is not reached
 import math
 from fractions import Fraction
 from .interval import I, EmptyDomain
-from .evaluate import FlkError, Inconclusive, Inexact, creal
+from .evaluate import FlkError, Inconclusive, Inexact, NoValue, creal
 from . import symdiff
 
 CONTINUOUS = {'sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'exp', 'log', 'ln', 'sqrt', 'cbrt', 'asin', 'acos', 'atan', 'acot',
@@ -88,6 +88,25 @@ def has_value(ev, e, names, env):
 def closed(ev, g, names, env):
     """Do the points of the box that satisfy g form a closed set?"""
     now = ev.ev(g, env)
+    if now is True and g[:2] == ('comp', 'any'):
+        # The aggregate is true via a witness, not a strict disjunction.
+        # Check a single fixed item over the entire remaining box.
+        _, _, body, gens, cond = g
+        if len(gens) != 1 or cond is not None or body[0] != 'cmp':
+            return False
+        name, items = gens[0]
+        if not isinstance(name, str) or items[0] != 'range' or any(t[0] != 'num' for t in items[1:]):
+            return False
+        for item in ev.iterate(ev.ev(items, env)):
+            ev.tick()
+            here = dict(env, **{name: item})
+            edge, ev.unsure = ev.unhandled(), False
+            try:
+                if ev.ev(body, here) is True and not ev.unsure and edge == ev.unhandled():
+                    return True
+            except (EmptyDomain, NoValue, ZeroDivisionError):
+                continue
+        return False
     if now is False or now is True and g[0] != 'cmp' and has_value(ev, g, names, env):
         return True  # all of the box or nothing
     if g[0] in ('and', 'or'):
