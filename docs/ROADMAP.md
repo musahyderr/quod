@@ -3,18 +3,23 @@
 Ship small versions often; a blind test after each.
 
 ## Done
-- **v1.0.0** (5df16af): first full release; about 360 blind questions, 0 wrong.
-- **v1.1.0** (d2842ae): reader view, `run.py --read`.
-- **v1.2.0** (51a91ed): solver (tail bounds, elimination, exact quadratics), two soundness fixes, translator rules
-  8-9. Translator test T2: 58 right, 0 wrong, 2 refused.
+- **Language v1.0.0 to v1.3.0** (the private line before Quod was public; CHANGELOG "Language" entries):
+  - language v1.0.0 (5df16af): first full release; about 360 blind questions, 0 wrong.
+  - language v1.1.0 (d2842ae): reader view, `run.py --read`.
+  - language v1.2.0 (51a91ed): solver (tail bounds, elimination, exact quadratics), two soundness fixes, translator rules
+    8-9. Translator test T2: 58 right, 0 wrong, 2 refused.
+  - language v1.3.0: answers that are solution sets, so translators no longer state intervals by hand.
+- **Quod 1.0.0 to 1.0.4** (public): Windows, Linux and macOS; beta label and first outside review fixes.
+- **Quod 1.1.0** (public): fixes for every wrong proof label found by the outside reviews so far (patches 06 to 31).
 
 ## Next
-1. **v1.3 language (done in v1.3.0: solution sets; functions as values moved later):** answers that are sets, so translators
-   no longer state intervals by hand; functions as values.
-2. **Three-way test** (suggested by the outside review): on unseen questions, an AI alone, an AI with SymPy and an
+1. **K1 re-checks every proved answer (planned 1.2):** grow the independent checker so a proved answer does not need
+   trust in the engine.
+2. Functions as values (moved from language v1.3).
+3. **Three-way test** (suggested by the outside review): on unseen questions, an AI alone, an AI with SymPy and an
    AI with Quod check answer keys; count wrong answers caught, false alarms and refusals. This decides whether
    Quod is useful to anyone but its author.
-3. Smaller items: the T2 refusals Q36 (least term over all n) and Q45 (no complex solution); `p^2 = 0` reduced to
+4. Smaller items: the T2 refusals Q36 (least term over all n) and Q45 (no complex solution); `p^2 = 0` reduced to
    `p = 0` (T1 Q47).
 
 ## Later: certified searches

@@ -3,6 +3,41 @@
 Quod continues a private development line whose language versions are listed here. Detailed notes for each
 version are in [`docs/releases/`](docs/releases/).
 
+## 1.1.0
+Fixes for every wrong answer with a proof label found by outside reviews of 1.0.4 and of the development
+branch after it (ledger 22 to 46). **1.0.4 and earlier can give these wrong answers, with proof labels** (each was
+reproduced on the development branch, not on every old release). Quod is still **beta**: a fresh review of 1.1.0
+comes next.
+
+What changes for you:
+- **Some answers that were "proved" are now refused**, because the proof did not hold: derivatives of fractional or
+  negative order; derivatives of expressions containing `ln(0)`, `1/0`, `tan(pi/2)` or a divergent integral; limits
+  of oscillating terms such as `sin(1/x)/10^12`; minima and maxima that are approached but never attained.
+- **Some answers change value**, because the old value was wrong:
+  - names: a helper or named value whose letter matches a loop index or unknown no longer captures it (`z := 1+i`
+    inside `for i in ...`);
+  - `cosh` of an imaginary argument, such as `cosh(i*pi/2) = 0`, is now true;
+  - `eigenvalues` are ordered correctly when real parts tie, or refused when the order cannot be certified;
+  - several `find min` / `find max` lines over an integer unknown no longer limit each other;
+  - near equality: `closed_form(sin(pi/6), 0.50000000000000001)` and similar were "true, EXACT"; they are now false.
+- **Conditions:** `and`/`or` need every operand to have a value (docs/CONVENTIONS_PROPOSAL.md). The soundness bench can
+  re-score with the old rule: `bench/soundness.py --legacy-booleans`.
+- Also fixed: an unrelated integral hiding `ln(pi-pi)`; poles lost under `atan` or exponent zero; constants confirmed
+  on impossible data; witnesses outside their range; singular linear systems; nearby results merged into one value;
+  targets undefined at a solution; equal pick positions hiding different choices; `expect` accepting near-integers
+  and probabilities above one; witnesses hiding later undefined points; close false options surviving elimination;
+  false periods from `floor`, `cases` and `sgn`; cancelled poles giving false minima.
+
+Each fix came with tests that failed first; the review questions are kept as regression tests (tests/review,
+tests/review2, tests/review3, and 95 stock answers that must stay right), and GitHub runs them on every push.
+
+Soundness bench (545 traps, strict scorer): 307 right, 238 refused, 0 wrong on the laptop (GitHub
+usually 308: trap m6 sits near the time limit). Under the strict and/or rule four trap keys now require a refusal.
+
+How this release was made: the review questions were written by ChatGPT, and patches 06 to 31 were written by
+ChatGPT (Codex) as an outside reviewer, test first. Each patch was reproduced as failing tests on the old code,
+applied, and re-tested before it was merged. Every claim rests on the tests in this repository.
+
 ## 1.0.4
 Fixes for wrong answers with a proof label found by an outside review; all were given by 1.0.0 to 1.0.3.
 - Infinite sums: a divergent series could get a finite EXACT sum after regrouping its periodic part, such as

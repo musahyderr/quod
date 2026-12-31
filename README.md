@@ -6,7 +6,7 @@
 
 An experimental mathematics engine for checking the answers of AI systems, and your own.
 
-**Beta.** An outside review found answers marked as proved that are wrong. Read [Known issues](docs/KNOWN_ISSUES.md) before relying on any result.
+**Beta.** Outside reviews found answers marked as proved that were wrong. All found so far are fixed in 1.1.0, and a fresh review is next. Read [Known issues](docs/KNOWN_ISSUES.md) before relying on any result.
 
 [![Licence: AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)
@@ -73,8 +73,8 @@ never changed. Details and every number: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.
 
 | Test | Result |
 |---|---|
-| 545 adversarial traps, strict re-score of v1.0.4 (73e82b1) | 310 key matches, 235 refusals including 69 errors, 0 scored wrong. All 202 refusal keys received no answer. The matches split into 34 EXACT, 26 EXHAUSTIVE, 128 BOUNDED, 110 TESTED and 12 by elimination. Of the 128 BOUNDED, 14 rely on an integer promise. That leaves 174 direct proof labels without a recorded promise. A key match does not validate a proof. |
-| Same traps, saved v1.0.3 runs before and after patches 01 to 05 | Both had 311 matches, 234 refusals and 0 scored wrong. The extra match was m6 (TESTED), which hit its time limit on the v1.0.4 run. Trap p20 uses an undeclared x despite its numeric key and counts as a refusal throughout. |
+| 545 adversarial traps, strict scorer, v1.1.0 (637538b, laptop run) | 307 key matches, 238 refusals including 68 errors, 0 scored wrong. All 206 refusal keys received no answer. The matches split into 34 EXACT, 25 EXHAUSTIVE, 126 BOUNDED, 110 TESTED and 12 by elimination. Of the 126 BOUNDED, 14 rely on an integer promise. That leaves 171 direct proof labels without a recorded promise. A key match does not validate a proof. |
+| Same traps, earlier runs | v1.0.4 (strict re-score): 310 matches, 0 wrong. The strict and/or rule of 1.1.0 changed eight trap keys (er11 to er15, er49, er56, t7); four of them now require a refusal (no minimum, or a filter hiding a missing value). Older scores: `--legacy-booleans`. Trap m6 (TESTED) is near the 40-second limit and matches only on faster machines; GitHub usually scores 308. Trap p20 uses an undeclared x despite its numeric key and counts as a refusal throughout. |
 | Blind tests v3 to v6 and the break test (360 questions) | 0 scored wrong (246 right, the rest refused), under the original scorer, not re-scored here |
 | Translator tests T1 and T2 (120 questions, an AI translating) | 115 right, 2 wrong, 3 refused |
 | Hard answer-key check K2 (20 hidden mistakes) | AI alone 18; AI + SymPy **20**; AI + Quod **20**, with a proof level for each verdict; both tools also found 2 errors in the setter's own key |
@@ -181,11 +181,11 @@ More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Every wrong answer ever fo
   translations and the guards reduce this risk; they do not remove it.
 - **Scope.** School and olympiad-style mathematics: algebra, calculus, inequalities, counting, probability,
   polynomials, sums and limits. No proofs in words, no geometry figures, little university mathematics.
-- **Some answerable questions are refused** (33 of 343 on this v1.0.4 trap run), for example claims "for every real x" over
+- **Some answerable questions are refused** (32 of 339 on the v1.1.0 trap run), for example claims "for every real x" over
   the whole line, and some values that need extreme precision.
 - **Large counts are slow.** Quod is written in Python; a count over millions of cases can reach the time limit.
-- **Platforms:** the full test suite passes on Windows 11 and on Linux (Ubuntu 24.04). macOS has not been tested, and
-  there the memory limit of question processes is not enforced (the time limit is).
+- **Platforms:** the full test suite passes on Windows, Linux and macOS (GitHub runs it on all three). On macOS the memory
+  limit of question processes is a watchdog, so a fast allocation can overshoot it briefly (see Known issues).
 
 ## Repository
 
