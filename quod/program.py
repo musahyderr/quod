@@ -698,14 +698,12 @@ def compute(q, shared, ctx):
         try:
             return mk('exact').ev(ast, dict(env))
         except Inexact:
-            from . import interval as _iv
-            edge = _iv.brink[0]
-            v = mk('interval').ev(ast, dict(env))
-            if _iv.brink[0] > edge and _decides(ast, v) and not _binds(ast, lets, defs):  # E01, E02: only part of an argument lay inside a domain
+            e = mk('interval')
+            edge = e.unhandled()
+            v = e.ev(ast, dict(env))
+            if e.unhandled() > edge:
                 raise Inconclusive('an argument may lie outside the domain of a function (such as sqrt or log of a '
                                    'number that may be negative or zero): its value is not decided')
-            if _iv.brink[0] > edge and not _binds(ast, lets, defs):  # E02, numeric: the clipped value proves nothing
-                ctx.get('flags', flags).add('TESTED')
             return v
 
     ctx['mk'], ctx['evaluate'], ctx['defs'], ctx['lets'] = mk, evaluate, defs, lets
@@ -1212,35 +1210,9 @@ RULED_NAMES = frozenset({'exp', 'cosh', 'sinh', 'tanh', 'sqrt', 'cbrt', 'abs', '
                          'conj', 'series'})
 
 
-BINDERS_E01 = frozenset({'integral', 'limit', 'suminf', 'series', 'limseq', 'deriv', 'smooth', 'area2', 'identity'})
-
-
-def _binds(ast, lets, defs, seen=frozenset()):
-    """whether ast, through its lets and definitions, uses a form that treats the edges of domains itself (an integral,
-    a limit, a series): its partial-domain enclosures are not the slip E01/E02 refuses"""
-    if not isinstance(ast, tuple) or not ast:
-        return False
-    if ast[0] == 'call' and ast[1] in BINDERS_E01:
-        return True
-    if ast[0] == 'name' and ast[1] not in seen:
-        let = lets.get(ast[1]) if isinstance(lets, dict) else None
-        if let is not None:
-            return _binds(let if isinstance(let, tuple) else getattr(let, 'ast', let), lets, defs, seen | {ast[1]})
-    if ast[0] == 'call' and isinstance(defs, dict) and ast[1] in defs and ast[1] not in seen:
-        if _binds(defs[ast[1]][1], lets, defs, seen | {ast[1]}):
-            return True
-    return any(_binds(x, lets, defs, seen) for x in ast[1:] if isinstance(x, (tuple, list))) or \
-        any(_binds(y, lets, defs, seen) for x in ast[1:] if isinstance(x, list) for y in x)
-
-
 def _chosen(r):
     """M05: the text of the chosen option, when the reading lists its options"""
     opts, k = r.get('options'), r.get('option')
     if isinstance(opts, list) and isinstance(k, int) and 1 <= k <= len(opts):
         return ' '.join(str(opts[k - 1]).split())
     return None
-
-
-def _decides(ast, v):
-    """a value that a partial domain can falsely decide: a truth value, or the real or imaginary part of a number"""
-    return isinstance(v, bool) or isinstance(ast, tuple) and ast[0] == 'call' and ast[1] in ('im', 're', 'arg')

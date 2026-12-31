@@ -1,0 +1,67 @@
+question T13
+answer (ln(pi-pi) < 1) and (integral(1,t,0,1) > 0)
+end
+
+question Nested
+f(u) := ln(u) < 1
+s := integral(1,t,0,1)
+answer (s > 0) and f(pi-pi)
+end
+
+question Before
+answer (ln(pi-pi) < 1) and (integral(ln(t),t,0,1) < 0)
+end
+
+question After
+answer (integral(ln(t),t,0,1) < 0) and (ln(pi-pi) < 1)
+end
+
+question Numeric
+answer exp(ln(pi-pi)) + integral(1,t,0,1)
+end
+
+question Valid
+answer (ln(1) < 1) and (integral(ln(t),t,0,1) < 0)
+end
+
+question Unused
+answer cases(1=1,integral(1,t,0,1)>0,ln(pi-pi)<1)
+end
+
+question Vector
+answer [ln(pi-pi)<1, integral(1,t,0,1)>0]
+end
+
+question Endpoint
+answer integral(1,t,exp(ln(pi-pi)),1)
+end
+
+question Twice
+answer (integral(ln(t),t,0,1)<0) and (integral(ln(t),t,0,1)<0)
+end
+
+question Slope
+s := deriv(abs(x)^5, x, 0)
+answer s
+end
+
+question Joint
+g(x) := cases(x>0,x^3,0)
+s := g'(0)
+answer s
+end
+
+question Peak
+g(x) := sqrt(x) - x/(2*sqrt(1/4000))
+answer 2000*localmaxima(g)[0]
+end
+
+question PeakSibling
+g(x) := sqrt(x) - x/(2*sqrt(1/4000))
+answer [ln(pi-pi)<1, localmaxima(g)[0]]
+end
+
+question SlopeSibling
+s := deriv(abs(x)^5, x, 0)
+answer [ln(pi-pi)<1, s]
+end

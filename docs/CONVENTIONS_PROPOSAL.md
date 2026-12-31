@@ -20,3 +20,16 @@ condition as false would silently select the default value.
 unchanged. For compound guards the proof checks both simple comparisons before
 combining their truth values. A future short-circuit rule would need to show
 where the second comparison is actually reached.
+
+## Partial Boolean expressions (T13, proposed)
+
+A comparison involving an undefined value cannot establish its own truth.
+When evaluation actually clips a domain outside a successful binder, this
+patch refuses the result, even if another operand might determine it.
+Ordered cases keep the confirmed rule above.
+
+Three choices remain for general and/or. Require all operands to be defined,
+evaluate left to right until the result is known, or allow any defined false
+conjunct or true disjunct to decide the result regardless of order. The first
+is the most conservative for a proof. This patch does not change which
+operands the evaluator visits or decide the general policy.

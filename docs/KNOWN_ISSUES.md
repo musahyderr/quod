@@ -19,6 +19,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Infinite sums | other ways of hiding undefined terms remain under review | open |
 | Identity guards | folding 0/x in a simple comparison erased an excluded point | fixed in 1.0.4 |
 | Polynomial integration in closed_form | a zero numerator or factor hid an undefined integrand | fixed in 1.0.4 |
+| Unrelated binders | an integral elsewhere hid ln(pi-pi) | fixed in patch 07, pending release |
 | Undefined parts of an expression | an integral, identity, derivative or condition can ignore a point with no value | open |
 | Rational elimination | inverting a quotient or raising it to power zero could lose its poles | fixed in 1.0.4 |
 | Poles | other composed expressions can remove a pole | open |

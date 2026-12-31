@@ -252,6 +252,9 @@ def _exact_power(a, b):
     return (n >= 0 or base != 0) and abs(n) <= 4096 and abs(base).bit_length() * abs(n) <= 4096
 
 
+BINDERS_E01 = frozenset({'integral', 'limit', 'suminf', 'series', 'limseq', 'deriv', 'smooth', 'area2', 'identity'})
+
+
 class Ev:
     rough = unsure = False  # did sp_smooth meet a point, or a range, where a derivative may not exist?
 
@@ -264,6 +267,11 @@ class Ev:
         self.deadline = deadline or (time.time() + 60)
         self.depth = 0
         self.letcache = {}  # shared per question by the program runner
+        self.handled = 0
+
+    def unhandled(self):
+        # Keep the global counter monotone for the solver and other evaluators.
+        return iv.brink[0] - self.handled
 
     def level(self):
         for lv in reversed(LEVELS):
@@ -386,6 +394,7 @@ class Ev:
                     self.flags |= hit[2]
                     return hit[1]
                 before = set(self.flags)
+                edge = self.unhandled()
                 v = None
                 if self.mode == 'interval':
                     # a closed value is taken exactly when it can be: counts and filters inside it
@@ -394,6 +403,9 @@ class Ev:
                     try:
                         v = self.to_interval(self.ev(self.lets[n], env))
                     except (Inexact, EmptyDomain, FlkError, ZeroDivisionError, OverflowError, TypeError, AttributeError):
+                        # Discard probes of the abandoned exact attempt only.
+                        # The interval retry below must account for its own.
+                        self.handled += self.unhandled() - edge
                         v = None
                         self.flags.clear()  # in place: the set is shared with the question (program.mk)
                         self.flags.update(before)
@@ -401,7 +413,9 @@ class Ev:
                         self.mode = 'interval'
                 if v is None:
                     v = self.ev(self.lets[n], env)
-                self.letcache[key] = (self.lets[n], v, frozenset(self.flags - before))
+                # A cached clipped value could escape its original binder.
+                if self.unhandled() == edge:
+                    self.letcache[key] = (self.lets[n], v, frozenset(self.flags - before))
                 return v
             return self.ev(self.lets[n], env)
         if n == 'pi':
@@ -1047,7 +1061,15 @@ class Ev:
         if f in self.SPECIAL and not (f in polys.OPERATORS and f in self.defs):
             if self.lets and (f in symdiff.BINDERS or f == 'identity'):
                 args = self._local_binders(f, args)
-            return getattr(self, 'sp_' + f)(args, env)
+            fn = getattr(self, 'sp_' + f)
+            if f not in BINDERS_E01:
+                return fn(args, env)
+            # Only a successful binder may account for its own domain probes.
+            # Subtract nested successes once, preserving any earlier clipping.
+            before = self.unhandled()
+            result = fn(args, env)
+            self.handled += self.unhandled() - before
+            return result
         if f in ('floor', 'ceil') and len(args) == 1 and args[0][:2] == ('call', 'sqrt') and len(args[0][2]) == 1 and not {f, 'sqrt'} & set(self.defs):
             u = self.ev(args[0][2][0], env)
             u = Fraction(int(u.lo)) if isinstance(u, I) and u.lo == u.hi and abs(u.lo) < 2 ** 53 and u.lo == int(u.lo) else u
@@ -1069,13 +1091,14 @@ class Ev:
                     if hit is not None and hit[0] is self.defs.get(f):
                         self.flags |= hit[2]
                         return hit[1]
-            before = set(self.flags) if mkey is not None else None
+            if mkey is not None:
+                edge, before = self.unhandled(), set(self.flags)
             self.depth += 1
             if self.depth > 200:
                 raise FlkError('recursion too deep in %s' % f)
             try:
                 out = self.ev(body, {**self.definition_env(env), **dict(zip(params, vals))})
-                if mkey is not None:
+                if mkey is not None and self.unhandled() == edge:
                     self.letcache[mkey] = (self.defs.get(f), out, frozenset(self.flags - before))
                 return out
             finally:
@@ -1862,7 +1885,10 @@ class Ev:
         x = args[1][1]
         if self.mode == 'exact':
             raise Inexact('integral')
+        edge = self.unhandled()
         A, B = I.of(self.ev(args[2], env)), I.of(self.ev(args[3], env))
+        if self.unhandled() > edge:
+            raise Inconclusive('integral endpoint may be outside the domain')
         sign = 1
         if A.lo > B.hi:
             A, B, sign = B, A, -1
@@ -2325,8 +2351,12 @@ class Ev:
             consts = {k: v for k, v in env.items() if k != x}
             lets = dict(self.lets)
             mk = lambda m: self._child(m, consts)
+            # A root search probes boxes outside the function's domain.
+            # Charge only its search, never the caller's bounds or siblings.
+            edge = self.unhandled()
             sol = Solver(mk, [Var(x, 'real', lo, hi)], [('cmp', ['='], [body, ('num', Fraction(0))])])
             pts = sorted((d[x] for d in sol.solutions()), key=lambda v: v.mid)
+            self.handled += self.unhandled() - edge
             self.flags.add('TESTED')
             return pts
         finally:
