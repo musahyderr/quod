@@ -1,0 +1,69 @@
+question all
+var x in [-1,1]
+find t = forall x^2+1 > 0
+answer t
+end
+
+question witness
+var x in [-1,1]
+find t = exists x^2 < 1
+answer t
+end
+
+question given
+var x in [-1,1]
+given x >= 0
+find t = forall x > 0
+answer t
+end
+
+question frac
+answer 1/4+1/12
+end
+
+question quadratic
+answer floor(3+sqrt(2))
+end
+
+question radical
+answer sqrt(2)
+end
+
+question poly
+answer countroots((x-1)^2*(x+2), x, -2, 1)
+end
+
+question roots
+answer realroots(x^2-2, x)
+end
+
+question exp
+answer exp(1)
+end
+
+question piFloor
+answer floor(pi)
+end
+
+question unsupported
+answer gcd(12,18)
+end
+
+question openBox
+var x in (0,1)
+find t = exists x > 1/2
+answer t
+end
+
+question promise
+answer sqrt(1+1/10^90)
+integer
+end
+
+question sampled
+answer limit(sin(x)/x,x,0)
+end
+
+question no
+answer 1/0
+end

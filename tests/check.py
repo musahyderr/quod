@@ -115,6 +115,7 @@ FILES = {
     'review_filter_convention': {'tests/review/filter_convention.flk', '*'},
     'review_any_extrema': {'tests/review/any_extrema.flk', '*'},
     'review_phase_domain': {'tests/review/phase_domain.flk', '*'},
+    'review_k1_freeze': {'tests/review/k1_freeze.flk', 'tests/review_k1_freeze_tests.py', '*'},
     'review_mcp_integer': {'tests/review/mcp_integer.flk', 'tests/review_mcp_integer_tests.py', 'mcp_server.py', 'mcp_claim.py', '*'},
     'review_complex_rank': {'tests/review/complex_rank.flk', 'tests/review_complex_rank_tests.py', '*'},
     'review_complex_vectors': {'tests/review/complex_vectors.flk', 'tests/review_complex_vectors_tests.py', '*'},

@@ -3,7 +3,6 @@ Quod's source). Each certificate is checked as Quod writes it, and again damaged
 
   python -I -B tests/k1_tests.py            (K1_KERNEL=path/to/kernel.py to use another copy)
 """
-import hashlib
 import json
 import os
 import subprocess
@@ -14,6 +13,7 @@ from fractions import Fraction
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from quod import program  # noqa: E402
+from quod.k1status import KERNEL as SHIPPED, SHA256, frozen
 
 KERNEL = os.environ.get('K1_KERNEL', os.path.join(ROOT, 'kernel', 'k1', 'kernel.py'))
 FAILED = []
@@ -59,7 +59,10 @@ def uniquely_covering(boxes):
 if not os.path.exists(KERNEL):
     print('FAIL K1 not found at %s (set K1_KERNEL)' % KERNEL)
     sys.exit(1)
-print('K1 kernel.py SHA256', hashlib.sha256(open(KERNEL, 'rb').read()).hexdigest())
+if not frozen(SHIPPED) or not frozen(KERNEL):
+    print('FAIL K1 hash mismatch, expected SHA256', SHA256)
+    sys.exit(1)
+print('K1 kernel.py SHA256', SHA256)
 
 # 1. C18: no x in [-1, 1] has x^4 - 2x^2 + 2 = 0 ((x^2 - 1)^2 + 1 >= 1): FALSE by a cover of the domain
 r = run('var x in [-1, 1]', 'find t = exists x^4 - 2x^2 + 2 = 0')
@@ -111,13 +114,9 @@ for name, lines in (('a quotient', ['var x in [0, 3]', 'find t = forall x/(1 + x
     r = run(*lines)
     expect('no certificate with %s' % name, 'k1' not in r and r.get('k1_unsupported'), r.get('k1_unsupported'))
 
-# 5. claims with givens (claim_given, base reason; approved by Musa 27 December). Until K1 has the rule it answers OPEN,
-# which is reported, not failed; once it has it, every certificate must be accepted and every damaged one rejected.
+# 5. The frozen checker implements claim_given. OPEN is not a pass.
 def k1_given(name, query, proof, want_accept):
     v = k1(query, proof)
-    if v.startswith('OPEN') and 'unlisted' in v:
-        print('NOTE %s: K1 has no claim_given rule yet (%s)' % (name, v))
-        return
     expect(name, v.startswith('ACCEPT') if want_accept else v.startswith('REJECT'), v)
 
 
