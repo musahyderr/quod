@@ -30,6 +30,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Claim witnesses | a finite irrational bound or open rational end could be ignored | patch 10 checks point and box membership, pending release |
 | Linear systems | a possibly singular matrix erased an entire search box | patch 11 distinguishes uncertain and singular determinants, pending release |
 | Joint feasibility | overlapping enclosures need not share a solution | patch 12 checks real equality clusters in find value, pending release |
+| Multiple readings | equal pick positions masked different values | patch 16 requires the same position and proven equal choices, pending release |
 | Value uniqueness | nearby scalar or vector results merged by tolerance | patch 13 removes tolerance merging. A single general nonpolynomial search box can still hide multiple roots |
 | "No solution" vs undefined target | undefined targets could hide feasible points | patch 14 covers find value and empty integer objectives, pending release |
 | Complex vectors | a nonzero complex vector can get length 0 | open |

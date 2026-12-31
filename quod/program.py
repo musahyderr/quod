@@ -592,11 +592,11 @@ def run_readings(q, shared=None):
     if getattr(q, 'broken', None) or not q.readings:
         return run_single(q, shared)
     t0 = time.time()
-    runs = []
+    runs, choices = [], []
     for label in q.readings:
-        runs.append((label, run_single(variant(q, label), shared)))
+        runs.append((label, run_single(variant(q, label), shared, choices)))
     res = {'q': q.qid, 'defects': q.defects,
-           'readings': [dict({k: r[k] for k in ('status', 'option', 'answer', 'value', 'level', 'detail', 'check', 'time', 'unproved', 'refuted') if k in r},
+           'readings': [dict({k: r[k] for k in ('status', 'option', 'answer', 'value', 'options', 'level', 'detail', 'check', 'time', 'unproved', 'refuted') if k in r},
                              reading=label) for label, r in runs]}
     # the choice between readings rests on every run, so the weakest one decides the level
     flags = {r['level'] for _, r in runs}
@@ -606,7 +606,10 @@ def run_readings(q, shared=None):
         res['option_count'] = counts.pop()
     listing = '; '.join('%s: %s' % (label, r['answer'] if r['status'] == 'ANSWERED' else r['status']) for label, r in runs)
     # M05: readings agree only on the same option AND the same value (each reading may carry its own option list)
-    if len(answered) == len(runs) and len({(r['answer'], _chosen(r)) for _, r in runs}) == 1:
+    same_choice = not choices or (len(choices) == len(runs)
+                                  and all(_rational(x) for v in choices for x in _entries(v))
+                                  and all(v == choices[0] for v in choices))
+    if same_choice and len(answered) == len(runs) and len({(r['answer'], _chosen(r)) for _, r in runs}) == 1:
         first = runs[0][1]
         res.update({k: first[k] for k in ('value', 'options') if k in first})
         if any(r.get('elimination') for _, r in runs):
@@ -628,13 +631,15 @@ def weakest_check(runs):
     return min((r['check'] for _, r in runs), key=lambda c: (order.index(c['status']), c['exact']))
 
 
-def run_single(q, shared=None):
+def run_single(q, shared=None, choices=None):
     """Run one reading, then apply the declared bounds and re-check the answer."""
     t0 = time.time()
     ctx = {'solver': None, 'givens': [], 'finds': [], 'env': {}}
     res = compute(q, shared, ctx)
     if res['status'] != 'ANSWERED':
         return res
+    if choices is not None and res['option'] is not None:
+        choices.append(ctx['ans'])
     mk, env = ctx['mk'], dict(ctx['env'], ANS=ctx['ans'])
 
     def refuse(status, detail, refuted):
@@ -818,6 +823,7 @@ def compute(q, shared, ctx):
                 ovals.append(ov)
                 verdicts.append(evaluate(q.pick, {**env, 'OPT': ov}))
             res['verdicts'] = [show(v) for v in verdicts]
+            res['options'] = [show(v) for v in ovals]
             trues = [k for k, v in enumerate(verdicts) if v is True]
             unknown = [k for k, v in enumerate(verdicts) if v is None]
             if len(trues) + len(unknown) == 1:

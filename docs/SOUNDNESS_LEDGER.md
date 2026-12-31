@@ -34,6 +34,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 28 | T07 | distinct nearby results merged into one BOUNDED value | compare exact entries, separate disjoint images and require a reason to merge overlapping ones | review_value_unique_tests | see patch report |
 | 29 | T09 | a target outside its domain erased feasible solutions | separate value evaluation from exclusion by the givens | review_target_domain_tests | see patch report |
 | 30 | T10 | partial Boolean conditions disagreed across sets, counts and direct evaluation | require every operand to be defined, including in area conditions | review_boolean_domain_tests | see patch report |
+| 31 | T15 | pick answers at the same index concealed different choices | compare selected values in the engine and again on replay | review_reading_pick_tests | see patch report |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 

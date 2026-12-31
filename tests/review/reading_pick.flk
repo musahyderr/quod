@@ -1,0 +1,39 @@
+question T15
+reading A: options 2 | 3
+reading A: pick OPT = 2
+reading B: options 5 | 7
+reading B: pick OPT = 5
+end
+
+question Same
+reading A: options 2 | 3
+reading A: pick OPT = 2
+reading B: options 6/3 | 7
+reading B: pick OPT = 2
+end
+
+question Position
+reading A: options 2 | 3
+reading A: pick OPT = 2
+reading B: options 5 | 2
+reading B: pick OPT = 2
+end
+
+question Local
+reading A: u := 2
+reading B: u := 5
+options u | 7
+pick OPT = u
+end
+
+question Close
+reading A: options sqrt(2) | 3
+reading B: options sqrt(2)+1/10^35 | 7
+pick OPT < 2
+end
+
+question Second
+reading A: options 7 | 4
+reading B: options 6 | 4
+pick OPT = 4
+end

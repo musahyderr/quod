@@ -1435,7 +1435,7 @@ def agrees(v, text):
         raise Cannot('the answer %r is in a form that is not re-checked' % text)
 
 
-def judge(q, shared, lib, record, deadline):
+def judge(q, shared, lib, record, deadline, choices=None):
     """('confirmed' | 'unchecked' | 'contradicted', why) for one engine result."""
     answered = record.get('status') == 'ANSWERED'
     try:
@@ -1449,6 +1449,8 @@ def judge(q, shared, lib, record, deadline):
             return 'contradicted', 'the check finds the value %s where the engine refuted the reading' % (option or 'it computed')
         if option is not None:
             same = record.get('answer') == str(option)
+            if choices is not None:
+                choices.append(value)
         else:
             same = agrees(value, record.get('answer'))
         return ('confirmed', '') if same else ('contradicted', 'the check finds another answer than %s' % record.get('answer'))
@@ -1553,12 +1555,13 @@ def check(q, shared, res, variant, stdlib):
 
 def check_readings(q, shared, lib, res, variant, deadline):
     runs, contradicted, unchecked = res['readings'], [], []
+    choices = []
     if [r.get('reading') for r in runs] != list(q.readings):
         return refuse(res, 'not every reading was run')
     for r in runs:
         if not claims_something(r):
             continue
-        verdict, why = judge(variant(q, r['reading']), shared, lib, r, deadline)
+        verdict, why = judge(variant(q, r['reading']), shared, lib, r, deadline, choices)
         r['final'] = verdict
         r['confirmed'] = 'independent' if verdict == 'confirmed' else 'engine-only'
         if verdict == 'contradicted':
@@ -1577,6 +1580,11 @@ def check_readings(q, shared, lib, res, variant, deadline):
     # the choice between the readings, made again from the checked results
     answered = [r for r in runs if r['status'] == 'ANSWERED']
     same = len(answered) == len(runs) and len({r['answer'] for r in runs}) == 1
+    if same and any(r.get('option') is not None for r in runs):
+        try:
+            same = len(choices) == len(runs) and all(equal(v, choices[0]) is True for v in choices[1:])
+        except Cannot:
+            same = False
     alone = len(answered) == 1 and all(r['status'] == 'ANSWERED' or r.get('refuted') and r['level'] != 'TESTED' and r['confirmed'] == 'independent' for r in runs)
     if not (same or alone) or res.get('answer') != answered[0]['answer']:
         if unchecked and not contradicted:
