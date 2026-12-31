@@ -1,0 +1,6 @@
+question small
+answer sum(1/(2*r+1) for r in 0..5)
+end
+question scalar
+answer 1/4+1/12
+end

@@ -11,7 +11,8 @@ sys.setrecursionlimit(5000)
 def prepare():
     from quod import k1runner
     k1runner.prepare()
-    from quod import k1finite, k1values  # noqa: F401
+    from quod import k1finite, k1roots, k1scalar, k1values, program  # noqa: F401
+    program.stdlib()  # Parse only the bundled library, never a client's input.
     return k1runner.discard
 
 
@@ -31,6 +32,7 @@ def main():
     pool.Worker = worker_for
     try:
         from quod import explain, program  # noqa: F401
+        program.stdlib()  # The CLI lints in its own process before dispatching.
         line = sys.stdin.readline()
         return run.main(json.loads(line)) if line else 0
     finally:

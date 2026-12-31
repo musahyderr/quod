@@ -115,6 +115,7 @@ FILES = {
     'review_filter_convention': {'tests/review/filter_convention.flk', '*'},
     'review_any_extrema': {'tests/review/any_extrema.flk', '*'},
     'review_phase_domain': {'tests/review/phase_domain.flk', '*'},
+    'review_k1_preload': {'tests/review/k1_preload.flk', 'tests/review_k1_preload_tests.py', '*'},
     'review_k1_monotone': {'tests/review/k1_monotone.flk', 'tests/review_k1_monotone_tests.py', '*'},
     'review_k1_hermitian': {'tests/review/k1_hermitian.flk', 'tests/review_k1_hermitian_tests.py', '*'},
     'review_k1_jets': {'tests/review/k1_jets.flk', 'tests/review_k1_jets_tests.py', '*'},
