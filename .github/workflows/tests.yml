@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           python -I -B bench/soundness.py bench/soundness.flk | tee soundness.txt
-          tail -1 soundness.txt | grep -q "{'refused': 234, 'right': 311} of 545"
+          V=$(grep '^verdicts' soundness.txt); echo "$V"; echo "$V" | grep -q "'right': 311" && echo "$V" | grep -q "'refused': 234" && echo "$V" | grep -q "of 545" && ! echo "$V" | grep -q "'wrong'"
       - name: Other gates
         shell: bash
         run: |
