@@ -208,6 +208,8 @@ def main(argv):
     if not lint:
         for r in run_file(argv[0], set(argv[1:])):
             if by_hand.get(r['q']):
+                from quod.k1runner import clear
+                clear(r)
                 r['hand_numbers'] = by_hand[r['q']]
                 r['level'] = 'TESTED' if r['status'] == 'ANSWERED' else r['level']
             r['restated'] = restated.get(r['q'], [])

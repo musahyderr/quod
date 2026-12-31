@@ -1,0 +1,43 @@
+question witness
+var x in [-2,2]
+find t = exists x^2 < 1
+answer t
+end
+
+question cover
+var x in [-1,1]
+find t = forall x^2+1 > 0
+answer t
+end
+
+question constrained
+var x in [-1/2,1]
+given x >= 0
+find t = forall x > 0
+answer t
+end
+
+question unrelated
+var x in [-2,2]
+find t = exists x^2 < 1
+answer 1+2
+end
+
+question inverted
+var x in [-2,2]
+find t = exists x^2 < 1
+answer not t
+end
+
+question multiple
+var x in [-2,2]
+find a = forall x^2 >= 0
+find b = exists x^2 < 1
+answer a
+end
+
+question opened
+var x in (0,1)
+find t = exists x > 1/2
+answer t
+end

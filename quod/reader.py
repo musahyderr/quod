@@ -100,6 +100,8 @@ def lines(res):
     claims = res.get('status') == 'ANSWERED' or bool(res.get('refuted'))
     if claims and res.get('confirmed') == 'independent' and res.get('level') != 'TESTED':
         out.append('Independently confirmed')
+    if res.get('k1_mark'):
+        out.append(res['k1_mark'])
     if claims and res.get('conventions'):
         out.append('Depends on convention %s' % ', '.join(res['conventions']))
     return out

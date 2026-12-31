@@ -24,7 +24,7 @@ def receipt(q, shared, row):
     This is a consistency check, not authentication of an untrusted archive.
     """
     fields = ('q', 'status', 'answer', 'value', 'option', 'level', 'basis', 'conventions', 'k1')
-    data = [SHA256, q.qid, shared.lines if shared else [], q.lines, [row.get(k) for k in fields]]
+    data = [SHA256, q.qid, getattr(shared, 'raw', []), q.lines, [row.get(k) for k in fields]]
     return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 

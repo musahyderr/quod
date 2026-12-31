@@ -16,3 +16,17 @@ typed answers flagged as such and integer promises. An exported certificate alon
 The report counts recorded marks separately from final_check confirmations. It is not fresh verification.
 
 The kernel is frozen at SHA-256 `248271e59409d7e2f7198bdd0cfd9764ef871c62f76d4670865d930bf257b118`.
+
+## Optional replay
+
+A direct answer can carry a separate “checked by K1” mark. This is independent of
+the existing label and final_check result. The trusted adapter re-reads the parsed
+source statements and derives a query and expected terminal result. For claims
+it binds the quantifier, closed rational box, polynomial comparison and all
+givens. An unsupported assumption, transformed answer or separate subclaim
+cannot earn the mark. This checks the formal question, not its translation from prose.
+
+The runner executes an exact copy of the pinned bytes in a fresh isolated Python
+process (5 s replay timeout, 256 MiB requested through Quod's Job). Only a clean
+ACCEPT earns a mark. OPEN, REJECT, missing K1 and timeout leave the engine's
+answer and level intact. Archived receipts detect stale data, not forgery.

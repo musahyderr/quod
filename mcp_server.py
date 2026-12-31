@@ -130,6 +130,7 @@ def rows(program, ids):
     for r in found:
         if r.get('q') in stated:
             r['typed'] = True
+            r.pop('k1_mark', None)
     early = None if code in (0, 2) else 'the run ended early (%s); questions not listed have no answer' % (err.strip().splitlines() or [code])[-1]
     return found, faults, early
 
@@ -142,7 +143,7 @@ def check_flk(program, question_ids=None):
         q = {'q': r.get('q'), 'verdict': verdict(r), 'status': r.get('status'),
              'answer': r.get('answer') if claimed else None, 'option': r.get('option') if claimed else None,
              'level': r.get('level') if claimed else None, 'restated': r.get('restated', [])}
-        for k in ('confirmed', 'trust', 'final', 'detail', 'warnings', 'conventions', 'defects'):
+        for k in ('confirmed', 'trust', 'final', 'detail', 'warnings', 'conventions', 'defects', 'k1_mark'):
             if r.get(k):
                 q[k] = r[k]
         if claimed and r.get('basis'):
@@ -207,6 +208,8 @@ def verify_answer(program, claimed, question_id=None, question=None):
            'quod': {'answer': quod_says(r), 'level': r.get('level') if quod_says(r) else None,
                        'confirmed': r.get('confirmed')},
            'restated': r.get('restated', []), 'note': 'The verdict is about the program: compare `restated` with the question.'}
+    if r.get('k1_mark'):
+        res['quod']['k1_mark'] = r['k1_mark']
     for k in ('warnings', 'conventions', 'basis'):
         if r.get(k):
             res[k] = r[k]
@@ -252,6 +255,8 @@ def cross_check_translations(program_a, program_b, question_id=None, question=No
         sides[name] = {'answer': quod_says(r), 'verdict': verdict(r), 'restated': r.get('restated', [])}
         if r.get('basis'):
             sides[name]['basis'] = r['basis']
+        if r.get('k1_mark'):
+            sides[name]['k1_mark'] = r['k1_mark']
         if question:
             sides[name]['possible_mismatches'] = mismatch_lines(question, r.get('restated', []))
     res = {}
@@ -310,6 +315,8 @@ def check_answer_key(program, key):
         entry = {'q': q, 'key': claimed, 'quod': quod_says(r), 'verdict': verdict, 'reason': reason}
         if r.get('basis'):
             entry['basis'] = r['basis']
+        if r.get('k1_mark'):
+            entry['k1_mark'] = r['k1_mark']
         table.append(entry)
     totals = {v: sum(x['verdict'] == v for x in table) for v in ('PROVED CORRECT', 'PROVED WRONG', UNKNOWN)}
     res = {'totals': totals, 'rows': table, 'note': 'Verdicts are about the program: check each translation with restate_flk.'}

@@ -558,6 +558,8 @@ def run_question(q, shared=None):
     cppcheck.NOTES.clear()
     checkpoint.begin(q.qid)
     res = _run_question(q, shared)
+    from .k1runner import attach
+    attach(q, shared, res)
     checkpoint.end(res)
     if cppcheck.NOTES and cppcheck.enabled():
         res['cpp'] = sorted(set(cppcheck.NOTES))
