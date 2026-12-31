@@ -1,0 +1,31 @@
+question T29
+answer limit(sin(1/x)/10^12,x,0)
+end
+
+question Shift
+answer limit(1+cos(1/(x-2))/10^15,x,2,1)
+end
+
+question Far
+answer limit(sin(x)/10^12,x,inf)
+end
+
+question Square
+answer limit(sin(1/x)^2/10^15,x,0)
+end
+
+question Tiny
+answer limit(1/10^12,x,0)
+end
+
+question Squeeze
+answer limit(x*sin(1/x),x,0)
+end
+
+question Decay
+answer limit(cos(x)/x,x,inf)
+end
+
+question Cancel
+answer limit(sin(1/x)^2+cos(1/x)^2,x,0)
+end

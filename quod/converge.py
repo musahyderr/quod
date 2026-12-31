@@ -867,6 +867,45 @@ def narrow(v):
     return v.width <= 1e-9 * max(1.0, abs(v.mid))
 
 
+def _oscillation_checked(at, e):
+    """A small enclosure of a wave need not shrink to a point.
+    Permit a squeeze only for a bounded factor with provably vanishing scale.
+    A surrounding division or power must not undo the squeeze.
+    """
+    from . import gruntz
+
+    def wave(t):
+        return (t[0] == 'call' and t[1] in ('sin', 'cos') and len(t[2]) == 1
+                and not math.isfinite(at.direct(t[2][0]).width))
+
+    def contains(t):
+        return wave(t) or any(contains(q) for p in t[1:]
+                              for q in (p if isinstance(p, list) else [p]) if isinstance(q, tuple))
+
+    def scale(t):
+        if wave(t) and defined(at, t):
+            return ONE
+        if t[0] == 'neg':
+            return ('neg', scale(t[1]))
+        if t[0] == 'bin' and t[1] in ('*', '/'):
+            return ('bin', t[1], scale(t[2]), scale(t[3]) if t[1] == '*' else t[3])
+        return t
+
+    if e[0] == 'bin' and e[1] in ('+', '-'):
+        return _oscillation_checked(at, e[2]) and _oscillation_checked(at, e[3])
+    if not contains(e):
+        return True
+    if isinstance(at.a, I):
+        return False
+    factor = scale(e)
+    if contains(factor) or names_in(factor, set()) - {at.x, 'pi', 'e'} or not defined(at, factor):
+        return False
+    try:
+        return gruntz.limit(at.ev, factor, at.x, at.a, at.side) == 0
+    except gruntz.Unknown:
+        return False
+
+
 def beside(ev, e, x, a, side, env):
     """Bounds for all limit points, from the asked side or from both."""
     e = subst(e, {n: ('num', exact(v)) for n, v in env.items() if n != x and exact(v) is not None})
@@ -875,6 +914,8 @@ def beside(ev, e, x, a, side, env):
     for s in sides:
         at = OneSided(ev, x, a, s, env)
         r = at.resolve(e)
+        if not _oscillation_checked(at, r):
+            raise Inconclusive('cannot prove that the limit exists')
         inside, _, _, _, logs = symdiff.breaks(r, x)
         if any(at.sign(u) == -1 for u in inside + logs):  # sqrt(x) to the left of 0: enclosures only clip it
             raise EmptyDomain('not real beside the limit point')
