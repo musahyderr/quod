@@ -39,7 +39,6 @@ DECIDED = {  # name: (lines, answer)
     'C06 x^2 > 4 implies x > 2 fails at x = -3': (['var x in [-3, 3]', 'find t = forall not (x^2 > 4) or x > 2'], 'false'),
     'C07 vacuous: no integer between 2 and 3': (['var n in -10..10', 'given n > 2', 'given n < 3', 'find t = forall n = 9'], 'true'),
     'C16 sqrt(2 - x) = x - 2 at the end x = 2': (['var x in [0, 2]', 'find t = exists sqrt(2 - x) = x - 2'], 'true'),
-    'C17 x + 1/x >= 2 fails for negative x': (['var x in [-2, 2]', 'find t = forall x = 0 or x + 1/x >= 2'], 'false'),
     'C18 x^4 - 2x^2 + 2 has no root in [-1, 1]': (['var x in [-1, 1]', 'find t = exists x^4 - 2x^2 + 2 = 0'], 'false'),
     'exists with a box witness: sin(x) > 0.9 on [0, 3]': (['var x in [0, 3]', 'find t = exists sin(x) > 0.9'], 'true'),
     'forall over two variables: x^2 + y^2 >= 2xy': (['var x in [-2, 2]', 'var y in [-2, 2]', 'find t = forall x^2 + y^2 >= 2x*y - 1/4'], 'true'),
@@ -50,7 +49,8 @@ for name, (lines, want) in DECIDED.items():
     expect(name, r.get('status') == 'ANSWERED' and r.get('answer') == want, short(r))
 
 # no value at a point of the domain: refused
-for name, lines in (('C28 1/x^2 >= 1 has no value at x = 0', ['var x in [-1, 1]', 'find t = forall 1/x^2 >= 1']),
+for name, lines in (('C17 disjunction is undefined at zero', ['var x in [-2, 2]', 'find t = forall x = 0 or x + 1/x >= 2']),
+                    ('C28 1/x^2 >= 1 has no value at x = 0', ['var x in [-1, 1]', 'find t = forall 1/x^2 >= 1']),
                     ('C09 an undefined logarithm is not rescued by or', ['var x in [-1, 1]', 'find t = forall not (x > 0) or ln(x) <= 0']),
                     ('C30 ln(x) <= 0 has no value at x = 0', ['var x in [0, 1]', 'find t = forall ln(x) <= 0']),
                     ('exists over a domain where the condition has no value', ['var x in [-1, 1]', 'find t = exists sqrt(x) >= 0'])):

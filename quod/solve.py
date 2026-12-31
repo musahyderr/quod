@@ -1113,6 +1113,91 @@ class Solver:
         return None, None
 
     def claim(self, kind, cond, budget=BUDGET, tol=1e-9):
+        truth, witness = self._claim(kind, cond, budget, tol)
+        if witness is not None:
+            self.check_total(cond, budget, tol)
+        return truth, witness
+
+    def check_total(self, cond, budget, tol):
+        """A witness decides the truth, but leaves the domain obligation open."""
+        def everywhere(e):
+            if e[0] in ('num', 'name'):
+                return True
+            if e[0] in ('and', 'or', 'not', 'neg'):
+                return all(map(everywhere, e[1:]))
+            if e[0] == 'cmp':
+                return all(map(everywhere, e[2]))
+            if e[0] == 'bin' and e[1] in ('+', '-', '*'):
+                return everywhere(e[2]) and everywhere(e[3])
+            if e[:2] == ('bin', '^') and e[3][0] == 'num':
+                return e[3][1] > 0 and e[3][1].denominator == 1 and everywhere(e[2])
+            if e[:2] == ('call', 'sqrt') and len(e[2]) == 1 and len(self.reals) == 1:
+                v = self.reals[0]
+                line = _affine(e[2][0], v.name)
+                if line is not None:
+                    a, b = line
+                    endpoint = getattr(v, 'exact', (None, None))[int(a < 0)]
+                    return endpoint is not None and a*endpoint + b >= 0
+            return False
+
+        # Do not inline away a partial argument or treat a let as an unknown.
+        ev = self.mk('interval')
+        if not any(symdiff.free_in(cond, n) for n in ev.lets) and 'sqrt' not in ev.defs and everywhere(cond):
+            return
+        fail = 'cannot prove the claim defined throughout its domain'
+        for base in self.int_candidates():
+            if not self.reals:
+                g, c = self.at_point(cond, base)
+                if g is True and c is self.NOVALUE:
+                    raise FlkError('the claim has no value at a point of its domain: %s' % base)
+                if g is None or g is True and c is None:
+                    raise Inconclusive(fail)
+                continue
+            self.specialize(base)
+            ev = self.ev()
+
+            def covered(env):
+                if self.check(env, ev) == 'out':
+                    return True
+                edge = brink[0]
+                try:
+                    ev.ev(cond, dict(env))
+                    return brink[0] == edge
+                except NOWHERE:
+                    return False
+                except (Inexact, Inconclusive) as ex:
+                    if 'time limit' in str(ex):
+                        raise
+                    return False
+
+            stack = list(self.roots())
+            while stack:
+                ev.tick()
+                budget -= 1
+                if budget < 0:
+                    raise Inconclusive(fail)
+                box = stack.pop()
+                env = self.box_env(box, base)
+                if covered(env):
+                    continue
+                pt = dict(base, **{v.name: Fraction(env[v.name].mid) for v in self.reals})
+                if all(v.admits(pt[v.name]) for v in self.reals):
+                    g, c = self.at_point(cond, pt)
+                    if g is True and c is self.NOVALUE:
+                        raise FlkError('the claim has no value at a point of its domain: %s' % pt)
+                kids = None if self.size(box) < tol else self.split(box)
+                if not kids:
+                    raise Inconclusive(fail)
+                stack.extend(kids)
+            for v in self.reals:
+                for tail in v.tails:
+                    env = dict(base, **{w.name: w.full() for w in self.reals})
+                    env[v.name] = tail
+                    if not covered(env):
+                        raise Inconclusive(fail)
+            self._flags.add('BOUNDED')
+
+    def _claim(self, kind, cond, budget, tol):
         """forall / exists of `cond` over the points satisfying the givens: (truth, witness). The witness is a point (exact
         values) or a box on which every point satisfies the givens and decides `cond`. TRUE for forall and FALSE for exists
         need every piece of the domain decided: a box where a given is false, or where `cond` is decided everywhere with no
@@ -1231,7 +1316,10 @@ class Solver:
                     if st == 'out':
                         continue
                     try:
+                        edge = brink[0]
                         c = ev.ev(cond, env)
+                        if brink[0] != edge:
+                            c = None
                     except NOWHERE:
                         c = None
                     except (Inexact, Inconclusive) as ex:

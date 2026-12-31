@@ -54,3 +54,12 @@ For extrema keep the existing restriction to points where the objective
 is defined. If all feasible integer points are excluded by the objective,
 report that fact without refuting the givens. Requiring the objective
 to be defined everywhere would change the meaning of existing extrema.
+
+## Witness totality (T17 and U08, proposed)
+
+Keep the documented total predicate rule for forall and exists. Require
+a defined claim at every feasible point even after a witness is found.
+A different convention would allow an existential witness or a universal
+counterexample to settle truth even if another feasible point is undefined.
+That would require an explicit language change. This decision concerns
+find claims. It does not redefine the aggregate any.
