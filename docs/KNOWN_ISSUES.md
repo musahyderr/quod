@@ -48,6 +48,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Q501 | disk centres broke ties in the real parts of eigenvalues | fixed in 1.1.0 (patch 29): recover quadratic real parts exactly and certify adjacent comparisons before indexing |
 | Q111–Q412 (near equality) | negative powers of integer primes introduced floating coefficients into exact claims | fixed in 1.1.0 (patch 30): keep rational powers exact and refute near misses only with disjoint enclosures |
 | Q110–Q612 (integer extrema) | a later find or attainment check reused the last integer case and its narrowed bounds | fixed in 1.1.0 (patch 31): isolate each find and restore each candidate group before testing attainment |
+| Q4006 | rank on complex matrices could raise TypeError | fixed in 1.1.1 (patch 33). Exact Gaussian rational rank and clean refusal for complex enclosures |
 
 ## Other issues
 

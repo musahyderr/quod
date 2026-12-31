@@ -1,0 +1,39 @@
+question R4006
+answer rank([[i,0],[0,1]])
+end
+
+question R4021
+answer rank([[-1,0],[0,1]])
+end
+
+question Multiple
+answer rank([[1,i],[i,-1]])
+end
+
+question Wide
+answer rank([[1+i,0,1],[0,1-i,i]])
+end
+
+question Tall
+answer rank([[1,i],[i,-1],[1+i,i-1]])
+end
+
+question Fractions
+answer rank([[i/3,2/3],[1,-2*i]])
+end
+
+question Tiny
+answer rank([[1,i],[i,-1+1/10^45]])
+end
+
+question IrrationalRank
+answer rank([[i,sqrt(2)],[0,1]])
+end
+
+question Zero
+answer rank([[0,0],[0,0]])
+end
+
+question Imaginary
+answer rank([[i]])
+end

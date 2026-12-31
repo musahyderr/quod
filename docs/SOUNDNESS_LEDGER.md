@@ -51,6 +51,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 45 | Q111–Q412 (near equality) | negative powers of integer primes introduced floating coefficients into exact claims | keep rational powers exact and refute near misses only with disjoint enclosures | review_exact_claims_tests | see patch report |
 | 46 | Q110–Q612 (integer extrema) | a later find or attainment check reused the last integer case and its narrowed bounds | isolate each find and restore each candidate group before testing attainment | review_find_scope_tests | see patch report |
 | 47 | Complex vectors | bilinear squares could cancel and projection used the wrong complex coefficient | sum squared moduli, conjugate the direction in projection and reserve dot for real vectors | review_complex_vectors_tests | see patch report |
+| 48 | Q4006 | rank sent a complex minor to real interval conversion and raised TypeError | compute twice the rank via real and imaginary rational blocks or refuse nonexact complex entries | review_complex_rank_tests | see patch report |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 

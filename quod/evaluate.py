@@ -1721,6 +1721,18 @@ class Ev:
         return [self.sum_([self.arith('*', inv[i][k], b[k]) for k in range(len(b))]) for i in range(len(b))]
 
     def b_rank(self, a):
+        if any(isinstance(x, (QC, CI)) for row in a for x in row):
+            if self.mode != 'exact' or not all(is_real_exact(x) or isinstance(x, QC) for row in a for x in row):
+                raise Inconclusive('rank needs exact real and imaginary parts for complex matrices')
+            # For A = B + iC, the rational block matrix [B -C; C B]
+            # represents the same map on pairs of coordinates. Each complex
+            # image dimension gives two rational dimensions (v and i*v).
+            block = []
+            for row in a:
+                re = [self.b_re(z) for z in row]
+                im = [self.b_im(z) for z in row]
+                block.extend((re + [-x for x in im], im + re))
+            return self.b_rank(block) / 2
         if self.mode != 'exact' or any(not isinstance(x, (int, Fraction)) for row in a for x in row):
             return self.rank_interval(a)
         if rational_matrix(a):
