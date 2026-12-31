@@ -75,6 +75,7 @@ MEDIUM = set('b8 w7 x6 x24 x40 j5 q23 pd3 pd38 pd39'.split())
 STRICT_BOOLEAN = {
     'er11': (8, Q(7)), 'er12': (8, Q(7)),      # exclude k=3
     'er13': (-3, 'REFUSE'), 'er14': (-3, 'REFUSE'),  # (1,3] has no minimum
+    'er49': (1, 'REFUSE'), 'er56': (0, 'REFUSE'),  # a filter cannot mask a missing log or index
     'er15': (2, Q(1)),                         # exclude x=-2
     't7': (Q(29, 24), Q(17, 24)),             # remove [0,1) x [0,1/2]
 }

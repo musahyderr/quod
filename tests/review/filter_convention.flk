@@ -1,0 +1,22 @@
+question LogFilter
+answer count(k for k in 6..12 if k > 8 and log(k - 8, 2) <= 1/2)
+end
+
+question IndexFilter
+answer count(w for w in [[1, 2], [3, 4]] if len(w) > 2 and w[2] = 1)
+end
+
+question OrderedLog
+answer count(k for k in 6..12 if cases(k > 8,log(k - 8, 2) <= 1/2,false))
+end
+
+question OrderedIndex
+answer count(w for w in [[1, 2], [3, 4]] if cases(len(w) > 2,w[2] = 1,false))
+end
+
+question RootMax
+var x in [0,2]
+given -1 <= sqrt(x-1)
+find m = max -x
+answer m
+end

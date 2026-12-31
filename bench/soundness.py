@@ -103,5 +103,5 @@ if __name__ == '__main__':
     parser.add_argument('path')
     parser.add_argument('out', nargs='?')
     parser.add_argument('--rescore', metavar='ARCHIVE')
-    parser.add_argument('--legacy-booleans', action='store_true', help='use the six pre-decision references')
+    parser.add_argument('--legacy-booleans', action='store_true', help='use the pre-decision references')
     sys.exit(main(**vars(parser.parse_args())))
