@@ -1,0 +1,24 @@
+question Q501
+A := [[1/3,-1,0],[1,1/3,0],[0,0,1/3]]
+answer im(eigenvalues(A)[1])
+end
+
+question Lower
+A := [[1/3,-1,0],[1,1/3,0],[0,0,1/3-1/10^90]]
+answer im(eigenvalues(A)[0])
+end
+
+question Higher
+A := [[1/3,-1,0],[1,1/3,0],[0,0,1/3+1/10^90]]
+answer im(eigenvalues(A)[2])
+end
+
+question Tie
+A := [[1/3,-2,0,0],[2,1/3,0,0],[0,0,1/3,-1],[0,0,1,1/3]]
+answer im(eigenvalues(A)[1])
+end
+
+question Repeat
+A := [[1/3,-1,0,0],[1,1/3,0,0],[0,0,1/3,-1],[0,0,1,1/3]]
+answer im(eigenvalues(A)[2])
+end

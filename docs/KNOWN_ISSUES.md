@@ -45,6 +45,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | T29 | a narrow range hid a nonconvergent sine or cosine with unbounded phase | require a vanishing scale or a separate limit argument for detected waves (patch 26, pending release) |
 | Q109, Q209, Q306, Q308, Q408, Q508, Q609 | loop indices captured substituted arguments and local bindings changed global values | rename conflicting parameters and indices in lexical scope (patch 27, pending release) |
 | Q401, Q406 | cosh was assumed positive for non-real arguments | evaluate exact imaginary multiples of pi and restrict positivity to real inputs (patch 28, pending release) |
+| Q501 | disk centres broke ties in the real parts of eigenvalues | recover quadratic real parts exactly and certify adjacent comparisons before indexing (patch 29, pending release) |
 
 ## Other issues
 

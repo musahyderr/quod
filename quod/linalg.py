@@ -282,7 +282,25 @@ def eigenvalues(a):
         for _ in range(mult):
             product = _times(product, p)
         roots = [(-p[0], Fraction(0), Fraction(0))] if len(p) == 2 else _disks(p)
-        out += roots * mult
+        # For a nonreal conjugate pair Vieta gives the exact common
+        # real part. Recentring there only shrinks the root distance.
+        pair = len(p) == 3 and p[1]**2 < 4*p[0]
+        for x, y, r in roots:
+            if pair:
+                x = -p[1] / 2
+            out.append(((x, y, r), 0 if pair else r, p, mult))
     if product != cp:
         raise CheckFailed('characteristic polynomial')
-    return sorted(out)
+    # Midpoints propose an order. Certify every adjacent comparison
+    # before expanding multiplicities. Overlap alone never proves a tie.
+    out.sort(key=lambda item: item[0][:2])
+    for ((x, y, r), dx, p, _), ((u, v, s), du, q, _) in zip(out, out[1:]):
+        if x + dx < u - du:
+            continue
+        # Reflected isolating disks of the same real polynomial contain
+        # conjugate roots, even if their common real part is irrational.
+        conjugate = p == q and y == -v and r == s
+        if x == u and (dx == du == 0 or conjugate) and y + r < v - s:
+            continue
+        raise Refused('eigenvalues: cannot certify order by real then imaginary part')
+    return [root for root, _, _, mult in out for _ in range(mult)]
