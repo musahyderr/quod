@@ -108,7 +108,7 @@ def approved(q, shared, answer):
     # Only the literal source question can authorize its own result.
     from .program import Question, question_line
     require(q.lines and not (q.readings or q.options is not None or q.pick is not None
-            or q.integer or q.expects or q.checks or q.derived or q.odes or q.defs
+            or q.integer or q.expects or q.checks or q.derived or q.odes
             or q.defects or q.slips or getattr(q, 'broken', None)))
     # Preamble definitions can be unrelated, but never ignore constraints
     # or assumptions parsed into the shared block outside the question.
@@ -123,6 +123,15 @@ def approved(q, shared, answer):
     for attr in ('answer', 'finds', 'vars', 'givens', 'integer', 'options', 'pick', 'expects', 'checks',
                  'defs', 'lets', 'odes', 'derived', 'defects'):
         require(getattr(original, attr) == getattr(q, attr))
+    if q.defs:
+        from . import k1jets
+        return k1jets.query(q, shared)
+    if not q.finds and any('deriv' in line for _, line in q.lines):
+        from . import k1jets
+        try:
+            return k1jets.query(q, shared)
+        except Unsupported:
+            pass
     if not q.finds and any('suminf' in line or 'series' in line for _, line in q.lines):
         from . import k1geometric
         try:
@@ -153,7 +162,7 @@ def approved(q, shared, answer):
 
 
 def expected(query, answer):
-    if query[0] in ('extremum', 'geometric'):
+    if query[0] in ('extremum', 'geometric', 'jet'):
         from .k1scalar import printed
         return list(map(token, printed(answer)))
     if query[0] == 'finite':

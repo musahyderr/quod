@@ -1,0 +1,48 @@
+question plain
+answer deriv(abs(x^2-1),x,3/2)-1
+end
+question negative
+answer deriv(abs(x),x,-2)
+end
+question poleFree
+answer deriv(1/x^2,x,1)
+end
+question left
+f(x) := cases(x<=1,x^2,2x-1)
+h := f''(1/2)
+answer h
+end
+question right
+f(x) := cases(x<=1,x^2,2x-1)
+h := f''(3)
+answer h
+end
+question floorPart
+h := deriv(floor(x)*x,x,5/2)
+answer h
+end
+question fractional
+h := deriv(frac(x)^2,x,5/2)
+answer h
+end
+question modulo
+h := deriv(mod(x,3),x,7)
+answer h
+end
+question sign
+h := deriv(sgn(x)*x,x,-3)
+answer h
+end
+question corner
+answer deriv(abs(x),x,0)
+end
+question jump
+answer deriv(floor(x),x,3)
+end
+question pole
+answer deriv(1/x,x,0)
+end
+question seam
+f(x) := cases(x<0,2*x,3*x)
+answer f'(0)
+end

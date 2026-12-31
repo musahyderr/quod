@@ -571,6 +571,59 @@ def chart(polys, l, h, raw):
     return atoms
 
 
+def jet(query, result):
+    """Degree-two Taylor coefficients, only in an open smooth neighbourhood."""
+    def read(e):
+        if type(e) is not list:
+            return [rat(e)]
+        if e == ["x"]:
+            return [point, F(1)]
+        op, *args = seq(e)
+        if op == "if":
+            rel, u, v, yes, no = seq(args, 5)
+            s = sign(read(u)[0]-read(v)[0])
+            check(s, "branch boundary")
+            return read(yes if truth(rel, s) else no)
+        a = read(args[0])
+        if op in ("abs", "sgn", "floor", "frac"):
+            seq(args, 1)
+            if op in ("abs", "sgn"):
+                check(a[0], "possible corner")
+                s = F(sign(a[0]))
+                return [s] if op == "sgn" else mul([s], a)
+            check(a[0].denominator != 1, "step boundary")
+            n = F(a[0]//1)
+            return [n] if op == "floor" else add(a, [n], -1)
+        seq(args, 2)
+        if op == "^":
+            budget(1 <= integer(args[1]) <= 16)
+            p = a
+            for _ in range(args[1]-1):
+                p = mul(p, a)[:3]
+            return p
+        b = read(args[1])
+        if op in ("+", "-"):
+            return add(a, b, 1 if op == "+" else -1)
+        check(op in ("*", "/"))
+        if op == "/":
+            d, f, g = (b + [F(0)]*2)[:3]
+            check(d, "pole")
+            b = [1/d, -f/d**2, f*f/d**3-g/d**2]
+        return mul(a, b)[:3]
+
+    _, terms = seq(query, 2)
+    value = F(0)
+    for t in seq(terms):
+        if type(t) is not list:
+            value += rat(t)
+            continue
+        n, x, body = seq(t, 3)
+        check(integer(n) in (1, 2))
+        point = rat(x)
+        value += n*(read(body) + [F(0)]*2)[n]
+    check(contains(pair(result), (value, value)), "derivative")
+
+
 def geometric(query, result):
     """Moments M_j = sum(k^j r^k, k>=m), by shifting k in the tail."""
     from math import comb
@@ -997,6 +1050,9 @@ def replay(approved, proof):
     check(not steps, "unexpected prefix")
     if op == "claim":
         claim(query, evidence, result)
+    elif op == "jet":
+        check(evidence == [])
+        jet(query, result)
     elif op == "geometric":
         check(evidence == [])
         geometric(query, result)

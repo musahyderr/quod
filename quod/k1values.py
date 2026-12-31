@@ -121,7 +121,7 @@ def certificate(query, result, *, evidence=None):
             evidence = measure(query[1], result)
     else:
         require(kind in ('sturm', 'isolate', 'outside', 'noCyclotomic', 'factor', 'resultant',
-                         'ivt', 'monotone', 'crt', 'count', 'finite', 'geometric') and evidence == [])
+                         'ivt', 'monotone', 'crt', 'count', 'finite', 'geometric', 'jet') and evidence == [])
     steps.append((kind, [query, evidence], result))
     proof = '\n'.join(wire(dict(rule=op, inputs=args, result=out)) for op, args, out in steps)
     return {'query': wire(query), 'proof': proof}
