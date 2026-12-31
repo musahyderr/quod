@@ -18,3 +18,21 @@ One-page scope and confidence statement for K1, 26 December 2026
 - Measure and outside count require monic reciprocal even degree with distinct real trace roots away from ±2. No nonreal trace pairs, repeated trace roots or general complex isolation. The separate [[Published degree 22 diagnostic]] tests the nonreal-trace refusal. Several exterior roots within the accepted class, the empty exterior product and other unsupported classes remain untested. No unpublished data or suspended cases were used.
 - This is a local checker, not a hardened server. Use a separate process with CPU, memory and wall-time limits. Built-in ceilings include 1,000,000 combined text characters, 1,000 proof lines, nesting below 100, input polynomial degree ≤128, series order ≤4,096, at most 12 box axes and exponent ≤512. Additional expression, series, chart, phase and grid budgets apply. Large integer costs, platform parsing limits, adversarial resource exhaustion, other Python versions and other operating systems have not been exhaustively tested.
 - No Quod source inspection, public release, prior-receipt conversion or new theorem search occurred. Independence here is separation from the original implementation. Both systems could still share the same mistaken mathematical convention.
+
+## Finite enumeration
+
+K1 permits up to eight sources per fold and 100,000 visited generator items
+in total, including prefixes of nested loops. The work budget is 2,000,000
+units. It charges term visits, ranges, arrangement sizes, position scans,
+trial divisors and binomial work. Individual ranges and arrangements are
+capped at 100,000 items. Arrangement lengths and positive integer exponents
+are capped at 256. Arithmetic checks cap numerator and denominator sizes at
+4,096 bits. The separate replay process may stop earlier.
+
+The source adapter covers direct finite expressions, a single direct named
+expression and single finite integer searches. Options, promises, ambiguous
+binders, arbitrary user functions, general real arithmetic and indirect
+compositions are outside this profile. The finite rule relies on the Python
+standard library, including itertools for arrangement generation. The engine
+also uses itertools. No solver code, candidate list or pruning decisions enter
+the kernel.

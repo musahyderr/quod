@@ -15,7 +15,7 @@ The denominator is direct EXACT, EXHAUSTIVE or BOUNDED answers, excluding defect
 typed answers flagged as such and integer promises. An exported certificate alone earns no credit.
 The report counts recorded marks separately from final_check confirmations. It is not fresh verification.
 
-The kernel is frozen at SHA-256 `248271e59409d7e2f7198bdd0cfd9764ef871c62f76d4670865d930bf257b118`.
+The kernel is frozen at SHA-256 `35adafbc87dcb9fef12fc662813333b15c198966b98766041fff1aa8672d19f7`.
 
 ## Optional replay
 
@@ -31,6 +31,13 @@ The runner executes an exact copy of the pinned bytes in a fresh isolated Python
 process (5 s replay timeout, 256 MiB requested through Quod's Job). Only a clean
 ACCEPT earns a mark. OPEN, REJECT, missing K1 and timeout leave the engine's
 answer and level intact. Archived receipts detect stale data, not forgery.
+
+A waiting MCP process prepares one unused checker and a fresh engine in
+advance. The checker loads the pinned code after its Job is assigned. It
+receives exactly one query and proof over stdin and exits. The caller checks
+the current file hash at use and waits for the verdict and exit status before
+attaching a mark. There is no answer cache or deferred confirmation. Later
+questions in the same call use fresh checkers on demand.
 
 ## Existing rule exports
 
@@ -55,5 +62,12 @@ quod/k1values.py producer. Its certificate(query, result, evidence=...) also
 exports standalone factor, resultant, IVT, monotonicity, CRT, modular count,
 set and parameter judgements in CONTRACT.md format. They have no automatic
 mark without a whole-question binding. Explicit charts need caller-supplied
-evidence. No new kernel rules. Mixed fields, unsupported domains, answer
-options and integer promises get no mark.
+evidence. Mixed fields, unsupported domains, answer options and
+integer promises get no mark.
+
+## Finite enumeration
+
+The finite rule re-enumerates the approved question in the standalone checker.
+See CONTRACT.md for the exact semantics and LIMITS.md for caps. A finite
+certificate is a request to recompute, never a record of cases to trust.
+A kernel change needs independent review before updating the SHA-256 pin.

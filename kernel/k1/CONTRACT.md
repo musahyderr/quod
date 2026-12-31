@@ -61,3 +61,47 @@ The first two require monic reciprocal P of even positive degree 2d. Reconstruct
 All arrays in the grammar above stand for JSON arrays. Rule names, operators, status tokens and labels are case-sensitive strings. Variable names in the grammar stand for their values. `atan` denotes real arctangent. The field multiplication and division rule names are `q*` and `q/`, while their expression trees use plain `*` and `/`. Every numeric step's result is a closed pair or a Q literal. A value terminal takes a one-element array containing the final numeric index. Non-value terminal rules are exactly the query tags and have no hidden references. No type coercion between JSON strings, integer tokens and booleans is permitted. Alternative fraction spellings compare by value inside arithmetic, but a query echo or expression must reproduce the approved syntax. The two output formats for rational numbers are integer JSON tokens and strings matching `-?[0-9]+/[1-9][0-9]*`.
 
 The trig comparisons are against zero only. For phase z=kx/π, integer j, the checker adds zeros z=j (sin) or z=j+1/2 (cos) and seams z=2j. It uses the sign of sine at z or z+1/2 in π units modulo two. The box evaluator bounds positive odd powers by endpoint powers and even powers by endpoint extrema plus zero when appropriate. Exponent zero gives the constant polynomial one. Whole-cell truth requires all signs allowed by the resulting closed enclosure to imply the requested boolean. The geometric tail rules require exact ratios and the monotonicity, continuity, Sturm variation, Sylvester determinant, cyclotomic degree and CRT facts stated above. These are trusted mathematical facts without internal formal derivations.
+
+## Finite enumeration
+
+An approved query ['finite', expression] has one terminal with the query echo
+and empty evidence. No trace, list of visited cases, claimed size, prefix proof
+or subset of the domain is accepted from the producer. K1 evaluates the term
+afresh. The result is a rational, a flat ordered list of rationals, or the
+string TRUE or FALSE. The forms below use single quotes for exposition.
+
+- Literals use the rational wire format. ['true'] and ['false'] are truth
+  values. ['var', i] refers to slot i, zero-based from the outermost binder.
+  Each new generator sees the previous slots and appends one new slot.
+- ['fold', kind, sources, condition, body] visits the full nested iteration.
+  Each source is a term. Integer ranges include both ends. Lists retain order
+  and multiplicity. Permutations and subsets select positions without
+  replacement, tuples with replacement. A missing permutation length uses
+  every position. Positive divisors of |n| are generated in ascending order
+  by pairing each divisor up to the integer square root with its cofactor.
+  A square root contributes only once. Zero has no supported divisor list.
+- Every condition must be Boolean. Count adds one for every non-Boolean item,
+  including numeric zero, and for each true Boolean. Sum and product have
+  identities zero and one. Empty extrema are undefined. All and any have the
+  usual empty identities. A defined true witness settles any even if another
+  body is undefined. Otherwise an undefined body prevents a false proof.
+  Both operands of and and or must be defined. A partial filter cannot be
+  silently used to drop comprehension items.
+- find_count counts satisfying assignments. find_solutions preserves order
+  and duplicates of the requested projection. find_value requires a nonempty
+  constant image. find_min and find_max require an attained value. find_forall
+  and find_exists use a Boolean body. An undefined given excludes the point.
+  A predicate defined nowhere leaves the search OPEN. A partial numeric
+  target cannot certify a value over the remaining assignments.
+- Prefix terms use +, -, *, /, ^, neg, abs, mod, C, and, or, not, index, len,
+  list, range, divisors, permutations, subsets, tuples, pos, together, adjacent.
+  Positions start at zero. The checker requires unambiguous positions and
+  tests for a gap-free set of positions. Adjacency is linear, with no wrap.
+  ['cmp', comparisons, operands] checks every successive comparison.
+  ['rootcmp', op, a, b] compares sqrt(a) with b by sign and exact squaring
+  for nonnegative b. Negative a is undefined. floorsqrt and ceilsqrt use
+  integer square roots and an exact square test.
+
+The adapter resolves slot names from the original question and requires the
+whole answer. It has no access to the solver's enumeration. Unsupported syntax,
+a budget stop or an incomplete check cannot earn a mark.

@@ -108,7 +108,7 @@ def approved(q, shared, answer):
     # Only the literal source question can authorize its own result.
     from .program import Question, question_line
     require(q.lines and not (q.readings or q.options is not None or q.pick is not None
-            or q.integer or q.expects or q.checks or q.derived or q.odes or q.defs or q.lets
+            or q.integer or q.expects or q.checks or q.derived or q.odes or q.defs
             or q.defects or q.slips or getattr(q, 'broken', None)))
     # Preamble definitions can be unrelated, but never ignore constraints
     # or assumptions parsed into the shared block outside the question.
@@ -123,6 +123,9 @@ def approved(q, shared, answer):
     for attr in ('answer', 'finds', 'vars', 'givens', 'integer', 'options', 'pick', 'expects', 'checks',
                  'defs', 'lets', 'odes', 'derived', 'defects'):
         require(getattr(original, attr) == getattr(q, attr))
+    from . import k1finite
+    if q.lets or (q.finds and q.vars and all('..' in spec for _, spec in q.vars)):
+        return k1finite.query(q, shared)
     if q.finds:
         if shared is not None:
             require(not (set(shared.lets) | set(shared.defs)) & {n for n, _ in q.vars})
@@ -133,10 +136,16 @@ def approved(q, shared, answer):
     require(shadowed.isdisjoint(k1roots.CALLS | {'pi', 'sqrt', 'floor', 'sin', 'cos', 'exp', 'ln', 'atan'}))
     if q.answer[0] == 'call' and q.answer[1] in k1roots.CALLS:
         return k1roots.query(q.answer[1], q.answer[2], shadowed)
-    return k1scalar.query(q.answer, answer)
+    try:
+        return k1scalar.query(q.answer, answer)
+    except Unsupported:
+        return k1finite.query(q, shared)
 
 
 def expected(query, answer):
+    if query[0] == 'finite':
+        from . import k1finite
+        return k1finite.expected(answer)
     if query[0] in ('claim', 'claim_given'):
         require(answer in ('true', 'false'))
         return answer.upper()

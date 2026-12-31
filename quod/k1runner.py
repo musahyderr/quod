@@ -1,46 +1,95 @@
 """Optional isolated K1 replay. Nothing here changes the solver or final_check verdict."""
-import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
-import tempfile
 
 from . import k1bind, k1status
 from .sandbox import Job
 
-# Wait for the job assignment before loading the pinned script or the inputs.
-_START = ("import runpy,sys\n"
-          "if sys.stdin.buffer.read(1) != b'g': sys.exit(2)\n"
-          "runpy.run_path(sys.argv.pop(1), run_name='__main__')")
+# The child loads only bytes matching the pin, after Job assignment. A waiting
+# process reads exactly one pair of strings, verifies it and exits. No temp
+# files live across requests and EOF before a request also ends the process.
+_START = """import sys
+stream = sys.stdin.buffer
+if stream.read(1) != b'g': sys.exit(2)
+import hashlib, json, os
+path, digest = sys.argv[1:]
+with open(path, 'rb') as source:
+    code = source.read()
+if hashlib.sha256(code).hexdigest() != digest: sys.exit(2)
+kernel = {'__name__': 'k1', '__file__': path}
+exec(compile(code, path, 'exec'), kernel)
+line = stream.readline()
+if not line: sys.exit(2)
+query, proof = json.loads(line)
+status, reason = kernel['verify'](query, proof)
+print(status, reason, flush=True)
+sys.stderr.flush()
+os._exit({'ACCEPT': 0, 'REJECT': 1, 'OPEN': 2}[status])
+"""
+_spare = None
+
+
+def _close(job, proc):
+    job.close()
+    if proc is not None and proc.poll() is None:
+        proc.kill()
+        proc.communicate()
+
+
+def _start():
+    job, proc = Job(256), None
+    try:
+        proc = subprocess.Popen([sys.executable, '-I', '-B', '-S', '-X', 'utf8', '-c', _START,
+                                 str(k1status.KERNEL), k1status.SHA256],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                **job.popen_kwargs())
+        job.add(proc)
+        proc.stdin.write(b'g')
+        proc.stdin.flush()
+        return job, proc
+    except BaseException:
+        _close(job, proc)
+        raise
+
+
+def discard():
+    global _spare
+    spare, _spare = _spare, None
+    if spare:
+        _close(*spare)
+
+
+def prepare():
+    """Called only by a waiting MCP question worker. Cold replay remains available."""
+    global _spare
+    discard()
+    try:
+        _spare = _start()
+    except OSError:
+        pass
 
 
 def replay(query, proof):
-    """Use K1's CLI protocol, with both the exit code and the reply checked."""
-    code = k1status.KERNEL.read_bytes()
-    if hashlib.sha256(code).hexdigest() != k1status.SHA256:
-        return 'OPEN'
-    with tempfile.TemporaryDirectory() as tmp:
-        paths = [Path(tmp) / name for name in ('kernel.py', 'approved.json', 'proof.jsonl')]
-        for path, content in zip(paths, (code, query.encode(), proof.encode())):
-            path.write_bytes(content)
-        job, proc = Job(256), None
-        try:
-            proc = subprocess.Popen([sys.executable, '-I', '-B', '-S', '-X', 'utf8', '-c', _START, *paths],
-                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                    **job.popen_kwargs())
-            job.add(proc)
-            out, err = proc.communicate(b'g', timeout=5)
-            if not job.over and not err and proc.returncode == 0 and out.splitlines() == [b'ACCEPT replayed']:
-                return 'ACCEPT'
-            if proc.returncode == 1 and out.startswith(b'REJECT '):
-                return 'REJECT'
+    """Consume the spare once. Recheck the pinned bytes even after a long idle."""
+    global _spare
+    pair, _spare = _spare, None
+    try:
+        if not k1status.frozen(k1status.KERNEL):
             return 'OPEN'
-        finally:
-            job.close()
-            if proc is not None and proc.poll() is None:
-                proc.kill()
-                proc.communicate()
+        if pair is None:
+            pair = _start()
+        job, proc = pair
+        request = json.dumps([query, proof]).encode('ascii') + b'\n'
+        out, err = proc.communicate(request, timeout=5)
+        if not job.over and not err and proc.returncode == 0 and out.splitlines() == [b'ACCEPT replayed']:
+            return 'ACCEPT'
+        if proc.returncode == 1 and out.startswith(b'REJECT '):
+            return 'REJECT'
+        return 'OPEN'
+    finally:
+        if pair:
+            _close(*pair)
 
 
 def clear(row):
@@ -77,12 +126,14 @@ def attach(q, shared, row):
     """Always discard old marks. Only a full, bound ACCEPT earns a new one."""
     clear(row)
     if 'k1' not in row:
-        if (not k1status.eligible(row) or q.finds or row.get('option') is not None
+        if (not k1status.eligible(row) or row.get('option') is not None
                 or row.get('conventions') or row['answer'] != row.get('value')):
             return
         try:
             from .k1values import certificate
             query = k1bind.approved(q, shared, row['answer'])
+            if q.finds and query[0] != 'finite':
+                return  # Existing real-box claims require the solver's own evidence.
             row['k1'] = certificate(query, k1bind.expected(query, row['answer']))
         except k1bind.Unsupported:
             return

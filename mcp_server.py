@@ -45,7 +45,7 @@ def pool_size(text):
 
 
 POOL = pool_size(os.environ.get('QUOD_POOL'))
-spare = []  # processes (mcp_warm.py) that load the engine and wait, oldest first; each serves one call
+spare = []  # futures for one-call mcp_warm processes, oldest first
 
 
 def start():
@@ -72,7 +72,10 @@ def run(flags, program, ids=()):
         path = os.path.join(tmp, 'program.flk')
         with open(path, 'w', encoding='utf-8', errors='replace') as f:
             f.write(program)
-        job, p = spare.pop(0) if spare else start()  # the oldest has had the most time to load
+        try:
+            job, p = spare.pop(0).result() if spare else start()
+        except OSError:  # retry a failed background launch on demand
+            job, p = start()
         if p.poll() is not None:  # the waiting process has died
             job.close()
             job, p = start()
@@ -434,17 +437,27 @@ def reply(line):
 def main():
     out = sys.stdout.buffer
     sys.stdout = sys.stderr  # nothing but protocol messages may reach the client
-    while True:
+    # Replacing the used process must not block the next already-warm call.
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=1) as starter:
         try:
-            while len(spare) < POOL:  # they load while we wait for the next message
-                spare.append(start())
-        except OSError as e:  # the next call tries again and reports it
-            print('quod-mcp: %r' % e, file=sys.stderr, flush=True)
-        line = sys.stdin.buffer.readline(MAX_LINE + 2)
-        if not line:
-            for job, p in spare:
+            serve(out, starter)
+        finally:
+            while spare:
+                try:
+                    job, p = spare.pop().result()
+                except OSError:
+                    continue
                 job.close()
                 p.communicate()
+
+
+def serve(out, starter):
+    while True:
+        while len(spare) < POOL:
+            spare.append(starter.submit(start))
+        line = sys.stdin.buffer.readline(MAX_LINE + 2)
+        if not line:
             return
         if len(line) > MAX_LINE:  # drop the rest of it
             rest = line

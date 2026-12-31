@@ -96,13 +96,16 @@ def grown_mb():
     return _sandbox().memory_mb()
 
 
-def serve(engine, before=None, runner=None, lazy=False):  # lazy is accepted and ignored here: every module is compiled at start
+def serve(engine, before=None, runner=None, lazy=False, prepare=None):  # lazy remains accepted for compatibility
     """The worker: reads [file, index] lines, answers with one JSON line each."""
     _sandbox().low_priority()  # no crash dialogs, lowest priority
     lines = sys.stdin
     lines.readline()  # it cannot run before it is inside the job
     sys.setrecursionlimit(5000)
-    source, used = Engine(engine), set()
+    if prepare:
+        # MCP can load its own CLI while this process prepares its first question.
+        print(json.dumps({'starting': 1}), flush=True)
+    source, used = (None if prepare else Engine(engine)), set()
     gc.freeze()  # what is here stays for good: the collection between questions need not look at it again
     # no full collection inside a question: a question that builds millions of tuples spent 3/4 of its time walking them
     # again and again. Young garbage is collected as before, the rest by fresh() before the next question.
@@ -115,13 +118,21 @@ def serve(engine, before=None, runner=None, lazy=False):  # lazy is accepted and
             used.add(os.path.relpath(code.co_filename, source.dir).replace(os.sep, '/') + ':' + code.co_qualname.split('.<locals>')[0])
         return mon.DISABLE
     mon.register_callback(mon.PROFILER_ID, mon.events.PY_START, entered)
-    mon.set_events(mon.PROFILER_ID, mon.events.PY_START)
-    print(json.dumps({'ready': 1}), flush=True)
+    first = None
+    if prepare:
+        # Only tests/check.py needs the engine coverage trace.
+        cleanup = prepare()
+        from quod import program as first
+    else:
+        mon.set_events(mon.PROFILER_ID, mon.events.PY_START)
+        print(json.dumps({'ready': 1}), flush=True)
     for line in lines:
         path, index = json.loads(line)
         used.clear()
         mon.restart_events()  # before the engine is loaded: some of its functions run then
-        program = source.fresh()
+        if first is None and source is None:
+            source = Engine(engine)
+        program, first = first or source.fresh(), None
         late = []
         real = sys.modules['quod.evaluate'].Inconclusive
 
@@ -134,6 +145,9 @@ def serve(engine, before=None, runner=None, lazy=False):  # lazy is accepted and
         if before:
             before(program, qs[index])
         row = (runner or program.run_question)(qs[index], shared)
+        if prepare:
+            cleanup()
+            prepare = None
         if 'engine fault: MemoryError' in row.get('detail', ''):
             raise MemoryError
         size = grown_mb()

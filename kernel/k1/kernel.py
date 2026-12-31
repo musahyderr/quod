@@ -675,6 +675,211 @@ def mahler(query, evidence, result):
     check(contains(pair(result), (lower, upper)), "measure bounds")
 
 
+def finite(query, result):
+    """Recompute a closed finite term. No engine-supplied cases or counts."""
+    from itertools import combinations, permutations
+    from math import comb, perm
+
+    class Undefined(Exception):
+        pass
+
+    _, expression = seq(query, 2)
+    remaining = 2000000
+    cases = 100000
+
+    def charge(n=1):
+        nonlocal remaining
+        remaining -= n
+        budget(remaining >= 0, "finite work limit")
+
+    def number(x):
+        check(type(x) in (int, F), "expected number")
+        budget(max(x.numerator.bit_length(), x.denominator.bit_length()) <= 4096)
+        return x
+
+    def whole(x):
+        check(number(x).denominator == 1, "expected integer")
+        return int(x)
+
+    def boolean(x):
+        check(type(x) is bool, "expected truth value")
+        return x
+
+    def items(x):
+        check(type(x) is tuple, "expected sequence")
+        return x
+
+    def arrange(op, args):
+        source = items(args[0])
+        n = len(source)
+        k = whole(args[1]) if len(args) == 2 else n
+        budget(0 <= k <= 256 and n <= 100000)
+        check(len(args) == 2 or op == "permutations")
+        if op == "tuples":
+            size, rows = n**k, product(source, repeat=k)
+        elif op == "subsets":
+            size, rows = comb(n, k), combinations(source, k)
+        else:
+            size, rows = perm(n, k), permutations(source, k)
+        budget(size <= 100000)
+        charge(size*(k+1))
+        return tuple(rows)
+
+    def fold(args, env):
+        kind, domains, condition, body = seq(args, 4)
+        check(0 < len(seq(domains)) <= 8 and type(kind) is str)
+        search = kind.startswith("find_")
+        values, defined, gap = [], False, False
+
+        def visit(i, local):
+            nonlocal cases, defined, gap
+            if i < len(domains):
+                for x in items(read(domains[i], local)):
+                    cases -= 1
+                    budget(cases >= 0, "finite case limit")
+                    visit(i+1, local + (x,))
+                return
+            try:
+                keep = boolean(read(condition, local))
+            except Undefined:
+                if not search:
+                    raise
+                return
+            defined = True
+            if keep:
+                try:
+                    values.append(read(body, local))
+                except Undefined:
+                    if kind != "any":
+                        raise
+                    gap = True
+
+        visit(0, env)
+        budget(not search or defined, "condition nowhere defined")
+        if kind == "count":
+            # Boolean bodies count true cases. Every non-Boolean item counts, including zero.
+            return sum(x is not False for x in values)
+        if kind == "find_count":
+            return len(values)
+        if kind in ("all", "any", "find_forall", "find_exists"):
+            truths = list(map(boolean, values))
+            if gap and not any(truths):
+                raise Undefined()  # Only a defined true witness settles a partial any.
+            return all(truths) if kind in ("all", "find_forall") else any(truths)
+        if kind == "find_solutions":
+            return tuple(map(number, values))
+        if kind in ("sum", "prod"):
+            total = 0 if kind == "sum" else 1
+            for v in map(number, values):
+                total = number(total+v if kind == "sum" else total*v)
+            return total
+        check(kind in ("max", "min", "find_max", "find_min", "find_value"))
+        if not values:
+            raise Undefined()
+        low, high = min(map(number, values)), max(map(number, values))
+        if kind == "find_value":
+            check(low == high, "nonunique value")
+        return high if kind.endswith("max") else low
+
+    def read(t, env):
+        charge()
+        if type(t) is not list:
+            return number(rat(t))
+        check(t and type(t[0]) is str)
+        op, args = t[0], t[1:]
+        if op == "fold":
+            return fold(args, env)
+        if op == "var":
+            i, = seq(args, 1)
+            check(0 <= integer(i) < len(env), "unknown slot")
+            return env[i]
+        if op == "rootcmp":
+            relation, a, b = seq(args, 3)
+            x, y = number(read(a, env)), number(read(b, env))
+            if x < 0:
+                raise Undefined()
+            return truth(relation, 1 if y < 0 else sign(x-y*y))
+        if op == "cmp":
+            ops, terms = seq(args, 2)
+            check(seq(ops) and len(seq(terms)) == len(ops)+1)
+            xs = [number(read(x, env)) for x in terms]
+            return all([truth(o, sign(a-b)) for o, a, b in zip(ops, xs, xs[1:])])
+        xs = [read(x, env) for x in args]  # strict, including both Boolean operands
+        if op in ("true", "false"):
+            check(not xs)
+            return op == "true"
+        if op == "list":
+            return tuple(map(number, xs))
+        if op in ("and", "or", "not"):
+            vs = list(map(boolean, seq(xs, 1 if op == "not" else 2)))
+            return not vs[0] if op == "not" else (all(vs) if op == "and" else any(vs))
+        if op in ("permutations", "tuples", "subsets"):
+            check(len(xs) in (1, 2))
+            return arrange(op, xs)
+        if op in ("len", "index", "pos", "adjacent", "together"):
+            check(len(xs) == {"len": 1, "index": 2, "pos": 2, "adjacent": 3, "together": 2}[op])
+            row = items(xs[0])
+            if op == "len":
+                return len(row)
+            if op == "index":
+                return row[whole(xs[1])]
+            group = items(xs[1]) if op == "together" else xs[1:]
+            charge(len(row)*(1+len(group)))
+            budget(group and len(set(row)) == len(row) and len(set(group)) == len(group))
+            places = sorted(row.index(number(x)) for x in group)
+            return places[0] if op == "pos" else places[-1]-places[0] == len(places)-1
+        if op in ("divisors", "neg", "abs", "floorsqrt", "ceilsqrt"):
+            x, = seq(xs, 1)
+            if op in ("neg", "abs"):
+                return -number(x) if op == "neg" else abs(number(x))
+            n = whole(x)
+            if op == "divisors":
+                n = abs(n)
+                budget(n > 0)
+                charge(isqrt(n))
+                return tuple(sorted({v for j in range(1, isqrt(n)+1) if n % j == 0 for v in (j, n//j)}))
+            if n < 0:
+                raise Undefined()
+            k = isqrt(n)
+            return k + int(op == "ceilsqrt" and k*k != n)
+        a, b = map(number, seq(xs, 2))
+        if op == "range":
+            lo, hi = whole(a), whole(b)
+            size = max(0, hi-lo+1)
+            budget(size <= 100000)
+            charge(size)
+            return tuple(range(lo, hi+1))
+        if op == "C":
+            n, k = whole(a), whole(b)
+            budget(0 <= n <= 4096)
+            charge(n)
+            return comb(n, k) if 0 <= k <= n else 0
+        if op == "mod":
+            check(whole(b) > 0)
+            return whole(a) % whole(b)
+        if op == "^":
+            n = whole(b)
+            budget(1 <= n <= 256)
+            return number(a**n)
+        if op == "/":
+            if b == 0:
+                raise Undefined()
+            return number(F(a, b))
+        check(op in ("+", "-", "*"))
+        return number(a+b if op == "+" else a-b if op == "-" else a*b)
+
+    try:
+        value = read(expression, ())
+    except Undefined:
+        raise Pending("undefined finite term")
+    if type(value) is bool:
+        check(result == ("TRUE" if value else "FALSE"))
+    elif type(value) is tuple:
+        check(tuple(map(number, value)) == tuple(map(rat, seq(result))), "finite list")
+    else:
+        check(number(value) == rat(result), "finite result")
+
+
 def unique(pairs):
     obj = {}
     for k, v in pairs:
@@ -730,6 +935,9 @@ def replay(approved, proof):
     check(not steps, "unexpected prefix")
     if op == "claim":
         claim(query, evidence, result)
+    elif op == "finite":
+        check(evidence == [], "finite replay takes no proposed cases")
+        finite(query, result)
     elif op == "set":
         sets(query, evidence, result)
     elif op == "parameters":
