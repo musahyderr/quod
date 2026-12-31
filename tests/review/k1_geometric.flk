@@ -1,0 +1,37 @@
+question square
+answer suminf(k^2/2^k,k,0)
+end
+question negative
+answer suminf((-1/2)^k,k,0)
+end
+question late
+answer suminf(1/2^k,k,31)
+end
+question near
+s := suminf(k*(99/100)^k,k,1)
+answer s
+end
+question difference
+answer suminf((2^k-1)/3^k,k,0)/3
+end
+question cancel
+answer suminf((3^k-3^k)/2^k,k,0)
+end
+question two
+answer suminf(5/7^k,k,0)+suminf(k/7^k,k,0)
+end
+question numeric
+answer series(-k/5^k,k,0)
+end
+question divergence
+answer suminf(2^k,k,0)
+end
+question bogus
+answer suminf(2^k,k,0)-suminf(2^k,k,0)
+end
+question hole
+answer series(k/k/2^k,k,0)
+end
+question badZero
+answer suminf(0^k,k,0)
+end

@@ -571,6 +571,33 @@ def chart(polys, l, h, raw):
     return atoms
 
 
+def geometric(query, result):
+    """Moments M_j = sum(k^j r^k, k>=m), by shifting k in the tail."""
+    from math import comb
+    _, blocks = seq(query, 2)
+    budget(1 <= len(seq(blocks)) <= 16)
+    value = F(0)
+    for m, scale, terms in blocks:
+        budget(0 <= integer(m) <= 1024 and 1 <= len(seq(terms)) <= 64)
+        groups = {}
+        for base, degree, coefficient in terms:
+            r = rat(base)
+            check(r != 0)
+            budget(0 <= integer(degree) <= 16)
+            p = groups.setdefault(r, {})
+            p[degree] = p.get(degree, 0) + rat(coefficient)
+        for r, p in groups.items():
+            if not any(p.values()):
+                continue
+            check(abs(r) < 1, "missing absolute convergence")
+            moments = []
+            for j in range(max(p)+1):
+                shift = sum(comb(j, i)*v for i, v in enumerate(moments))
+                moments.append((r**m * m**j + r*shift)/(1-r))
+                value += rat(scale)*p.get(j, 0)*moments[-1]
+    check(contains(pair(result), (value, value)), "geometric total")
+
+
 def extremum(query, evidence, result):
     """Sturm signs on every point, gap and ray. Never trust a list of optimisers."""
     _, mode, numerator, denominator, guards = seq(query, 5)
@@ -970,6 +997,9 @@ def replay(approved, proof):
     check(not steps, "unexpected prefix")
     if op == "claim":
         claim(query, evidence, result)
+    elif op == "geometric":
+        check(evidence == [])
+        geometric(query, result)
     elif op == "extremum":
         extremum(query, evidence, result)
     elif op == "finite":

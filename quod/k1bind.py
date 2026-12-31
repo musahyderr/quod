@@ -123,6 +123,12 @@ def approved(q, shared, answer):
     for attr in ('answer', 'finds', 'vars', 'givens', 'integer', 'options', 'pick', 'expects', 'checks',
                  'defs', 'lets', 'odes', 'derived', 'defects'):
         require(getattr(original, attr) == getattr(q, attr))
+    if not q.finds and any('suminf' in line or 'series' in line for _, line in q.lines):
+        from . import k1geometric
+        try:
+            return k1geometric.query(q, shared)
+        except Unsupported:
+            pass
     from . import k1finite
     if (q.lets and not q.finds) or (q.finds and q.vars and all('..' in spec for _, spec in q.vars)):
         return k1finite.query(q, shared)
@@ -147,7 +153,7 @@ def approved(q, shared, answer):
 
 
 def expected(query, answer):
-    if query[0] == 'extremum':
+    if query[0] in ('extremum', 'geometric'):
         from .k1scalar import printed
         return list(map(token, printed(answer)))
     if query[0] == 'finite':
