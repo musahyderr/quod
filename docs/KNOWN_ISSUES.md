@@ -41,6 +41,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Complex vectors | a nonzero complex vector can get length 0 | open |
 | AI interface (MCP) | an integer assumption can be dropped from a verdict | open |
 | P08 | fractional orders and jet inputs were truncated, negative orders acted like zero | validate orders and require integer jet literals (patch 24, pending release) |
+| P12–P15, P17 | differentiation erased undefined constants or a divergent integral | retain and evaluate the original domain obligation (patch 25, pending release) |
 
 ## Other issues
 

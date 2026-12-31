@@ -338,10 +338,55 @@ def breaks(e, x, jumps=False):
 DEEP = [False]  # does the derivative asked for have an order above 1?
 
 
+def _regular_integral(args, x):
+    """A continuous or finitely piecewise continuous integrand on a finite path.
+    Avoid numerical quadrature at each candidate in an extrema search.
+    """
+    if len(args) != 4 or args[1][0] != 'name':
+        return False
+
+    def regular(t, var):
+        if t[0] == 'num' or t == ('name', var):
+            return True
+        if t[0] == 'neg':
+            return regular(t[1], var)
+        if t[0] == 'bin':
+            op, a, b = t[1:]
+            if op == '^':
+                return b[0] == 'num' and b[1] > 0 and b[1].denominator == 1 and regular(a, var)
+            if op in ('+', '-', '*') or op == '/' and b[:2] == ('call', 'exp'):
+                return regular(a, var) and regular(b, var)
+        if t[0] == 'call' and t[1] in ('abs', 'sin', 'cos', 'exp') and len(t[2]) == 1:
+            return regular(t[2][0], var)
+        if t[:2] == ('call', 'cases') and len(t[2]) % 2:
+            for test in t[2][:-1:2]:
+                if not (test[0] == 'cmp' and len(test[1]) == 1 and test[1][0] in ('<', '<=', '>', '>=', '=', '!=')
+                        and test[2][0] == ('name', var) and test[2][1][0] == 'num'):
+                    return False
+            return all(regular(v, var) for v in t[2][1::2] + t[2][-1:])
+        return False
+
+    return regular(args[0], args[1][1]) and all(regular(end, x) for end in args[2:])
+
+
+def _needs_value(e, x):
+    # The derivative drops constants and replaces integrals by endpoint terms.
+    # Check the original expression, so cases still select only one branch.
+    if not isinstance(e, tuple):
+        return False
+    if e[:2] == ('call', 'integral'):
+        return not _regular_integral(e[2], x)
+    if (e[0] == 'call' or e[0] == 'bin' and e[1] in ('/', '^')) and not free_in(e, x):
+        return True
+    return any(_needs_value(q, x) for p in e[1:] for q in (p if isinstance(p, list) else [p]))
+
+
 def derivative(e, x, n=1):
     """The n-th derivative of inlined e, guarded: no value where e may not be differentiable."""
     DEEP[0] = n > 1
     where = breaks(e, x)
+    if n and _needs_value(e, x):
+        where += ([e],)
     for _ in range(n):
         e = d(e, x)
     return call('smooth', e, *[('list', w) for w in where]) if n and any(where) else e

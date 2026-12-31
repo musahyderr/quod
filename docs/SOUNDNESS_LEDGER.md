@@ -43,6 +43,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 37 | P03, P04, P09, P19 | a derivative between jumps implied a false period | check structural periodicity and certify simple step extrema on the original line | review_phase_domain_tests | see patch report |
 | 38 | P05, P22 | a cancelled pole made an unattained infimum look like a minimum | recheck the original objective and constraints at algebraic extremum candidates, keeping structurally identical closed endpoints (q16) | review_peak_domain_tests | see patch report |
 | 39 | P08 | fractional orders and jet inputs were truncated, negative orders acted like zero | validate orders and require integer jet literals | review_derivative_order_tests | see patch report |
+| 40 | P12–P15, P17 | differentiation erased undefined constants or a divergent integral | retain and evaluate the original domain obligation | review_derivative_domain_tests | see patch report |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 

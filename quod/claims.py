@@ -221,6 +221,8 @@ class Range:
             if e[0] not in ('neg', 'bin', 'call'):
                 raise Unknown('a form that this check does not know')
             if e[0] == 'call' and e[1] == 'smooth':  # a derivative, with the places where it may fail
+                if len(e[2]) > 6:
+                    raise Unknown('the original derivative body needs a domain check')
                 go(e[2][0])
                 for (_, us), ok, what in zip(e[2][1:], (self.positive, self.sign, lambda u: None, self.sign, self.positive), ('of a root', 'of a corner', 'of a step', 'of a denominator', 'of a logarithm')):
                     for u in us:

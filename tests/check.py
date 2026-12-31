@@ -115,6 +115,7 @@ FILES = {
     'review_filter_convention': {'tests/review/filter_convention.flk', '*'},
     'review_any_extrema': {'tests/review/any_extrema.flk', '*'},
     'review_phase_domain': {'tests/review/phase_domain.flk', '*'},
+    'review_derivative_domain': {'tests/review/derivative_domain.flk', 'tests/review_derivative_domain_tests.py', '*'},
     'review_derivative_order': {'tests/review/derivative_order.flk', 'tests/review_derivative_order_tests.py', '*'},
     'review_peak_domain': {'tests/review/peak_domain.flk', '*'},
     'review_area': {'quod/evaluate.py', 'quod/sections.py', 'quod/recur.py', 'tests/review/area.flk', '*'},

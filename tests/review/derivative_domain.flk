@@ -1,0 +1,48 @@
+question Regular
+answer deriv(integral((t^2-8t+15)/exp(t),t,0,x^2),x,0)
+end
+
+question P12
+answer deriv(integral(1/t,t,-1,x),x,1)
+end
+
+question P13
+answer deriv(ln(0)+x,x,2)
+end
+
+question P14
+answer deriv(1/0+x,x,2)
+end
+
+question P15
+answer deriv(tan(pi/2)+x,x,2)
+end
+
+question P17
+answer deriv((1/0)*x^0+x,x,2)
+end
+
+question ValidPath
+answer deriv(integral(1/t,t,1,x),x,2)
+end
+
+question Reverse
+answer deriv(integral(1/t,t,-1,x),x,-2)
+end
+
+question Safe
+answer deriv(ln(2)+x,x,2)
+end
+
+question Ordered
+answer deriv(cases(x>0,x,1/0),x,2)
+end
+
+question Alias
+bad := 1/0
+answer deriv(x+bad,x,1)
+end
+
+question High
+answer deriv(x^3+ln(0),x,1,2)
+end

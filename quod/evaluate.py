@@ -1815,6 +1815,15 @@ class Ev:
         ranged = None
         for kind, group in enumerate(args[1:]):
             for u in group[1]:
+                if kind == 5:
+                    edge = self.unhandled()
+                    try:
+                        value = creal(self.ev(u, env))
+                    except (NoValue, EmptyDomain, ZeroDivisionError, ValueError, OverflowError) as ex:
+                        raise symdiff.NotDifferentiable('undefined original derivative body') from ex
+                    if (self.unhandled() != edge or isinstance(value, I) and not math.isfinite(value.width)):
+                        raise symdiff.NotDifferentiable('cannot establish the original derivative domain')
+                    continue
                 U = creal(self.ev(u, env))
                 if isinstance(U, I):
                     lo, hi = U.lo, U.hi
