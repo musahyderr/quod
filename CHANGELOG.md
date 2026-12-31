@@ -3,6 +3,30 @@
 Quod continues a private development line whose language versions are listed here. Detailed notes for each
 version are in [`docs/releases/`](docs/releases/).
 
+## 1.2.0
+The independent checker K1 now re-checks many proved answers itself. **No answer and no proof label changed**
+(ledger unchanged). Quod is still **beta**.
+
+What changes for you:
+- **"checked by K1":** when K1 has replayed an answer's certificate from scratch and accepted it, the answer
+  carries `"k1_mark": "checked by K1"` (command line and AI interface). The mark is extra: an answer without it is
+  exactly as proved as in 1.1.1, because K1 does not yet cover every kind of question.
+- **What K1 covers so far:** exact polynomial and rational claims; finite counting questions; least and greatest
+  values (min, max, inf, sup) of a rational function of one variable, or of two variables joined by one linear
+  equation, with conditions that may use `sqrt`, `abs` and `ln`; sums of a polynomial times a power, such as
+  `suminf(k^2/2^k, k, 0)`; first and second derivatives at a point; norms and projections of complex vectors.
+- **K1 is pinned:** its source has a fixed SHA-256 checked at run time and after a clean install. Every change to
+  it was reviewed by someone other than its author before the new hash was accepted.
+- Some K1 checks need the optional `recheck` extra (SymPy) to build their certificate. A basic install may leave
+  those answers without the mark.
+- **AI interface (MCP):** K1 is loaded once and kept warm, so checked answers do not slow each call down.
+
+Soundness bench (545 traps, strict scorer): 308 right, 237 refused, 0 wrong on GitHub (Windows, Linux and macOS).
+
+How this release was made: patches 35 to 46 were written by ChatGPT (Codex) as an outside reviewer, test first.
+Each patch was reproduced as failing tests on the old code, applied, and re-tested before it was merged. Each
+change to the K1 source was read independently of its author before its hash was approved.
+
 ## 1.1.1
 Fixes for the wrong answers found by the first fresh outside review of 1.1.0, and the last open concrete issue
 (ledger 47 to 49). **1.1.0 and earlier give these wrong answers.** Quod is still **beta**.

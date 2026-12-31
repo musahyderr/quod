@@ -6,7 +6,7 @@
 
 An experimental mathematics engine for checking the answers of AI systems, and your own.
 
-**Beta.** Outside reviews found answers marked as proved that were wrong. All found so far are fixed in 1.1.1. The first fresh review of 1.1.0 found one new kind (complex vectors), also fixed in 1.1.1. Read [Known issues](docs/KNOWN_ISSUES.md) before relying on any result.
+**Beta.** Outside reviews found answers marked as proved that were wrong. All found so far are fixed (the last in 1.1.1). Since 1.2.0 the independent checker K1 re-checks many proved answers and marks them "checked by K1". Read [Known issues](docs/KNOWN_ISSUES.md) before relying on any result.
 
 [![Licence: AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)
@@ -169,7 +169,7 @@ More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Every wrong answer ever fo
 - `quod/exactcore/check.py` and `checker_cpp/check.cpp`: every exact polynomial result carries a certificate that is
   replayed in Python and, with `FLK_CPPCHECK=1`, in C++ with GMP (`FLK_CPPCHECK=required` refuses an answer the
   C++ checker could not replay).
-- `kernel/k1/`: K1, a small, separately written checker for claim certificates (`tests/k1_tests.py`).
+- `kernel/k1/`: K1, a small, separately written checker for claim certificates (`tests/k1_tests.py`). Its source is pinned by SHA-256; an answer it has replayed and accepted carries `"k1_mark": "checked by K1"`.
 
 ## What Quod cannot do
 
