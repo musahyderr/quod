@@ -1035,10 +1035,10 @@ class Eval:
         return negate(self.ev(e[1], env))
 
     def _and(self, e, env):
-        return conjunction(self.ev(x, env) for x in e[1:])
+        return conjunction([self.ev(x, env) for x in e[1:]])
 
     def _or(self, e, env):
-        return negate(conjunction(negate(self.ev(x, env)) for x in e[1:]))
+        return negate(conjunction([negate(self.ev(x, env)) for x in e[1:]]))
 
     def _call(self, e, env):
         name, args = e[1], e[2]

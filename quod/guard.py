@@ -130,9 +130,6 @@ def gap(a, b):
 
 def judge(g, point, box, mk, soft_names):
     """Verdict for one condition at a point, with a small box around it."""
-    if g[0] == 'or':
-        rank = ['bad', 'unsure', 'ok', 'exact']
-        return max((judge(x, point, box, mk, soft_names) for x in g[1:]), key=rank.index)
     soft = calls(g, soft_names)
     if not soft:  # an estimated value is never exact evidence, for or against
         try:

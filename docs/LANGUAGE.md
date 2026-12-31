@@ -216,7 +216,7 @@ end
 ## Mistakes and missing values
 
 - **A mistake is an error of the whole question, never "false":** an unknown name or function, a wrong number of arguments, a list compared with a number, a truth value used as a number, an index beyond the list, `k/2` as the end of a range. Unknown names, functions and argument counts are found before anything runs.
-- **A point where a condition has no value** (`1/(k - 3)` at 3, `ln(x)` for x < 0) does not satisfy it, and is left out. In `A or B` the other half still counts.
+- **A point where a condition has no value** (`1/(k - 3)` at 3, `ln(x)` for x < 0) does not satisfy it, and is left out. Both operands of `and` and `or` must have values, even when one decides the truth. A cases expression evaluates only the conditions needed in order. The aggregate any retains its separate witness rule.
 - **A condition without a value at every candidate** is an error, not a count of 0. This holds for each part of a filter too, also when another part is false first.
 - **`log(x)` and `ln(x)`** are natural logarithms. **`log(x, b)`** is the logarithm of x to the base b: `log(8, 2)` is 3, `log(8, 1/2)` is -3. Also `log2(x)`, `log10(x)`.
   It has a value only for x > 0, b > 0 and b != 1. With x <= 0 or b <= 0 a direct answer is an ERROR and a condition does not hold; b = 1 is refused.

@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / 'bench'))
 from strict_score import Key, coverage, evidence, parse, verdict
 
 
-def keys(path):
+def keys(path, legacy_booleans=False):
     text = Path(path).read_text(encoding='utf-8')
     blocks = re.findall(r'(?ms)^# TRUE: ([^|\n]+)\|[^\n]*\nquestion +(\S+)[^\n]*\n(.*?)^end[ \t]*$', text)
     ids = re.findall(r'(?m)^[ \t]*question[ \t]+(\S+)', text)
@@ -30,7 +30,7 @@ def keys(path):
                      integer=bool(re.search(r'(?m)^integer[ \t]*$', body)))
     if Path(path).resolve() == Path(__file__).resolve().with_suffix('.flk'):
         from soundness_keys import supplement
-        return supplement(raw)
+        return supplement(raw, legacy_booleans)
     return raw
 
 
@@ -53,8 +53,12 @@ def lint_exit(path, rows, stderr):
         and r.get('q') in known and r.get('status') == 'ERROR' and r.get('answer') is None}
 
 
-def main(path, out=None, rescore=None):
-    expected = keys(path)
+def main(path, out=None, rescore=None, legacy_booleans=False):
+    expected = keys(path, legacy_booleans)
+    shipped = Path(path).resolve() == Path(__file__).resolve().with_suffix('.flk')
+    if shipped:
+        from soundness_keys import STRICT_BOOLEAN
+        print('Boolean references', 'legacy' if legacy_booleans else 'strict', sorted(STRICT_BOOLEAN))
     if rescore is None:
         p = subprocess.run([sys.executable, '-I', '-B', str(ROOT / 'run.py'), str(path)],
                            capture_output=True, text=True)
@@ -79,7 +83,11 @@ def main(path, out=None, rescore=None):
             split['elimination' if r.get('elimination') else r.get('level')] += 1
             conditional[bucket] += 1
         # Never propagate old scoring fields from the archive.
+        r.pop('legacy_true', None)
         r['true'] = source_keys[q]
+        if shipped and not legacy_booleans and q in STRICT_BOOLEAN:
+            r['legacy_true'] = source_keys[q]
+            r['true'] = str(expected[q].truth)
         r.update(verdict=result, evidence=bucket)
         print(q, result, r.get('answer'), bucket or '-', (r.get('detail') or '')[:80])
     print('verdicts', dict(tally), 'of', len(expected))
@@ -95,4 +103,5 @@ if __name__ == '__main__':
     parser.add_argument('path')
     parser.add_argument('out', nargs='?')
     parser.add_argument('--rescore', metavar='ARCHIVE')
+    parser.add_argument('--legacy-booleans', action='store_true', help='use the six pre-decision references')
     sys.exit(main(**vars(parser.parse_args())))

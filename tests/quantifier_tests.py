@@ -51,6 +51,7 @@ for name, (lines, want) in DECIDED.items():
 
 # no value at a point of the domain: refused
 for name, lines in (('C28 1/x^2 >= 1 has no value at x = 0', ['var x in [-1, 1]', 'find t = forall 1/x^2 >= 1']),
+                    ('C09 an undefined logarithm is not rescued by or', ['var x in [-1, 1]', 'find t = forall not (x > 0) or ln(x) <= 0']),
                     ('C30 ln(x) <= 0 has no value at x = 0', ['var x in [0, 1]', 'find t = forall ln(x) <= 0']),
                     ('exists over a domain where the condition has no value', ['var x in [-1, 1]', 'find t = exists sqrt(x) >= 0'])):
     r = run(*lines)
@@ -61,7 +62,6 @@ for name, lines, wrong in (('C14 x^2 < x on (0, 1) is tight at both ends', ['var
                            ('C04 x^3 + x = 1 has a root: needs a sign change', ['var x in (0, 1)', 'find t = exists x^3 + x = 1'], 'false'),
                            ('C01 (x - 1)^2 >= 0 touches 0 at x = 1', ['var x in [-3, 4]', 'find t = forall x^2 - 2x + 1 >= 0'], 'false'),
                            ('C08 x >= 1 and x < 1: the boundary point 1 is never split off', ['var x in [-5, 5]', 'given x >= 1', 'given x < 1', 'find t = exists x^2 = 1'], 'true'),
-                           ('C09 guarded at the boundary point 0', ['var x in [-1, 1]', 'find t = forall not (x > 0) or ln(x) <= 0'], 'false'),
                            ('asin(x/2) on [-2, 2] reaches 1 at the ends', ['var x in [-2, 2]', 'find t = forall asin(x/2) > -2'], 'false'),
                            ('C22 sin(x) = 0 at pi: an exact zero', ['var x in [0, 2*pi]', 'find t = forall not (sin(x) = 0) or cos(x) = 1'], 'true')):
     r = run(*lines)

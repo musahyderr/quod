@@ -1,0 +1,76 @@
+question T10
+var x in R
+given 1/x > 0 or x = 0
+find s = set x
+answer s
+end
+
+question Reverse
+var x in R
+given x = 0 or 1/x > 0
+find s = set x
+answer s
+end
+
+question IntegerLeft
+var k in 1..10
+given 1/(k-3) > 0 or k = 3
+find c = count k
+answer c
+end
+
+question IntegerRight
+var k in 1..10
+given k = 3 or 1/(k-3) > 0
+find c = count k
+answer c
+end
+
+question Root
+var x in [-3,3]
+given x^2 = 4
+given sqrt(x) > 1 or x < 0
+find n = count x
+answer n
+end
+
+question Open
+var x in [-3,3]
+given x < -1 or ln(x) > 0
+find m = min x
+answer m
+end
+
+question OpenReverse
+var x in [-3,3]
+given ln(x) > 0 or x < -1
+find m = min x
+answer m
+end
+
+question Ordered
+answer cases(2 = 2,5,1/0 = 0,6,7)
+end
+
+question BadGuard
+answer cases(2 = 2 or 1/0 = 1,5,6)
+end
+
+question Total
+answer [1 = 1 or 2 = 3, 1 = 2 and 3 = 3]
+end
+
+question Area
+answer area2(y <= sqrt(x-1) or y <= 1/2, x, 0, 2, y, 0, 2)
+end
+
+question AreaReverse
+answer area2(y <= 1/2 or y <= sqrt(x-1), x, 0, 2, y, 0, 2)
+end
+
+question Any
+var k in 1..5
+given any(1/(k - j) > 1/2 for j in 3..4) or k < 3
+find c = count k
+answer c
+end

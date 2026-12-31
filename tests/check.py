@@ -107,6 +107,7 @@ FILES = {
     'review_common_root': {'tests/review/common_root.flk', '*'},
     'review_value_unique': {'tests/review/value_unique.flk', '*'},
     'review_target_domain': {'tests/review/target_domain.flk', '*'},
+    'review_boolean_domain': {'tests/review/boolean_domain.flk', '*'},
     'review_area': {'quod/evaluate.py', 'quod/sections.py', 'quod/recur.py', 'tests/review/area.flk', '*'},
     'examples': {'docs/EXAMPLES.md', '*'},
     'lint': {'run.py', 'quod/program.py'},

@@ -578,7 +578,9 @@ def peval(e, closed_value, limit=400):
     t = e[0]
     if t == 'comp':
         agg, body, gens, cond = e[1], e[2], e[3], e[4]
-        if agg in ('sum', 'list', 'prod', 'all', 'any') and len(gens) == 1 and not isinstance(gens[0][0], list):
+        # any can use one defined witness. Unrolling it to strict or
+        # would discard that witness if a different item were undefined.
+        if agg in ('sum', 'list', 'prod', 'all') and len(gens) == 1 and not isinstance(gens[0][0], list):
             v, it = gens[0]
             items = closed_value(peval(it, closed_value, limit))
             if items is not None and isinstance(items[1], list) and len(items[1]) <= limit:
@@ -600,11 +602,11 @@ def peval(e, closed_value, limit=400):
                     if agg == 'list':
                         return ('list', terms)
                     if not terms:
-                        return {'sum': ZERO, 'prod': ONE, 'all': ('name', 'true'), 'any': ('name', 'false')}[agg]
+                        return {'sum': ZERO, 'prod': ONE, 'all': ('name', 'true')}[agg]
                     acc = terms[0]
                     for q in terms[1:]:
-                        if agg in ('all', 'any'):
-                            acc = ('and' if agg == 'all' else 'or', acc, q)
+                        if agg == 'all':
+                            acc = ('and', acc, q)
                         else:
                             acc = ('bin', '+' if agg == 'sum' else '*', acc, q)
                     return acc

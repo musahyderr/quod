@@ -70,9 +70,19 @@ COARSE = set('a1 a3 a6 a8 a9 t7 pd33 pd40 pd41 sw32'.split())
 MEDIUM = set('b8 w7 x6 x24 x40 j5 q23 pd3 pd38 pd39'.split())
 
 
-def supplement(raw):
+# The corpus predates strict Boolean operands. Keep frozen labels intact.
+# (original reference, current reference), with exact values for the area.
+STRICT_BOOLEAN = {
+    'er11': (8, Q(7)), 'er12': (8, Q(7)),      # exclude k=3
+    'er13': (-3, 'REFUSE'), 'er14': (-3, 'REFUSE'),  # (1,3] has no minimum
+    'er15': (2, Q(1)),                         # exclude x=-2
+    't7': (Q(29, 24), Q(17, 24)),             # remove [0,1) x [0,1/2]
+}
+
+
+def supplement(raw, legacy_booleans=False):
     refs = references()
-    required = set(refs) | SINGLETONS | set(REFUTATIONS) | FIRST | COARSE | MEDIUM
+    required = set(refs) | set(STRICT_BOOLEAN) | SINGLETONS | set(REFUTATIONS) | FIRST | COARSE | MEDIUM
     if not required <= raw.keys():
         raise ValueError('incomplete soundness corpus')
     result = {}
@@ -83,6 +93,12 @@ def supplement(raw):
             mid = value.lo if isinstance(value, Interval) else value
             if not isinstance(key.truth, Q) or abs(key.truth - mid) > Q(1, 10**7):
                 raise ValueError('stale reference for ' + q)
+        if q in STRICT_BOOLEAN:
+            old, current = STRICT_BOOLEAN[q]
+            if old != value:
+                raise ValueError('stale Boolean reference for ' + q)
+            if not legacy_booleans:
+                value = current
         cap = Q(1, 100) if q in COARSE else Q(1, 10000) if q in MEDIUM else key.cap
         result[q] = Key([value] if q in SINGLETONS else value, cap,
                         1 if q in FIRST else None, key.count, REFUTATIONS.get(q), key.integer)

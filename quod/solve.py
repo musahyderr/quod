@@ -489,7 +489,7 @@ class Solver:
         for g in self.givens:
             try:
                 r = ev.ev(g, env)
-            except EmptyDomain:
+            except (EmptyDomain, NoValue):
                 return 'out'
             except (Inexact, Inconclusive) as ex:
                 if isinstance(ex, Inconclusive) and 'time limit' in str(ex):

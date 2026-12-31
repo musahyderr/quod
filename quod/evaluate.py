@@ -339,7 +339,16 @@ class Ev:
         if t == 'cmp':
             return self.compare(e, env)
         if t in ('and', 'or'):
-            return self.junction(t == 'or', [lambda x=x: self.ev(x, env) for x in e[1:]])
+            # Unlike ordered cases and existential any, a Boolean connective
+            # needs a value for each operand, including a losing operand.
+            edge = self.unhandled()
+            values = [self.ev(x, env) for x in e[1:]]
+            if any(x is not None and not isinstance(x, bool) for x in values):
+                raise FlkError('and / or need truth values, got a number')
+            if edge != self.unhandled():
+                return None
+            settles = t == 'or'
+            return settles if settles in values else None if None in values else not settles
         if t == 'not':
             a = self.ev(e[1], env)
             if a is not None and not isinstance(a, bool):  # E07
@@ -351,9 +360,8 @@ class Ev:
             return self.comp(e, env)
         raise FlkError('unknown node %s' % t)
 
-    def junction(self, settles, parts):
-        """and (settles False), or (settles True): one part can settle it, wherever it stands, also when
-        another part has no value. Otherwise a part without a value leaves the whole without one."""
+    def any_item(self, parts):
+        """The aggregate any can use a defined witness."""
         gone, unsure = None, False
         for part in parts:
             try:
@@ -363,14 +371,14 @@ class Ev:
                 continue
             if v is not None and not isinstance(v, bool):  # E07: and, or take truth values only
                 raise FlkError('and / or need truth values, got a number')
-            if v is settles:
-                return settles
+            if v is True:
+                return True
             unsure = unsure or v is None
         if gone is not None and unsure:
             raise Inconclusive('a condition is undecided, and a part of it has no value')
         if gone is not None:
             raise gone
-        return None if unsure else not settles
+        return None if unsure else False
 
     def definition_env(self, env):
         """A caller's loop index or argument cannot replace a top-level let.
@@ -990,7 +998,7 @@ class Ev:
                     res += 1
             return self.num(res)
         if agg == 'any':
-            v = self.junction(True, out)
+            v = self.any_item(out)
             if v is None:
                 raise Inconclusive('truth value undecided')
             return v
@@ -1164,9 +1172,6 @@ class Ev:
                 return every(map(walk, e))
             if not isinstance(e, tuple) or not e or e[0] in ('num', 'name', 'str', 'const'):
                 return True
-            if e[0] == 'or':
-                halves = [(self.ev(p, env), walk(p)) for p in e[1:]]
-                return True if (True, True) in halves else None if any(v is not False and w is not False for v, w in halves) else False
             if e[0] == 'comp':
                 return None
             u, least = None, 1
@@ -2491,11 +2496,10 @@ class Ev:
         def holds(c, here):
             """A comparison does not hold where a side has no real value."""
             if c[0] in ('and', 'or'):
-                u = holds(c[1], here)
-                if u is (c[0] == 'or'):
-                    return u
-                v = holds(c[2], here)
-                return v if v is (c[0] == 'or') else None if None in (u, v) else v
+                u, v = holds(c[1], here), holds(c[2], here)
+                if u is None or v is None:
+                    return None
+                return (u or v) if c[0] == 'or' else (u and v)
             if c[0] != 'cmp':
                 r = self.ev(c, here)
                 if r is not True and r is not False and r is not None:
@@ -2508,13 +2512,11 @@ class Ev:
             for u in roots[id(c)]:
                 U = I.of(creal(self.ev(u, here)))
                 if U.hi < 0:
-                    return False
+                    raise EmptyDomain('undefined operand in area condition')
                 sure = sure and U.lo >= 0
-            try:
-                r = self.ev(c, here)
-            except EmptyDomain:
-                return False
-            return r if sure or r is False else None
+            edge = iv.brink[0]
+            r = self.ev(c, here)
+            return r if sure and edge == iv.brink[0] else None
         while boxes:
             budget -= 1
             if budget < 0:

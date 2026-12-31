@@ -20,6 +20,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Identity guards | folding 0/x in a simple comparison erased an excluded point | fixed in 1.0.4 |
 | Polynomial integration in closed_form | a zero numerator or factor hid an undefined integrand | fixed in 1.0.4 |
 | Unrelated binders | an integral elsewhere hid ln(pi-pi) | fixed in patch 07, pending release |
+| Boolean conditions | one operand could hide an undefined operand | patch 15 applies strict and/or to expressions, guards and area conditions. Legacy scores use --legacy-booleans |
 | Undefined parts of an expression | an integral, identity, derivative or condition can ignore a point with no value | open |
 | Rational elimination | inverting a quotient or raising it to power zero could lose its poles | fixed in 1.0.4 |
 | Tangent | a possible pole disappeared under atan or exponent zero | fixed in patch 08 for direct expressions, pending release |
