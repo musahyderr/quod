@@ -288,7 +288,7 @@ def stdlib():
     return _stdlib_cache
 
 
-def parse_domain(spec, mk):
+def parse_domain(spec, mk, inner=None):
     spec = spec.strip()
     if spec == 'R':
         return ('real', -math.inf, math.inf, False, False)
@@ -316,6 +316,10 @@ def parse_domain(spec, mk):
                 ends.append(v)
         lo = ends[0].lo if isinstance(ends[0], I) else ends[0]
         hi = ends[1].hi if isinstance(ends[1], I) else ends[1]
+        if inner is not None:
+            # Search uses the outer ends. A witness needs the other direction.
+            inner.extend((ends[0].hi if isinstance(ends[0], I) else lo,
+                          ends[1].lo if isinstance(ends[1], I) else hi))
         return ('real', lo, hi, spec[0] == '(', spec[-1] == ')')
     raise FlkError('unknown domain %r (use R, [a, b], (a, inf), or m..n)' % spec)
 
@@ -729,11 +733,14 @@ def compute(q, shared, ctx):
             reals = [nme for nme, spec in q.vars if parse_domain(spec, mk)[0] != 'int']
             proved = conicbox.box(q.givens, set(reals)) if len(reals) == len(q.vars) else {}
             for nme, spec in q.vars:
-                d = parse_domain(spec, mk)
+                inner = []
+                d = parse_domain(spec, mk, inner)
                 if d[0] == 'int':
                     vs.append(Var(nme, 'int', d[1], d[2]))
                 else:
-                    ends = exact_ends(spec, mk)
+                    declared = ends = exact_ends(spec, mk)
+                    if inner:
+                        inner = [q0 if q0 is not None else b for q0, b in zip(declared, inner)]
                     lo, hi, lo_open, hi_open = d[1], d[2], d[3], d[4]
                     if nme in proved:  # ends rounded outwards; a smaller declared range is kept
                         plo, phi = proved[nme]
@@ -744,10 +751,12 @@ def compute(q, shared, ctx):
                         res.setdefault('proved_range', {})[nme] = [str(plo), str(phi)]
                     vs.append(Var(nme, 'real', lo, hi, lo_open, hi_open))
                     vs[-1].exact = ends
+                    if inner:
+                        vs[-1].membership = (*inner, d[3], d[4])
                     if d[3] and not math.isinf(d[1]):
-                        extra.append(('cmp', ['>'], [('name', nme), ("num", Fraction(d[1]))]))
+                        extra.append(('cmp', ['>'], [('name', nme), ('num', declared[0] if declared[0] is not None else Fraction(d[1]))]))
                     if d[4] and not math.isinf(d[2]):
-                        extra.append(('cmp', ['<'], [('name', nme), ('num', Fraction(d[2]))]))
+                        extra.append(('cmp', ['<'], [('name', nme), ('num', declared[1] if declared[1] is not None else Fraction(d[2]))]))
             from . import factorsplit, symdiff  # conditions that follow from the givens by factoring (quod/factorsplit.py)
             try:
                 implied = factorsplit.implied([symdiff.inline(g, defs, lets) for g in q.givens], [v.name for v in vs])
@@ -910,7 +919,8 @@ def compute(q, shared, ctx):
 
 def _require_feasible(q, solver, evaluate):
     # The search proposes a witness. It cannot prove inconsistency here.
-    ok, candidate = solver.claim('exists', ('name', 'true'))
+    # Use a tautology the exact affine fallback can handle, even between adjacent floats.
+    ok, candidate = solver.claim('exists', parse_expr('0 = 0'))
     fail = 'cannot establish a feasible assignment for the given conditions'
     if not ok or candidate is None:
         raise Inconclusive(fail)

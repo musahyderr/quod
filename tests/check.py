@@ -102,6 +102,7 @@ FILES = {
     'review_binder_scope': {'tests/review/binder_scope.flk', '*'},
     'review_tangent': {'tests/review/tangent.flk', '*'},
     'review_unused': {'tests/review/unused.flk', '*'},
+    'review_endpoints': {'tests/review/endpoints.flk', '*'},
     'review_area': {'quod/evaluate.py', 'quod/sections.py', 'quod/recur.py', 'tests/review/area.flk', '*'},
     'examples': {'docs/EXAMPLES.md', '*'},
     'lint': {'run.py', 'quod/program.py'},

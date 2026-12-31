@@ -26,7 +26,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Poles | other composed expressions can remove a pole | open |
 | Periodic shortcuts | `floor`, `cases`, `sgn` can give a false period, so a maximum is missed | open |
 | Unused givens | a constant answer could ignore inconsistent constraints | patch 09 checks feasibility when no find is referenced, pending release |
-| Domains and endpoints | a witness outside a finite domain, or an open rational endpoint, can be accepted | open |
+| Claim witnesses | a finite irrational bound or open rational end could be ignored | patch 10 checks point and box membership, pending release |
 | Linear systems | a possibly singular matrix can lead to a wrong claim | open |
 | Value uniqueness | two different values close together can pass as one value | open |
 | "No solution" vs undefined target | an undefined target can be reported as "no solution" | open |

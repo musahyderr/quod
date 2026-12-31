@@ -81,6 +81,7 @@ class Var:
     def __init__(self, name, kind, lo, hi, lo_open=False, hi_open=False):
         self.name, self.kind = name, kind
         self.lo, self.hi, self.lo_open, self.hi_open = lo, hi, lo_open, hi_open
+        self.membership = (lo, hi, lo_open, hi_open)
         self.pieces, self.tails = [], []
         if kind != 'real':
             return
@@ -116,6 +117,13 @@ class Var:
             return I(max(lo, base), hi)
         lo, hi = _wid(base - (math.exp(b) - off), base - (math.exp(a) - off))
         return I(lo, min(hi, base))
+
+    def admits(self, x):
+        """True only for a point or box entirely inside the declared range."""
+        lo, hi, left_open, right_open = self.membership
+        a, b = (x.lo, x.hi) if isinstance(x, I) else (x, x)
+        return (a <= b and (a > lo if left_open else a >= lo)
+                and (b < hi if right_open else b <= hi))
 
     def full(self):
         """Enclosure of the whole domain."""
@@ -1077,11 +1085,19 @@ class Solver:
         self.claim_out, self.claim_nowhere = [], False  # boxes where a given is false; whether a given had no value
 
         def probe(pt):
+            if not all(v.admits(pt[v.name]) for v in self.reals):
+                return False
             g, c = self.at_point(cond, pt)
             if g is True and c is self.NOVALUE:
                 raise FlkError('the claim has no value at a point of its domain: %s' % ', '.join(
                     '%s = %s' % (k, v) for k, v in sorted(pt.items())))
-            return g is True and c is want
+            if g is True and c is want:
+                # Membership can rely on an enclosure of a finite endpoint.
+                if any(a is None and math.isfinite(b) for v in self.reals
+                       for a, b in zip(getattr(v, 'exact', (None, None)), v.membership[:2])):
+                    self._flags.add('BOUNDED')
+                return True
+            return False
 
         for asg in self.int_candidates():
             asg = dict(asg)
@@ -1147,7 +1163,7 @@ class Solver:
                 if c is (not want):
                     self.claim_cover.append(env)
                     continue
-                if c is want and st == 'in':
+                if c is want and st == 'in' and all(v.admits(env[v.name]) for v in self.reals):
                     self._flags.add('BOUNDED')
                     return want, env
                 if probes[0] < self.PROBES:
@@ -1232,7 +1248,7 @@ class Solver:
                 continue
             truths = [op(a * x + b, 0) for (a, b), op in parts]
             if all(truths[:-1]) and truths[-1] is want:
-                return want, {v.name: x}
+                return (want, {v.name: x}) if v.admits(x) else None
         return (not want), None
 
     def solutions(self):
