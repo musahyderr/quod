@@ -32,7 +32,7 @@ jobs:
           python -I -B bench/soundness.py bench/soundness.flk | tee soundness.txt
           V=$(grep '^verdicts' soundness.txt); echo "$V"; R=$(echo "$V" | sed -E "s/.*'right': ([0-9]+).*/\1/"); echo "$V" | grep -q "of 545" && ! echo "$V" | grep -qi "wrong" && [ "$R" -ge 305 ]
       - name: Stock regressions (95 answers that must stay right)
-        run: python -I -B tests/test_stock_answers.py && python -I -B tests/test_stock_options.py
+        run: python -I -B tests/test_stock_answers.py && python -I -B tests/test_stock_options.py && python -I -B tests/test_review2_findings.py
       - name: Other gates
         shell: bash
         run: |
