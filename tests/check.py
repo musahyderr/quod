@@ -115,6 +115,7 @@ FILES = {
     'review_filter_convention': {'tests/review/filter_convention.flk', '*'},
     'review_any_extrema': {'tests/review/any_extrema.flk', '*'},
     'review_phase_domain': {'tests/review/phase_domain.flk', '*'},
+    'review_find_scope': {'tests/review/find_scope.flk', 'tests/review_find_scope_tests.py', '*'},
     'review_exact_claims': {'tests/review/exact_claims.flk', 'tests/review_exact_claims_tests.py', '*'},
     'review_eigen_order': {'tests/review/eigen_order.flk', 'tests/review_eigen_order_tests.py', '*'},
     'review_imaginary_cosh': {'tests/review/imaginary_cosh.flk', 'tests/review_imaginary_cosh_tests.py', '*'},

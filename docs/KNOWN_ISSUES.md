@@ -47,6 +47,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Q401, Q406 | cosh was assumed positive for non-real arguments | evaluate exact imaginary multiples of pi and restrict positivity to real inputs (patch 28, pending release) |
 | Q501 | disk centres broke ties in the real parts of eigenvalues | recover quadratic real parts exactly and certify adjacent comparisons before indexing (patch 29, pending release) |
 | Q111–Q412 (near equality) | negative powers of integer primes introduced floating coefficients into exact claims | keep rational powers exact and refute near misses only with disjoint enclosures (patch 30, pending release) |
+| Q110–Q612 (integer extrema) | a later find or attainment check reused the last integer case and its narrowed bounds | isolate each find and restore each candidate group before testing attainment (patch 31, pending release) |
 
 ## Other issues
 

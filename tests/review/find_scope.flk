@@ -1,0 +1,231 @@
+question Q110
+var n in 1..3
+var x in [0,3]
+given x <= 4-n
+find l = min sin(x)
+find h = max sin(x)
+answer [l,h]
+end
+
+question Q206
+var n in 1..4
+var x in [0,5]
+given x <= 5-n
+find low = min x
+find high = max x
+answer [low,high]
+end
+
+question Q207
+var n in 1..4
+var x in [0,5]
+given x <= 5-n
+find high = max x
+answer high
+end
+
+question Q208
+var n in 1..4
+var x in [0,5]
+given x <= 5-n
+find high = max x
+find low = min x
+answer [low,high]
+end
+
+question Q209
+var n in 1..3
+var x in [0,4]
+given x >= n
+find upper = max x
+find lower = min x
+answer [lower,upper]
+end
+
+question Q212
+var n in 1..3
+var x in [0,4]
+given x >= n
+find lower = min x
+answer lower
+end
+
+question Q213
+var n in 0..3
+var x in [0,8]
+given n <= x <= 8-n
+find a = min x
+find b = max x
+answer b-a
+end
+
+question Q306
+var n in 1..3
+var x in [0,5]
+given x <= 5-n
+find a = min dist([x,n],[0,0])
+find b = max dist([x,n],[0,0])
+answer [a,b]
+end
+
+question Q309
+var n in 1..3
+var x in [0,5]
+given x <= 5-n
+find b = max dist([x,n],[0,0])
+answer b
+end
+
+question Q406
+var n in 0..2
+var x in [0,5]
+given x >= 2*n
+f(t) := (t-1)^2
+find u = max f(x)
+find v = min f(x)
+answer [v,u]
+end
+
+question Q407
+var n in 0..2
+var x in [0,5]
+given x >= 2*n
+f(t) := (t-1)^2
+find v = min f(x)
+answer v
+end
+
+question Q413
+var n in 0..3
+var x in [0,6]
+given x >= n
+find a = max x
+find b = min x
+answer b <= 1 and a >= 5
+end
+
+question Q512
+var k in 1..3
+var x in [0,6]
+given x >= k
+find u = sup mean([x,2,4])
+find l = inf mean([x,2,4])
+answer [l,u]
+end
+
+question Q509
+var k in 1..3
+var x in [0,6]
+given x >= k
+find l = min mean([x,2,4])
+answer l
+end
+
+question Q513
+var k in 1..3
+var x in [0,6]
+given x >= k
+find u = sup variance([x,1])
+find l = inf variance([x,1])
+answer [l,u]
+end
+
+question Q514
+var k in 1..3
+var x in [0,6]
+given x >= k
+find l = inf variance([x,1])
+answer l
+end
+
+question Q612
+var n in 1..4
+var x in [0,5]
+given x <= 5-n
+find a = min x
+find b = max x
+find c = forall x <= 2
+answer [a<1,b>0,c]
+end
+
+question Q615
+var n in 1..4
+var x in [0,5]
+given x <= 5-n
+find c = forall x <= 2
+answer c
+end
+
+question VarianceMin
+var k in 1..3
+var x in [0,6]
+given x >= k
+find v = min variance([x,1])
+answer v
+end
+
+question OpenMean
+var k in 1..3
+var x in [0,6]
+given x > k
+find v = min mean([x,2,4])
+answer v
+end
+
+question OpenMax
+var n in 1..2
+var x in [0,4]
+given x < 4-n
+find m = max x
+answer m
+end
+
+question OpenSup
+var n in 1..2
+var x in [0,4]
+given x < 4-n
+find m = sup x
+answer m
+end
+
+question OpenMin
+var n in 1..2
+var x in [-4,0]
+given x > n-4
+find m = min x
+answer m
+end
+
+question OpenInf
+var n in 1..2
+var x in [-4,0]
+given x > n-4
+find m = inf x
+answer m
+end
+
+question Period
+var x in R
+find peak = max cos(x)
+find later = exists x > 9
+answer [peak>0,later]
+end
+
+question LaterExists
+var n in 1..4
+var x in [0,5]
+given x <= 5-n
+find a = min x
+find b = max x
+find c = exists x > 2
+answer c
+end
+
+question FirstForall
+var n in 1..4
+var x in [0,5]
+given x <= 5-n
+find a = forall x >= 0
+find b = max x
+answer [a,b>3]
+end

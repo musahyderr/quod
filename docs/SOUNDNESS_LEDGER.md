@@ -49,6 +49,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 43 | Q401, Q406 | cosh was assumed positive for non-real arguments | evaluate exact imaginary multiples of pi and restrict positivity to real inputs | review_imaginary_cosh_tests | see patch report |
 | 44 | Q501 | disk centres broke ties in the real parts of eigenvalues | recover quadratic real parts exactly and certify adjacent comparisons before indexing | review_eigen_order_tests | see patch report |
 | 45 | Q111–Q412 (near equality) | negative powers of integer primes introduced floating coefficients into exact claims | keep rational powers exact and refute near misses only with disjoint enclosures | review_exact_claims_tests | see patch report |
+| 46 | Q110–Q612 (integer extrema) | a later find or attainment check reused the last integer case and its narrowed bounds | isolate each find and restore each candidate group before testing attainment | review_find_scope_tests | see patch report |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 

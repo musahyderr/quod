@@ -777,10 +777,17 @@ def compute(q, shared, ctx):
                 implied = factorsplit.implied([symdiff.inline(g, defs, lets) for g in q.givens], [v.name for v in vs])
             except symdiff.NotDifferentiable:
                 implied = []
-            solver = Solver(mk, vs, q.givens + extra + implied)
-            solver.base_givens = q.givens + extra  # without the implied ones, for find set (quod/realset.py)
+
+            def new_search():
+                # Specialization and objective-specific bounds belong to one find.
+                # Deferred comparisons must keep the solver that proved their bound.
+                search = Solver(mk, vs, q.givens + extra + implied)
+                search.base_givens = q.givens + extra  # without implied ones, for find set
+                search.hints = certify.parse_hints(q.hints)
+                return search
+
+            solver = new_search()
             ctx['solver'], ctx['givens'] = solver, q.givens + extra
-            solver.hints = certify.parse_hints(q.hints)
             if q.givens:
                 # Counts, lists and quantifiers can legitimately describe an empty set.
                 # A find never referenced by the question cannot justify a constant.
@@ -789,6 +796,7 @@ def compute(q, shared, ctx):
                 if not any(n in used for n, _, _ in q.finds):
                     _require_feasible(q, solver, evaluate)
                     flags.update(solver.flags)
+                    solver.specialize({})
         elif q.givens:  # conditions on the data alone (T1 Q21, 72% + 65% - 30% > 100%): a false one means no answer, never skipped
             for g in q.givens:
                 v = evaluate(g, env)
@@ -805,6 +813,8 @@ def compute(q, shared, ctx):
         for name, kind, body in q.finds:
             if solver is None:
                 raise FlkError("'find' needs at least one 'var'")
+            if ctx['finds']:
+                solver = new_search()
             env[name] = run_find(solver, kind, body, mk)
             if kind in ('max', 'min', 'sup', 'inf') and solver.spot:
                 own = getattr(solver, 'spot_owner', solver)  # the smaller problem, when an unknown was removed
@@ -822,8 +832,8 @@ def compute(q, shared, ctx):
                 except k1export.Unsupported as ex:
                     res['k1_unsupported'] = str(ex)
             flags.update(solver.flags)
-        if solver is not None and solver.certified_roots:
-            res['certified'] = solver.certified_roots
+            if solver.certified_roots:
+                res['certified'] = max(res.get('certified', 0), solver.certified_roots)
         if q.pick is not None:
             if not q.options:
                 raise FlkError("'pick' needs 'options'")

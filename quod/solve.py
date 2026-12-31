@@ -1936,6 +1936,10 @@ class Solver:
             top = best[k].lo if sgn == 1 else -best[k].hi
             for rest in open_:
                 rest = [r for r in rest if r[0] > top]
+                if rest and self.ints:
+                    # Each group of remaining boxes came from one integer
+                    # assignment. Restore its constraints for attainment.
+                    self.specialize({v.name: rest[0][1][v.name] for v in self.ints})
                 if rest and self.reached_in(target, {n: I(min(e[n].lo for _, e in rest), max(e[n].hi for _, e in rest)) if n in {v.name for v in self.reals}
                                                      else q for n, q in rest[0][1].items()}):
                     continue  # one closed box around them all

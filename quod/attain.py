@@ -41,6 +41,11 @@ def known(e):
         return all(known(q) for q in e)
     if not isinstance(e, tuple):
         return True
+    if e[0] == 'call' and e[1] in ('mean', 'variance'):
+        # On a fixed nonempty list these are polynomials in the entries.
+        # Keep checking every entry for jumps, poles and domain boundaries.
+        args = e[2]
+        return len(args) == 1 and args[0][0] == 'list' and bool(args[0][1]) and known(args[0])
     if e[0] == 'call' and e[1] not in CONTINUOUS:
         return False
     if e[0] == 'comp':
