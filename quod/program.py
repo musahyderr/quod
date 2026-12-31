@@ -596,7 +596,7 @@ def run_readings(q, shared=None):
     for label in q.readings:
         runs.append((label, run_single(variant(q, label), shared, choices)))
     res = {'q': q.qid, 'defects': q.defects,
-           'readings': [dict({k: r[k] for k in ('status', 'option', 'answer', 'value', 'options', 'level', 'detail', 'check', 'time', 'unproved', 'refuted') if k in r},
+           'readings': [dict({k: r[k] for k in ('status', 'option', 'answer', 'value', 'options', 'refined_bits', 'level', 'detail', 'check', 'time', 'unproved', 'refuted') if k in r},
                              reading=label) for label, r in runs]}
     # the choice between readings rests on every run, so the weakest one decides the level
     flags = {r['level'] for _, r in runs}
@@ -825,7 +825,12 @@ def compute(q, shared, ctx):
             for k, opt in enumerate(q.options):
                 ov = evaluate(opt, env)
                 ovals.append(ov)
-                verdicts.append(evaluate(q.pick, {**env, 'OPT': ov}))
+                verdict = evaluate(q.pick, {**env, 'OPT': ov})
+                if verdict is None and _refinable([q.pick, opt], lets, defs, q.odes, env):
+                    verdict = _hiprec(q.pick, None, {**lets, 'OPT': opt}, ctx['deadline'], res)
+                    if verdict is not None:
+                        flags.add('BOUNDED')
+                verdicts.append(verdict)
             res['verdicts'] = [show(v) for v in verdicts]
             res['options'] = [show(v) for v in ovals]
             trues = [k for k, v in enumerate(verdicts) if v is True]
@@ -879,6 +884,13 @@ def compute(q, shared, ctx):
                     r = ans == ov  # doubles cannot tell large exact values apart
                 else:
                     r = mk('interval').cmp1('=', mk('interval').to_mode(ans), mk('interval').to_mode(ov))
+                if r is None and q.answer != opt:
+                    # A single overlapping candidate can still be unequal.
+                    comparison = ('cmp', ['='], [q.answer, opt])
+                    if _refinable(comparison, lets, defs, q.odes, env):
+                        r = _hiprec(comparison, None, lets, ctx['deadline'], res)
+                        if r is not None:
+                            flags.add('BOUNDED')
                 if r is True:
                     matches.append(k)
                 elif r is None:
@@ -1127,7 +1139,7 @@ def _hiprec(ast, ans, lets, deadline, res):
     if ans is None:
         v, bits = hiprec.decide(ast, lets, deadline)
         if v is not None:
-            res['refined_bits'] = bits
+            res['refined_bits'] = max(bits, res.get('refined_bits', 0))
         return v
     if isinstance(ans, list) and isinstance(ast, tuple) and ast[0] == 'list' and len(ast[1]) == len(ans):
         out, top = list(ans), 0

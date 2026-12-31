@@ -1439,7 +1439,14 @@ def judge(q, shared, lib, record, deadline, choices=None):
     """('confirmed' | 'unchecked' | 'contradicted', why) for one engine result."""
     answered = record.get('status') == 'ANSWERED'
     try:
-        got = recompute(q, shared, lib, deadline)
+        # A 200-bit overlap cannot disprove a separation found with
+        # higher precision. Recompute independently in Arb at that scale.
+        bits = record.get('refined_bits')
+        if flint and q.options and isinstance(bits, int) and bits > PREC:
+            with flint.ctx.workprec(min(65536, bits + 64)):
+                got = recompute(q, shared, lib, deadline)
+        else:
+            got = recompute(q, shared, lib, deadline)
         if got[0] == 'refuted':
             return ('contradicted', got[1]) if answered else ('confirmed', got[1])
         value, option, open_checks = got[1:]

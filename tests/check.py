@@ -111,6 +111,7 @@ FILES = {
     'review_reading_pick': {'tests/review/reading_pick.flk', '*'},
     'review_integer_guard': {'tests/review/integer_guard.flk', '*'},
     'review_claim_total': {'tests/review/claim_total.flk', '*'},
+    'review_option_separation': {'tests/review/option_separation.flk', '*'},
     'review_area': {'quod/evaluate.py', 'quod/sections.py', 'quod/recur.py', 'tests/review/area.flk', '*'},
     'examples': {'docs/EXAMPLES.md', '*'},
     'lint': {'run.py', 'quod/program.py'},

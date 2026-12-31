@@ -1,0 +1,30 @@
+question T28
+answer pi
+options 3 | pi + 1/10^90
+end
+
+question Shift
+answer pi-1/10^61
+options pi | 4
+end
+
+question Pick
+options 0 | pi + 1/10^44
+pick OPT = pi
+end
+
+question Exact
+answer 2/3
+options 1/2 | 2/3
+end
+
+question CloseRight
+answer sqrt(2)
+options sqrt(2)+1/10^45 | sqrt(2)
+end
+
+question Alias
+u := sqrt(3)
+answer u
+options 0 | u-1/10^44
+end

@@ -37,6 +37,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 31 | T15 | pick answers at the same index concealed different choices | compare selected values in the engine and again on replay | review_reading_pick_tests | see patch report |
 | 32 | T16, U01 | narrow nonintegers and out-of-range probabilities passed expect | use inclusion or exact identity, refuse uncertain overlap | review_integer_guard_tests | see patch report |
 | 33 | T17, U08 | a witness concealed a later undefined point | check predicate domains before accepting a witness | review_claim_total_tests | see patch report |
+| 34 | T28 | a false near match survived elimination | try rigorous separation before keeping an undecided option | review_option_separation_tests | see patch report |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 

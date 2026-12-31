@@ -33,6 +33,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Multiple readings | equal pick positions masked different values | patch 16 requires the same position and proven equal choices, pending release |
 | Declared bounds | epsilon slack accepted nonintegers and probabilities above one | patch 17 removes the slack, pending release |
 | Witness domains | early witnesses hid undefined predicates | patch 18 checks totality before returning a witness, pending release |
+| Option separation | close false choices survived elimination | patch 19 tries high precision for closed scalar comparisons. Unresolved elimination still assumes one option is right |
 | Value uniqueness | nearby scalar or vector results merged by tolerance | patch 13 removes tolerance merging. A single general nonpolynomial search box can still hide multiple roots |
 | "No solution" vs undefined target | undefined targets could hide feasible points | patch 14 covers find value and empty integer objectives, pending release |
 | Complex vectors | a nonzero complex vector can get length 0 | open |
