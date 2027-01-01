@@ -8,6 +8,7 @@ from pathlib import Path
 from .parse import parse_expr, FlkSyntaxError
 from .interval import I, EmptyDomain
 from .evaluate import Ev, Inexact, Inconclusive, FlkError, Refuted, creal, QC, CI, LEVELS
+from .evaluate import is_real_exact as _rational
 from .solve import Solver, Var, Ode
 from . import certify, checkpoint
 from .symdiff import NotDifferentiable
@@ -1103,10 +1104,6 @@ def _entries(v):
 
 def _reshape(shape, entries):
     return next(entries) if shape is None else [_reshape(s, entries) for s in shape]
-
-
-def _rational(v):
-    return isinstance(v, (int, Fraction)) and not isinstance(v, bool)
 
 
 def _on_integral(ast, defs, lets, seen=None):
