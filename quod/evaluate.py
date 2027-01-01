@@ -814,7 +814,7 @@ class Ev:
                 return self.cmp1(op, a, b)
             d = self.arith('-', a, b)
             if isinstance(d, (QC, CI)):
-                re = d.re if isinstance(d, QC) else d.re
+                re = d.re
                 im = d.im
                 r1 = self.cmp1('=', re, self.num(0))
                 r2 = self.cmp1('=', im, self.num(0))
@@ -2458,7 +2458,6 @@ class Ev:
                 hi = I.of(self.ev(bounds[1], env)).hi
             # bind outer environment values as constants
             consts = {k: v for k, v in env.items() if k != x}
-            lets = dict(self.lets)
             mk = lambda m: self._child(m, consts)
             # A root search probes boxes outside the function's domain.
             # Charge only its search, never the caller's bounds or siblings.

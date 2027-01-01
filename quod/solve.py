@@ -1523,14 +1523,14 @@ class Solver:
             if e is not None:
                 return e
         ev = self.ev()
-        stack, left, strict, n, capped = [[]], [], False, 0, False
+        stack, left, strict, n = [[]], [], False, 0
         for k, q in zip(names, simple):  # cut at the simple point first, so that a pole there is seen as one
             x, c = env[k], float(q)
             stack = [b + [part] for b in stack for part in ([I(x.lo, c), I(c, x.hi)] if x.lo < c < x.hi else [x])]
         while stack:
             n += 1
             if n > 4000:
-                left, capped = left or [stack[-1]], True
+                left = left or [stack[-1]]
                 break
             ev.tick()
             box = stack.pop()

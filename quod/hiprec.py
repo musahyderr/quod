@@ -191,7 +191,7 @@ def _pi(p):
 
         def atan_inv(x):
             one, x2 = 1 << w, x * x
-            xp, s, j, n = one // x, 0, 0, 0
+            xp, s, j = one // x, 0, 0
             while xp:
                 _tick()
                 t = xp // (2 * j + 1)
