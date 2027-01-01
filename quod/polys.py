@@ -5,7 +5,7 @@ variable: what comes out is the polynomial, or an error if the expression is non
 computes, replays its own certificate, and only then releases a value. A refusal is INCONCLUSIVE with its reason."""
 from fractions import Fraction
 from .interval import I
-from .evaluate import FlkError, Inconclusive, Inexact, CI, creal, _names
+from ._eval_values import FlkError, Inconclusive, Inexact, CI, creal, _names
 
 MAX_DEGREE = 2000
 # functions that only add and multiply the entries they get
