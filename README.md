@@ -2,16 +2,16 @@
 
 # Quod
 
-**A programming language for mathematics, where every answer shows its level of proof.**
+**A language for mathematics that tells you which answers you can trust.**
 
-Write a maths question as a short program; Quod answers it and says whether the answer is proved, only checked numerically, or refused. Built for checking the answers of AI systems and people.
+Write a maths question as a short program. Quod answers it, says whether the answer is proved, only checked numerically, or refused, and reads the question back in plain words. Use it to check answer keys, AI answers and your own work.
 
 [![Licence: AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
 ![Status: beta](https://img.shields.io/badge/status-beta-orange.svg)
 
-[Quick start](#quick-start) · [How to read an answer](#how-to-read-an-answer) · [The language](#the-language) ·
+[Why Quod](#why-quod) · [What you can do](#what-you-can-do-with-quod) · [Quick start](#quick-start) · [How to read an answer](#how-to-read-an-answer) · [The language](#the-language) ·
 [AI assistants](#using-quod-with-an-ai-assistant) · [Results](#results) · [Limits](#limits) · [Docs](#documentation)
 
 </div>
@@ -23,52 +23,71 @@ Write a maths question as a short program; Quod answers it and says whether the 
 
 ---
 
-## Why Quod, in plain words
+## Why Quod
 
-AI chatbots are good at maths, but sometimes they give a wrong answer with full confidence, and you cannot tell
-which answers to trust. **Quod tells you.** You write the question as a short program, and Quod gives the answer
-together with one of three labels:
+AI systems, students and answer keys all make maths mistakes, and most of them look confident. A calculator or a
+computer algebra system gives you a number, but it does not tell you whether to trust it, and it does not notice
+when the question was set up wrong.
 
-- **Proved**: the answer is guaranteed, by exact algebra, by checking every case, or by error bars that are
-  mathematically certain.
-- **Checked numerically only**: probably right, but not proved. Treat it with care.
-- **Refused**: Quod could not be sure, so it gives no answer instead of a guess.
+Quod is a small language for writing maths questions as programs. When you run a program, Quod answers it **and
+tells you exactly how far to trust the answer**: proved, only checked numerically, or refused. It also reads your
+program back in plain words, so you can check it asks the question you meant.
 
-### Where a quick answer goes wrong
+## What you can do with Quod
+
+### 1. Check an answer key
+
+Give Quod the questions and the claimed answers. Each answer comes back **proved correct**, **proved wrong** or
+**cannot prove**, with the reason. This run is real:
+
+| Question | Claimed | Quod | Verdict |
+|---|---|---|---|
+| Sum of k² for k = 1 to 20 | 2870 | 2870 | **Proved correct** |
+| How many n from 1 to 100 are divisible by 3 or 7? | 47 | 43 | **Proved wrong** (the overlap was counted twice) |
+| Greatest value of x³ − 3x on [0, 3] | 18 | 17.9999999995 ± 5.5·10⁻¹⁰ | **Cannot prove**: it agrees, but an error bar cannot prove an exact value |
+
+The third row is the point of Quod: it agrees with 18, but it will not call that proved, because its method only
+pinned the value down to a tiny interval.
+
+### 2. Check an AI's answer
+
+Connect Quod to an AI assistant (through MCP, see [below](#using-quod-with-an-ai-assistant)). The assistant
+translates the question into Quod, and Quod tests the assistant's answer: **proved correct**, **proved wrong** or
+**cannot prove**. In a test with 20 hidden mistakes in a hard answer key, an AI alone caught 18, with one false
+alarm; **the same AI with Quod caught all 20, with no false alarms** ([details](docs/COMPARISON.md)).
+
+### 3. Catch the traps people fall into
+
+Quod checks the things that are easy to miss by hand: points where an expression has no value, domains of roots
+and logarithms, and data that contradict each other.
 
 | Question | The usual quick answer | Quod |
 |---|---|---|
 | Solve (x² − 1)/(x − 1) = 2 | x = 1, by cancelling the factor | **No real x**, proved: at x = 1 the fraction has no value |
-| 60% play a sport, 50% play music, 5% do both. What percentage do neither? | −5% | **No solution**, proved: the numbers cannot all be true |
+| 60% play a sport, 50% play music, 5% both. What percentage do neither? | −5% | **No solution**, proved: the numbers cannot all be true |
+
+### 4. See what a program really asks
+
+`quod --restate` turns a program back into plain words, and `quod --lint` points out faults of writing. Two
+people (or two AIs) can translate the same question independently, and Quod reports whether their answers agree.
+A wrong translation is the main way a proved answer can still answer the wrong question, so Quod gives you the
+tools to catch it.
+
+### 5. Compute with guarantees
+
+Quod is a full language for school and olympiad-style maths: exact algebra, equations and inequalities, maxima and
+minima, counting, probability, sums, limits, integrals and polynomials. Exact arithmetic where possible; otherwise
+error bars that are mathematically certain to contain the true value.
 
 ### Measured, not claimed
 
 | Test | Result |
 |---|---|
 | 545 trick questions written to catch the engine out | **0 wrong answers**: 308 right, 237 refused |
-| Find the mistakes in a hard answer key (50 questions, 20 hidden mistakes) | An AI alone caught 18, with 1 false alarm and 8 unsure. **The same AI with Quod caught all 20, with 0 false alarms.** |
+| Find the mistakes in a hard answer key (20 hidden mistakes) | AI alone 18 · AI + SymPy 20 · **AI + Quod 20, each with a proof level** |
 
-An AI using SymPy also caught all 20; Quod's difference is that every verdict states how sure it is. Full details
-are in [Results](#results) and [Comparison](docs/COMPARISON.md).
-
-## What Quod is
-
-Language models are strong at mathematics and are sometimes confidently wrong. Quod acts as a referee:
-
-1. A question is written as a short program in Quod's language (`.flk`).
-2. Quod computes the answer.
-3. Quod states **how sure it is**: proved, checked numerically only, or refused.
-
-Quod aims never to give a wrong proved answer. When it cannot prove something, it says so instead of guessing.
-
-| | Language model alone | Computer algebra system | **Quod** |
-|---|---|---|---|
-| Finds answers | yes | yes | yes |
-| Says how sure it is | no | rarely | **every answer carries a level of proof** |
-| When unsure | answers anyway | often answers anyway | **refuses** |
-| Excluded points and domains | easy to miss | easy to miss | checked automatically |
-| Inconsistent data | computes anyway | computes anyway | answers **No solution** |
-| Reads the question back | no | no | **restates the program in plain words** |
+An AI using SymPy also caught all 20; Quod's difference is that every verdict says how sure it is. Full numbers
+are in [Results](#results).
 
 ## Quick start
 
