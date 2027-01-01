@@ -20,7 +20,7 @@ from fractions import Fraction
 from . import interval as iv
 from . import symdiff
 from .interval import I, EmptyDomain
-from .evaluate import FlkError, Inconclusive, Inexact, creal
+from .evaluate import FlkError, Inconclusive, Inexact
 
 ORDER = 14       # powers of t beyond the leading one that are kept apart
 STEPS = 40       # terms of a Taylor formula

@@ -8,7 +8,6 @@ translator: {question id: [[rule, "param", ...], ...]}.
 
     python -I -B run.py --strategies FILE.flk
 """
-import cmath
 import copy
 import json
 import math

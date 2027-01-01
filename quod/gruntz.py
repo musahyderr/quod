@@ -9,7 +9,6 @@ a leading one: its sign cannot be proved."""
 import math
 from fractions import Fraction
 from . import interval as iv
-from . import symdiff
 from .interval import I, EmptyDomain
 
 INF, NEG = 'inf', '-inf'

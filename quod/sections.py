@@ -7,7 +7,6 @@ with adaptive bisection (R. E. Moore, Interval Analysis, 1966; Corliss and Rall,
 831-847). Cavalieri's principle does the rest. If x suits better than y, the two change places."""
 import heapq
 import math
-from fractions import Fraction
 from . import symdiff
 from .interval import I, EmptyDomain
 from .evaluate import creal, QC, CI

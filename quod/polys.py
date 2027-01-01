@@ -3,10 +3,9 @@
 Two steps. The expression is evaluated by the engine itself with the polynomial `x` in the place of the bound
 variable: what comes out is the polynomial, or an error if the expression is none. Then the adapter of the core
 computes, replays its own certificate, and only then releases a value. A refusal is INCONCLUSIVE with its reason."""
-import os
 from fractions import Fraction
 from .interval import I
-from .evaluate import FlkError, Inconclusive, Inexact, QC, CI, creal, _names
+from .evaluate import FlkError, Inconclusive, Inexact, CI, creal, _names
 
 MAX_DEGREE = 2000
 # functions that only add and multiply the entries they get
