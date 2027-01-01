@@ -82,6 +82,9 @@ class I:
             return I(*_f2(x))
         if isinstance(x, float):
             return I(x, x)
+        from .polys import Poly
+        if type(x) is Poly:
+            raise TypeError('not a real number: a polynomial')
         raise TypeError('not a real number: %r' % (x,))
 
     def __repr__(self):
