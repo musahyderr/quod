@@ -53,7 +53,7 @@ def start():
     job = Job(MEMORY_MB)
     p = subprocess.Popen([sys.executable, '-I', '-B', os.path.join(ROOT, 'mcp_warm.py')],
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=ROOT,
-                         env={**os.environ, 'FLK_NO_FILES': '1'}, **job.popen_kwargs())
+                         env={**os.environ, 'QUOD_NO_FILES': '1', 'FLK_NO_FILES': '1'}, **job.popen_kwargs())
     job.add(p)
     return job, p
 
@@ -69,7 +69,7 @@ def run(flags, program, ids=()):
     if not isinstance(ids, (list, tuple)) or not all(isinstance(i, str) and ID_RE.match(i) for i in ids):
         raise Refused('question_ids must be a list of question names')
     with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, 'program.flk')
+        path = os.path.join(tmp, 'program.quod')
         with open(path, 'w', encoding='utf-8', errors='replace') as f:
             f.write(program)
         try:
@@ -140,7 +140,7 @@ def rows(program, ids):
     return found, faults, early
 
 
-def check_flk(program, question_ids=None):
+def check_quod(program, question_ids=None):
     found, faults, early = rows(program, question_ids or ())
     questions = []
     for r in found:
@@ -168,7 +168,7 @@ MISMATCH_NOTE = ('Possible mismatches between the question and the reading (warn
                  'verdict, and no warning does not mean the translation is right):')
 
 
-INSTRUCTIONS = ('Quod computes and checks maths written as .flk programs. A wrong translation of the question is the main '
+INSTRUCTIONS = ('Quod computes and checks maths written as .quod programs. A wrong translation of the question is the main '
                 'risk, and the engine cannot detect it. So: translate the question twice, independently (a fresh context '
                 'or another model for the second one, without looking at the first), and call cross_check_translations '
                 'with both and the original question. Always show the user the restated question next to the answer. '
@@ -184,7 +184,7 @@ def mismatch_lines(question, restated):
     return found
 
 
-def restate_flk(program, question=None):
+def restate_quod(program, question=None):
     code, _, err = run(('--restate', '--lint'), program)
     if code not in (0, 2) or not err.strip():
         raise Refused((err.strip().splitlines() or ['the program has no question'])[-1][:500])
@@ -322,7 +322,7 @@ def check_answer_key(program, key):
                 entry[k] = r[k]
         table.append(entry)
     totals = {v: sum(x['verdict'] == v for x in table) for v in ('PROVED CORRECT', 'PROVED WRONG', UNKNOWN)}
-    res = {'totals': totals, 'rows': table, 'note': 'Verdicts are about the program: check each translation with restate_flk.'}
+    res = {'totals': totals, 'rows': table, 'note': 'Verdicts are about the program: check each translation with restate_quod.'}
     if faults:
         res['program_errors'] = faults
     if early:
@@ -330,22 +330,23 @@ def check_answer_key(program, key):
     return json.dumps(res, indent=1)
 
 
-def lint_flk(program):
+def lint_quod(program):
     code, _, err = run(('--lint',), program)
     if code not in (0, 2) or not re.search(r'^\s*question\b', program, re.M):
         raise Refused((err.strip().splitlines() or ['the program has no question'])[-1][:500])
     return err.strip() or 'no faults of writing found'
 
 
-def flk_language_help():
+def quod_language_help():
     # quod/LANGUAGE.md is a copy of docs/LANGUAGE.md that is installed with the package (tests keep them equal)
     with open(os.path.join(ROOT, 'quod', 'LANGUAGE.md'), encoding='utf-8') as guide:
         text = guide.read()
 
     def part(start, end):
         return text[text.index(start):text.index(end)]
-    return ('Write a `.flk` program and pass it to check_flk. Restate the question; never write in the answer or a value '
-            'you worked out by hand. Each question needs exactly one `answer` or `pick` line. Call restate_flk first and '
+    return ('Write a `.quod` program. Older `.flk` programs still work. Use lint_quod for warnings and check_quod '
+            'to compute answers. Restate the question. Never write in the answer or a value '
+            'you worked out by hand. Each question needs exactly one `answer` or `pick` line. Call restate_quod first and '
             'compare its words with the question: a wrong translation is not detected by the engine. Check that the data is '
             'consistent and state the check as a `given` (a false one, also without `var`, means no solution). Never turn a '
             'refusal into an answer by rearranging by hand: multiplying out, squaring or cancelling can add or move solutions.\n\n'
@@ -359,16 +360,16 @@ def flk_language_help():
             + part('## Guards against', '### Re-checking the answer'))
 
 
-STRING = {'type': 'string', 'description': 'A .flk program: one or more `question NAME ... end` blocks. See flk_language_help.'}
+STRING = {'type': 'string', 'description': 'A .quod program: one or more `question NAME ... end` blocks. See quod_language_help.'}
 TOOLS = {
-    'check_flk': (check_flk, 'Compute and check the questions of a .flk program. A `hint x = 1, y = 2` line may propose a solution; it is certified or ignored. Per question: a verdict saying how far '
+    'check_quod': (check_quod, 'Compute and check the questions of a .quod program. A `hint x = 1, y = 2` line may propose a solution; it is certified or ignored. Per question: a verdict saying how far '
                   'the answer can be trusted, the answer, the evidence level and the question restated in plain words. '
                   'If basis is present, report the integer promise with the answer. Confirmation is conditional on that promise.',
                   {'program': STRING, 'question_ids': {'type': 'array', 'items': {'type': 'string'}}}, ['program']),
-    'restate_flk': (restate_flk, 'Say in plain words what a .flk program asks, computing nothing. Use it to confirm a '
+    'restate_quod': (restate_quod, 'Say in plain words what a .quod program asks, computing nothing. Use it to confirm a '
                     'translation before checking. Give `question` (the original wording) to get possible mismatches flagged.',
                     {'program': STRING, 'question': {'type': 'string'}}, ['program']),
-    'flk_language_help': (flk_language_help, 'Short reference of the .flk language.', {}, []),
+    'quod_language_help': (quod_language_help, 'Short reference of the .quod language.', {}, []),
     'verify_answer': (verify_answer, 'Test your own answer: PROVED CORRECT, PROVED WRONG or CANNOT PROVE. The program must '
                       'compute the answer from the question, never state yours. For multiple choice claim the option number.',
                       {'program': STRING, 'claimed': {'type': ['string', 'number', 'boolean']}, 'question_id': {'type': 'string'},
@@ -377,13 +378,25 @@ TOOLS = {
     'check_answer_key': (check_answer_key, 'verify_answer for a whole answer key, one question after the other: a table and totals.',
                          {'program': STRING, 'key': {'type': 'object', 'description': 'question name -> answer or option number'}},
                          ['program', 'key']),
-    'lint_flk': (lint_flk, 'Only look for faults of writing in a .flk program; nothing is computed.', {'program': STRING}, ['program']),
+    'lint_quod': (lint_quod, 'Check a .quod program for writing faults and warnings without printing answers.', {'program': STRING}, ['program']),
     'cross_check_translations': (cross_check_translations, 'Run two translations of one question, written independently: '
                                  'AGREE, DISAGREE or CANNOT COMPARE, and apart from it an interpretation label. Give `question` '
                                  '(the original wording) to get possible mismatches flagged for each. The recommended guard against a misread question.',
                                  {'program_a': STRING, 'program_b': STRING, 'question_id': {'type': 'string'}, 'question': {'type': 'string'}},
                                  ['program_a', 'program_b']),
 }
+
+
+# Old clients can still import the functions or discover and call them via MCP.
+check_flk = check_quod
+restate_flk = restate_quod
+flk_language_help = quod_language_help
+lint_flk = lint_quod
+
+for alias, target in [('check_flk', 'check_quod'), ('restate_flk', 'restate_quod'),
+                      ('flk_language_help', 'quod_language_help'), ('lint_flk', 'lint_quod')]:
+    fn, description, schema, required = TOOLS[target]
+    TOOLS[alias] = (fn, f'Deprecated alias of {target}. {description}', schema, required)
 
 
 def handle(method, params):

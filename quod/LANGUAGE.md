@@ -1,8 +1,12 @@
 # The Quod language
 
+Use `quod_language_help` for syntax, `restate_quod` to read the program back, `lint_quod` for warnings and `check_quod` to run it.
+
 Quod states a mathematics question precisely; the engine computes the answer and says how strong the evidence is. An AI writes the program, and the engine is the referee.
 
 ## A question
+
+Save new programs as `.quod`. Existing `.flk` files work with the same commands.
 
 ```
 question 15
@@ -49,7 +53,9 @@ where an irrational root has more equations than unknowns. `certified` in the re
 
 ## Long runs
 
-`run.py --checkpoint FILE.flk` saves long searches to `FILE.flk.*.ckpt`; `run.py --resume FILE.flk` continues
+`QUOD_CPPCHECK` and `QUOD_CKPT_INTERVAL` accept the same settings as `FLK_CPPCHECK` and `FLK_CKPT_INTERVAL`. The `QUOD_` name takes precedence. If either C++ setting is `required`, replay remains mandatory. Use `--checkpoint` or `--resume` to enable saving or resuming.
+
+`run.py --checkpoint FILE.quod` saves long searches to `FILE.quod.*.ckpt`; `run.py --resume FILE.quod` continues
 from them, with the full time limit again, so a question that timed out goes on where it stopped. A checkpoint
 of another program text or engine version, or a damaged one, is refused. The files are local state and are
 trusted like the engine's own files: do not resume one that somebody else gave you.
@@ -370,7 +376,7 @@ The weakest step decides the level. An answer is never upgraded.
 
 ## Reading results
 
-`run.py --read FILE.flk` prints each result for a reader instead of as JSON: the answer, then whether it is proved (`Proved exactly`, `Proved by checking every case`, `Proved to 3 decimal places`, `Numerically tested, not proved`), `Independently confirmed` when the final check confirmed it, or what happened instead (`No unique answer`, `No solution`, `Could not establish an answer`, `Calculation interrupted`). An enclosure is shown with only the decimal places its proved radius guarantees. The view rewords the JSON result and adds no evidence; the JSON lines are unchanged.
+`run.py --read FILE.quod` prints each result for a reader instead of as JSON: the answer, then whether it is proved (`Proved exactly`, `Proved by checking every case`, `Proved to 3 decimal places`, `Numerically tested, not proved`), `Independently confirmed` when the final check confirmed it, or what happened instead (`No unique answer`, `No solution`, `Could not establish an answer`, `Calculation interrupted`). An enclosure is shown with only the decimal places its proved radius guarantees. The view rewords the JSON result and adds no evidence; the JSON lines are unchanged.
 
 ## Rules for translators
 

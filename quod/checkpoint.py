@@ -1,6 +1,6 @@
 """Save long searches to disk and continue them: `run.py --checkpoint` writes, `run.py --resume` continues.
 
-One file per question beside the program, FILE.flk.<question>.ckpt, written atomically. It is refused (and the
+One file per question beside the program, FILE.quod.<question>.ckpt, written atomically. It is refused (and the
 question computed afresh) unless it was written for the same program text, question and engine, and its content
 matches its own checksum. A search is known by everything that decides its course, so a different search never
 takes it up. The file holds what is left to examine and what was found; it is local state, trusted as far as the
@@ -17,14 +17,18 @@ from fractions import Fraction
 from .interval import I
 
 def _interval(text):
-    """FLK_CKPT_INTERVAL: seconds between saves, 0.1 to 3600; 2 if unset or not a number (tests use a short one)."""
+    """QUOD_CKPT_INTERVAL: seconds between saves, 0.1 to 3600; 2 if unset or not a number (tests use a short one)."""
     try:
         return min(3600.0, max(0.1, float(text)))
     except (TypeError, ValueError):
         return 2.0
 
 
-INTERVAL = _interval(os.environ.get('FLK_CKPT_INTERVAL'))   # seconds between saves
+def _setting(name):
+    return os.environ.get('QUOD_' + name, os.environ.get('FLK_' + name))
+
+
+INTERVAL = _interval(_setting('CKPT_INTERVAL'))   # seconds between saves
 store = None     # of the question that is running
 
 
@@ -34,7 +38,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def engine_files():
     """Every engine source, nested folders included, as paths relative to quod/ (review of c991dec: a change in
     quod/exactcore/ did not invalidate saved searches)."""
-    found = glob.glob(os.path.join(HERE, '**', '*.py'), recursive=True) + glob.glob(os.path.join(HERE, '**', '*.flk'), recursive=True)
+    found = (p for suffix in ('*.py', '*.quod', '*.flk')
+             for p in glob.glob(os.path.join(HERE, '**', suffix), recursive=True))
     return sorted(os.path.relpath(p, HERE) for p in found if '__pycache__' not in p)
 
 
@@ -122,10 +127,10 @@ class Store:
 
 
 def begin(qid):
-    """Called for each question; FLK_CHECKPOINT names the program file, FLK_RESUME asks to continue."""
+    """Called for each question; QUOD_CHECKPOINT names the program file, QUOD_RESUME asks to continue."""
     global store
-    program = os.environ.get('FLK_CHECKPOINT')
-    store = Store(program, qid, bool(os.environ.get('FLK_RESUME'))) if program else None
+    program = _setting('CHECKPOINT')
+    store = Store(program, qid, bool(_setting('RESUME'))) if program else None
 
 
 def end(res):

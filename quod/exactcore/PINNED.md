@@ -2,7 +2,7 @@
 
 The operators behind `countroots`, `unitcircle`, `realroots`, `complexroots`, `mahler`, `cyclotomic`, `series` and the
 other exact polynomial tools. Every result carries a certificate that `check.py` replays with its own arithmetic;
-`checker_cpp/check.cpp` is a second, independent replay in C++ (GMP), used with `FLK_CPPCHECK=1`.
+`checker_cpp/check.cpp` is a second, independent replay in C++ (GMP), used with `QUOD_CPPCHECK=1`.
 
 These files are pinned: `tests/run_tests.py exactops` fails if any of them differs from the checksums below. A change to
 the core must update its checksum here in the same commit, so that every change to it is a deliberate one.

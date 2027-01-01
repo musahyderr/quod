@@ -3,10 +3,10 @@
 Read this instead of the code. Written 25 Dec 2026 from headers, function names and a few key functions, **not** a full read.
 `?` / "unsure" = not verified. If code and this file disagree, the code wins; fix this file.
 
-Quod answers maths questions written as `.flk` programs, and says how strong the evidence is. A translator (human or AI, outside the engine) writes the `.flk`; a wrong reading is its main risk.
+Quod answers maths questions written as `.quod` programs, and says how strong the evidence is. A translator (human or AI, outside the engine) writes the `.quod`; a wrong reading is its main risk.
 
 ## Pipeline: question to verdict
-1. `run.py FILE.flk [IDS]` (`--text Q.md`, `--lint`, `--restate`): IDLE priority, one JSON line per question, with `restated` (what the parsed program asks, `tools/explain.restate`) and `label`; exit 2 if a question is badly written.
+1. `run.py FILE.quod [IDS]` (`--text Q.md`, `--lint`, `--restate`): IDLE priority, one JSON line per question, with `restated` (what the parsed program asks, `tools/explain.restate`) and `label`; exit 2 if a question is badly written.
 2. `quod/program.py` `parse_program` (with `quod/parse.py`, expression to tuple AST): blocks of `var / given / find / answer / pick / options / expect / check / derived / readings`.
 3. `quod/isolate.py` `run_file` -> `quod/pool.py`: worker process, hard time and memory limits, fresh copy of the engine per question.
 4. `program.run_readings` -> `run_single` -> `compute`: adds `quod/stdlib.flk`, builds `Ev` (`evaluate.py`), exact mode first, interval mode on `Inexact`.
@@ -44,7 +44,7 @@ This is my judgement from headers and call sites; the code declares no formal tr
 | `polys.py` | adapter from engine to exact-core operators | TRUSTED |
 | `exactcore/` solvers (`real circle cplx salem cyclo graeffe krawczyk core ball series/`) | root counting/isolation, Mahler, series | UNTRUSTED where a certificate is replayed by `check.py`; `series/` replay: unsure |
 | `exactcore/check.py`, `adapter.py` | independent certificate replay, release gate | TRUSTED |
-| `exactcore/checker_cpp/`, `cppcheck.py` | optional 2nd check (`FLK_CPPCHECK=1`, default off) | only refuses |
+| `exactcore/checker_cpp/`, `cppcheck.py` | optional 2nd check (`QUOD_CPPCHECK=1`, default off) | only refuses |
 | `guard.py` | re-check answer against givens as written | only refuses/downgrades |
 | `final_check.py` | own evaluator (rationals + Arb; Arb integrator for finite integrals, Taylor series for derivatives, validated Taylor steps for values of an ODE solution, FLINT for inverses, linear systems and polynomial roots) re-checks answers and refutations; shares only `parse.py`, `variant` and the text of `stdlib.flk` | only refuses/downgrades; TRUSTED for what it confirms |
 | `isolate.py`, `pool.py` | process boundary and limits | unsure (affects which answers appear, not their maths) |
@@ -93,5 +93,5 @@ python -I -B tests/check.py map              # which tests cover which engine fi
 - Interval soundness rests on libm being within 4 ulps (AX-LIBM).
 - Speed: the tree-walking evaluator is the bottleneck; big files `evaluate.py`, `solve.py`.
 - Time limits can change results (TIMEOUT/INCONCLUSIVE on a slow or busy machine).
-- The translation from question to `.flk` is unverified by the engine; `--text`, `check` and `expect` only partly guard it.
+- The translation from question to `.quod` is unverified by the engine; `--text`, `check` and `expect` only partly guard it.
 - The C++ second check is off by default, and unavailable off Windows/WSL.

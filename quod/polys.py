@@ -194,7 +194,7 @@ def between(ev, lo, hi, width=None):
 
 
 def second_check(r):
-    """With FLK_CPPCHECK=1, a certificate the Python checker accepted is replayed by the C++ checker too (cppcheck.py)."""
+    """With QUOD_CPPCHECK=1, a certificate the Python checker accepted is replayed by the C++ checker too (cppcheck.py)."""
     from . import cppcheck
     if r['level'] in ('EXACT', 'BOUNDED') and r.get('certificate') and cppcheck.enabled():
         why = cppcheck.second(r['certificate'])

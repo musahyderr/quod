@@ -104,12 +104,12 @@ pip install -e ".[recheck]"   # optional: SymPy, for extra independent checks
 Other ways to install:
 
 - Without cloning: `pip install "quod[recheck] @ git+https://github.com/musahyderr/quod"`
-- Without installing: `pip install -r requirements.txt`, then `python -I -B run.py FILE.flk`
+- Without installing: `pip install -r requirements.txt`, then `python -I -B run.py FILE.quod`
 
 Run the example:
 
 ```bash
-quod --read examples/first.flk
+quod --read examples/first.quod
 ```
 
 ## A first example
@@ -125,7 +125,7 @@ end
 ```
 
 ```
-$ quod --read examples/first.flk
+$ quod --read examples/first.quod
 
 1  -1 < x < 2
     Proved exactly
@@ -192,16 +192,22 @@ end
 
 ## Command line
 
+Save new programs as `.quod`. Existing `.flk` files work with the same commands.
+
 ```bash
-quod program.flk              # one JSON line per question
-quod --read program.flk       # a reader's view: the answer and how it was proved
-quod --lint program.flk       # writing faults and how to fix them; computes nothing
-quod --restate program.flk    # what the program asks, in plain words
+quod program.quod             # one JSON line per question
+quod --read program.quod      # a reader's view: the answer and how it was proved
+quod --lint program.quod      # writing faults and warnings
+quod --restate program.quod   # what the program asks, in plain words
 ```
 
 ## Using Quod with an AI assistant
 
 `quod-mcp` (or `python -I -B mcp_server.py`) is a [Model Context Protocol](https://modelcontextprotocol.io) server.
+Use `quod_language_help` for syntax, `restate_quod` to read the program back, `lint_quod` for warnings and `check_quod` to run it.
+
+Deprecated aliases still work. `check_flk`, `restate_flk`, `flk_language_help` and `lint_flk` correspond to `check_quod`, `restate_quod`, `quod_language_help` and `lint_quod`, respectively.
+
 Through it an assistant can:
 
 - translate a question and have Quod read it back;
@@ -230,7 +236,7 @@ Through it an assistant can:
 |---|---|
 | `quod/final_check.py` | Recomputes answers with code that shares nothing with the solver |
 | `quod/setcheck.py` | Solves solution sets again with SymPy and compares them piece by piece |
-| `quod/exactcore/check.py`, `checker_cpp/check.cpp` | Replay the certificate of every exact polynomial result in Python and, with `FLK_CPPCHECK=1`, in C++ with GMP |
+| `quod/exactcore/check.py`, `checker_cpp/check.cpp` | Replay the certificate of every exact polynomial result in Python and, with `QUOD_CPPCHECK=1`, in C++ with GMP |
 | `kernel/k1/` | K1, the independent checker for claim certificates. Its source is pinned by SHA-256 |
 
 More detail: [Architecture](docs/ARCHITECTURE.md).

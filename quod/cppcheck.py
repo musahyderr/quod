@@ -1,6 +1,6 @@
 """Optional second check of exact-core certificates by the independent C++/GMP checker (vendored checker_cpp/check.cpp).
 
-Runs only after the Python checker has accepted a certificate, and only when FLK_CPPCHECK=1 (default off: on Windows
+Runs only after the Python checker has accepted a certificate, and only when QUOD_CPPCHECK=1 (default off: on Windows
 the overhead is one WSL start of about 2.5 s for every question that calls the exact core).  The checker is built once,
 with g++ and GMP (libgmp-dev): on Windows inside WSL (Ubuntu-24.04), on Linux and macOS natively. It goes into
 .cache/cppcheck/, named by the SHA-256 of its source, and is kept running as one process per worker that replays one
@@ -11,7 +11,7 @@ second(cert) returns None when the answer may stand, or the reason for a refusal
 - UNSUPPORTED (a kind other than squarefree, real_count, unit_circle, real_isolation, real_enclosure): the Python verdict
   stands, with the note "C++: unsupported kind".
 - No WSL, no distro, no g++ or a failed build: the Python verdict stands, with a note that the check was skipped.
-- FLK_CPPCHECK=required: as 1, but UNSUPPORTED or skipped refuses the answer instead.
+- QUOD_CPPCHECK=required: as 1, but UNSUPPORTED or skipped refuses the answer instead.
 Notes are collected in NOTES (cleared per question by program.run_single).
 """
 import hashlib
@@ -44,13 +44,19 @@ while IFS= read -r l; do
 done'''
 
 
+def _mode():
+    old = os.environ.get('FLK_CPPCHECK', DEFAULT)
+    # An explicit replay requirement must survive a prefix migration.
+    return old if old == 'required' else os.environ.get('QUOD_CPPCHECK', old)
+
+
 def enabled():
-    return os.environ.get('FLK_CPPCHECK', DEFAULT) in ('1', 'required')
+    return _mode() in ('1', 'required')
 
 
 def required():
-    """FLK_CPPCHECK=required: a skipped or unsupported replay refuses the answer instead of passing it on."""
-    return os.environ.get('FLK_CPPCHECK', DEFAULT) == 'required'
+    """QUOD_CPPCHECK=required: a skipped or unsupported replay refuses the answer instead of passing it on."""
+    return _mode() == 'required'
 
 
 def wsl_path(p):

@@ -2,6 +2,8 @@
 
 You translate exam-style mathematics questions into Quod. Your translation is checked against another translator's, which you never see. A question counts only when both translations give the same answer.
 
+Save new programs as `.quod`. Existing `.flk` files work with the same commands. Use `quod_language_help` for syntax, `restate_quod` to read the program back, `lint_quod` for warnings and `check_quod` to run it.
+
 ## You may read
 - `docs/LANGUAGE.md`: the language.
 - `docs/CONVENTIONS.md`: the standard readings of exam questions. Read it before translating.
@@ -21,7 +23,7 @@ Do not search the web for the questions.
 1. Restate each question as definitions, unknowns, conditions and what is asked. Never compute the answer yourself, and never put a value you worked out by hand into the program. Let the engine solve.
    - **A constant that you derive by hand all the same** must be declared and proved in the program: `derived c := 2^3 because cbrt(c) = 2`. The condition must come from the question and must fail for other values
      (`because c^2 = 9 and c > 0`, not only `c^2 = 9`). If it is missing, cannot be proved or allows other values, the answer is only TESTED. For integer searches use the range guidance below.
-   - A number that stands neither in the question nor in a `derived` line also makes the answer TESTED: `python -I -B run.py --lint --text QUESTIONS.md FILE.flk` lists them.
+   - A number that stands neither in the question nor in a `derived` line also makes the answer TESTED: `python -I -B run.py --lint --text QUESTIONS.md FILE.quod` lists them.
 2. Use library words where they exist. Give quantities meaningful names. Keep it short through vocabulary, not through cryptic names.
 3. Settle unclear phrases in this order:
    - Use the question's explicit wording first. Where `docs/CONVENTIONS.md` supplies a reading, cite it in a note such as `note reading: C7, larger portion = larger area`.
@@ -50,8 +52,8 @@ Do not search the web for the questions.
      When real-root aggregates omit non-real roots, Quod refuses unless the question includes exactly `note reading: real roots only`.
      The dedicated real counts keep their answer and display “Real roots only. This polynomial also has non-real roots.” without that note.
    - `check ...` with the original condition whenever you solved a restated form of it.
-5. Before you finish, read your program back with `python -I -B tools/explain.py FILE.flk` and compare it with the question, line by line: every condition present, none added, the right thing asked.
-6. Look for faults of writing with `python -I -B run.py --lint FILE.flk` and repair every line it prints. Every question needs exactly one `answer` or `pick` line, also when it has a `find`:
+5. Before you finish, read your program back with `python -I -B tools/explain.py FILE.quod` and compare it with the question, line by line: every condition present, none added, the right thing asked.
+6. Look for faults of writing with `python -I -B run.py --lint FILE.quod` and correct each writing fault. Review each warning against the question. Every question needs exactly one `answer` or `pick` line, also when it has a `find`:
 
 ```
 question 4
@@ -62,7 +64,7 @@ integer
 end
 ```
 
-   Then run your file with `python -I -B run.py FILE.flk` (one process, nothing in parallel).
+   Then run your file with `python -I -B run.py FILE.quod` (one process, nothing in parallel).
 7. If a question errors or is INCONCLUSIVE, you may fix your *translation*: syntax, a missing condition, a misread phrase. Never change it to reach a particular option. If you cannot express a question, leave it with `note cannot express: <why>`, and `answer 0` for integer questions or `pick false` for multiple choice.
 8. Do not modify anything outside your own output file.
 

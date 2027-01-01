@@ -1,19 +1,20 @@
 """Run a Quod program and print one JSON result per question.
 
-Usage: quod FILE.flk [QUESTION_ID ...]   (or: python -I -B run.py FILE.flk ...)
+Existing .flk programs use the same commands.
+Usage: quod FILE.quod [QUESTION_ID ...]   (or: python -I -B run.py FILE.quod ...)
        add --read for a reader's view (answer, whether it is proved, or what happened) instead of JSON lines
-       python -I -B run.py --text QUESTIONS.md FILE.flk
+       python -I -B run.py --text QUESTIONS.md FILE.quod
                                                     also compare the numbers with the question: an answer that rests on a
                                                     number from neither the question nor a `derived` line is TESTED
-       python -I -B run.py --plan [--trace-plan] FILE.flk
+       python -I -B run.py --plan [--trace-plan] FILE.quod
                                                     first try exact reductions of heavy finite sums and permutation
                                                     counts; each is replayed exactly before it is used (quod/plan.py)
-       python -I -B run.py --strategies FILE.flk    transform sums and integrals by proved steps first (PHASE4.md)
-       python -I -B run.py --restate FILE.flk       first say on the error stream what each question asks, as the
+       python -I -B run.py --strategies FILE.quod    transform sums and integrals by proved steps first (PHASE4.md)
+       python -I -B run.py --restate FILE.quod       first say on the error stream what each question asks, as the
                                                     program reads it (always in the output as `restated`)
-       python -I -B run.py --lint FILE.flk          check writing and root-count scope without printing answers
-       python -I -B run.py --checkpoint FILE.flk    save long searches to FILE.flk.*.ckpt while they run
-       python -I -B run.py --resume FILE.flk        continue from those files (and keep saving); a question that
+       python -I -B run.py --lint FILE.quod          check writing and root-count scope without printing answers
+       python -I -B run.py --checkpoint FILE.quod    save long searches to FILE.quod.*.ckpt while they run
+       python -I -B run.py --resume FILE.quod        continue from those files (and keep saving); a question that
                                                     ran out of time goes on where it stopped, with the full time again
 A question that cannot give an answer as written (no answer line, a broken line ...) is named on the
 error stream first, and the exit code is 2. The other questions still run.
@@ -204,7 +205,7 @@ def main(argv):
     resume = '--resume' in argv
     keep = resume or '--checkpoint' in argv
     argv = [a for a in argv if a not in ('--resume', '--checkpoint')]
-    for name in ('FLK_CHECKPOINT', 'FLK_RESUME'):
+    for name in ('QUOD_CHECKPOINT', 'QUOD_RESUME', 'FLK_CHECKPOINT', 'FLK_RESUME'):
         os.environ.pop(name, None)  # only the flags turn this on
     text = None
     if '--text' in argv:
@@ -228,8 +229,9 @@ def main(argv):
         for qid, lines in restated.items():
             print('\n'.join(['Question %s asks:' % qid] + ['  ' + x for x in lines]).encode('ascii', 'replace').decode(), file=sys.stderr, flush=True)
     if keep:  # read by the question process (quod/checkpoint.py)
-        os.environ['FLK_CHECKPOINT'] = os.path.abspath(argv[0])
-        os.environ['FLK_RESUME'] = '1' if resume else ''
+        for prefix in ('QUOD_', 'FLK_'):
+            os.environ[prefix + 'CHECKPOINT'] = os.path.abspath(argv[0])
+            os.environ[prefix + 'RESUME'] = '1' if resume else ''
     by_hand = numbers_by_hand(argv[0], text, set(argv[1:]), lint) if text else {}
     if not lint:
         for r in run_file(argv[0], set(argv[1:])):

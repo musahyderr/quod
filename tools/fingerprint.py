@@ -30,7 +30,7 @@ class Engine:
                 if name not in ('pool.py', 'isolate.py'):  # they run every question: all of them counts
                     self.cut(name, tree, '')
                 rest.append(name + ast.dump(tree))
-            elif name.endswith('.flk'):
+            elif name.endswith(('.quod', '.flk')):
                 rest.append(name + open(path, encoding='utf-8').read())
         self.rest = digest(*rest)
 

@@ -48,8 +48,9 @@ def main():
     assert r['protocolVersion'] == '2025-06-18' and 'tools' in r['capabilities'] and r['serverInfo']['name'] == 'quod', r
     send({'jsonrpc': '2.0', 'method': 'notifications/initialized'})  # no reply may follow
     assert ask('ping')['result'] == {}
-    assert [t['name'] for t in ask('tools/list')['result']['tools']] == ['check_flk', 'restate_flk', 'flk_language_help',
-                                                                 'verify_answer', 'check_answer_key', 'lint_flk', 'cross_check_translations']
+    assert [t['name'] for t in ask('tools/list')['result']['tools']] == [
+        'check_quod', 'restate_quod', 'quod_language_help', 'verify_answer', 'check_answer_key',
+        'lint_quod', 'cross_check_translations', 'check_flk', 'restate_flk', 'flk_language_help', 'lint_flk']
 
     src = program('tests/smoke.flk', 's1', 's2', 's5', 's12') + program('bench/soundness.flk', 'p1')
     err, text = call('check_flk', program=src)

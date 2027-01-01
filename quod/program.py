@@ -1,4 +1,4 @@
-"""Quod question programs (.flk v1): parse blocks, run them, match the answer."""
+"""Quod question programs (.quod and .flk): parse blocks, run them, match the answer."""
 import inspect
 import math
 import re
@@ -576,7 +576,7 @@ def conventions_of(q):
 
 
 def run_question(q, shared=None):
-    """Run a question; with FLK_CPPCHECK=1 the notes of the C++ second check are attached as 'cpp'."""
+    """Run a question; with QUOD_CPPCHECK=1 the notes of the C++ second check are attached as 'cpp'."""
     from . import cppcheck
     cppcheck.NOTES.clear()
     checkpoint.begin(q.qid)

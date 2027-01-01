@@ -17,7 +17,7 @@ This is a code reading and a small set of hostile inputs, not an audit of the en
 | 9 | The worker is a limit on time and memory, not a sandbox: it has the user's rights (files, network, processes). A fault in the engine that runs code would have all of them | Medium for hosting | open. Fix: run a hosted server as a user with no rights, or in a container without network | |
 | 10 | Isolation and limits were Windows only (job objects, `ctypes.windll`) | Medium for hosting | fixed: `quod/sandbox.py` (Linux: data segment limit and process group; macOS: process group, no memory limit) | isolation suite |
 | 11 | `replay.py` can still be slow within the limits (Sturm chain of a degree near 2000; 200,000 cases of 20,000-bit numbers) | Low | open. Fix: lower the limits or give the replay a clock | |
-| 12 | With `FLK_CPPCHECK=1`, processes start in WSL, outside the job's memory limit | Low | open. Fix: start the C++ checker inside the same limits | |
+| 12 | With `QUOD_CPPCHECK=1`, processes start in WSL, outside the job's memory limit | Low | open. Fix: start the C++ checker inside the same limits | |
 
 ## Found sound
 

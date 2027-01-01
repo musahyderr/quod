@@ -1,6 +1,6 @@
 """Translation agreement check (ensemble of independent translations).
 
-Usage: python -I -B tools/agree.py PAPER.a.flk PAPER.b.flk [PAPER.c.flk ...] [ids]
+Usage: python -I -B tools/agree.py PAPER.a.quod PAPER.b.quod [PAPER.c.quod ...] [ids]
 
 Each file is an independent translation of the same paper (different translator, model, or
 paraphrase of the question). A question is ACCEPTED only when every translation that produced
@@ -19,8 +19,8 @@ from quod.program import parse_program, warnings_of
 
 
 def main(argv):
-    files = [a for a in argv if a.endswith('.flk')]
-    ids = [a for a in argv if not a.endswith('.flk')]
+    files = [a for a in argv if a.endswith(('.quod', '.flk'))]
+    ids = [a for a in argv if not a.endswith(('.quod', '.flk'))]
     progs = []
     for f in files:
         shared, qs = parse_program(open(f, encoding='utf-8').read())

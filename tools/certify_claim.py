@@ -47,7 +47,7 @@ def flk(node):
 
 
 def program(c):
-    """(the .flk text, the answer that the claim predicts). The claim has already passed replay.witness's parsing."""
+    """(the .quod text, the answer that the claim predicts). The claim has already passed replay.witness's parsing."""
     kind, var = c['claim'], c.get('var', 'x')
     for name in [var, *c.get('ranges', {})]:
         if not str(name).isidentifier():
@@ -99,7 +99,7 @@ def certify(claim, out):
     proof = replay.witness(claim)  # first: it rejects anything that is not one of the allowed forms
     text, expected = program(claim)
     with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, 'claim.flk')
+        path = os.path.join(tmp, 'claim.quod')
         open(path, 'w', encoding='utf-8').write('question claim\n%s\nend\n' % text)
         row = list(isolate.run_file(path))[0]
     why = not_confirmed(row, expected)

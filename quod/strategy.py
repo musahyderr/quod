@@ -6,7 +6,7 @@ and leave the question to the engine as it is. To add a strategy, write a genera
 and list it in PROPOSERS. `hints` (tests/strategy.hints.json, or FILE.hints.json) are proposals from the
 translator: {question id: [[rule, "param", ...], ...]}.
 
-    python -I -B run.py --strategies FILE.flk
+    python -I -B run.py --strategies FILE.quod
 """
 import copy
 import json

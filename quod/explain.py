@@ -2,8 +2,8 @@
 (a person or a different AI) can compare it with the question. No answer is computed or shown.
 
 Usage:
-  python -I -B tools/explain.py FILE.flk [ids]
-  python -I -B tools/explain.py --compare QUESTIONS.md FILE.flk [OUT.html]
+  python -I -B tools/explain.py FILE.quod [ids]
+  python -I -B tools/explain.py --compare QUESTIONS.md FILE.quod [OUT.html]
       writes one page with the question text on the left and the program in English on the right
       (default OUT: reports/compare/<FILE>.html). QUESTIONS may also be data/clean/<PAPER>.jsonl;
       only its question text and options are read, never its keys.

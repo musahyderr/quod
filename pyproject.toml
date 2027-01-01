@@ -45,4 +45,4 @@ namespaces = true
 include = ["quod*", "kernel.k1"]
 
 [tool.setuptools.package-data]
-quod = ["*.flk", "LANGUAGE.md", "exactcore/*.md", "exactcore/checker_cpp/*"]
+quod = ["*.quod", "*.flk", "LANGUAGE.md", "exactcore/*.md", "exactcore/checker_cpp/*"]
