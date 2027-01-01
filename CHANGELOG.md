@@ -3,6 +3,37 @@
 Quod continues a private development line whose language versions are listed here. Detailed notes for each
 version are in [`docs/releases/`](docs/releases/).
 
+## 1.3.0
+K1 checks many more kinds of answers, and an outside audit of K1 found 41 problems, all now closed. Quod is
+still **beta**.
+
+What changes for you:
+- **The mark now says what it promises:** `checked by K1 — only the maths of the code as written`. K1 checks
+  the .flk program; it does not check that the program is the right reading of the English question. A
+  `note reading:` line is shown after the mark word for word. Quod never guesses a reading.
+- **More answers are re-checked by K1:** 46 new kinds, among them integrals (with parameters and cuts), linear
+  systems, determinants of finite matrices, list folds, floor cells, trigonometric peaks, extrema with absolute
+  values, means, telescoping and factorial series, root order and multiplicity, vectors and disks.
+- **Language change: a list position must be in range.** `xs[-1]` and other negative positions are now an
+  error instead of counting from the end. This was never documented, and no test, example or bench question
+  used it.
+- **Fixes from the K1 audit:**
+  - K1 no longer marks an answer from a program with a slip, a broken line or a convention such as "natural
+    numbers" (read as C1).
+  - The displayed witness must match the point K1 proved.
+  - **A wrong proof label is fixed (ledger 50).** Inside `=` and `!=`, 1.2.0 ignored the real domain of a square
+    root: `sqrt(x) != 1` over x in -2..0 counted 3 (true 1) and was labelled EXHAUSTIVE. Seven such questions
+    are now answered correctly. K1 had refused all of them, so none carried the K1 mark.
+- **Inside:** large engine files were split and repeated code merged, with identical behaviour.
+
+Soundness bench (545 traps, strict scorer): 308 right, 237 refused, 0 wrong on GitHub (Windows, Linux and macOS).
+No answer on the bench or in the 918 regression questions changed from right to wrong.
+
+How this release was made: ChatGPT (Codex) wrote the patches (47 to 92, hardening H0 to H6, the mark wording) as
+an outside reviewer, test first. A second ChatGPT session wrote failing tests and reviewed every K1 change. Each
+patch was reproduced as failing tests on the old code, applied, and re-tested before it was merged. The K1 source
+changed only after independent review of each change; its new hash was approved before release.
+
 ## 1.2.0
 The independent checker K1 now re-checks many proved answers itself. **No answer and no proof label changed**
 (ledger unchanged). Quod is still **beta**.

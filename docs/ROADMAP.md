@@ -13,15 +13,19 @@ Ship small versions often; a blind test after each.
 - **Quod 1.1.0** (public): fixes for every wrong proof label found by the outside reviews so far (patches 06 to 31).
 - **Quod 1.1.1** (public): fixes from the first fresh review of 1.1.0: complex vectors, complex rank, and the integer promise in the AI interface (patches 32 to 34).
 - **Quod 1.2.0** (public): K1 re-checks certificates for the code as written (patches 35 to 46).
+- **Quod 1.3.0** (public): 46 more kinds of K1 checks (patches 47 to 92), every K1 audit finding closed, the mark
+  limited to the maths of the code as written, engine cleanup.
 
 ## Next
-1. **K1 re-checks every proved answer (started in 1.2):** grow the independent checker so a proved answer does not need
+1. **Translation checking (planned 1.4):** measure how often an AI translates a question into the wrong program,
+   then check for those mistakes.
+2. **K1 re-checks every proved answer (started in 1.2):** grow the independent checker so a proved answer does not need
    trust in the engine.
-2. Functions as values (moved from language v1.3).
-3. **Three-way test** (suggested by the outside review): on unseen questions, an AI alone, an AI with SymPy and an
+3. Functions as values (moved from language v1.3).
+4. **Three-way test** (suggested by the outside review): on unseen questions, an AI alone, an AI with SymPy and an
    AI with Quod check answer keys; count wrong answers caught, false alarms and refusals. This decides whether
    Quod is useful to anyone but its author.
-4. Smaller items: the T2 refusals Q36 (least term over all n) and Q45 (no complex solution); `p^2 = 0` reduced to
+5. Smaller items: the T2 refusals Q36 (least term over all n) and Q45 (no complex solution); `p^2 = 0` reduced to
    `p = 0` (T1 Q47).
 
 ## Later: certified searches

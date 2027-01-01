@@ -49,6 +49,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Q111–Q412 (near equality) | negative powers of integer primes introduced floating coefficients into exact claims | fixed in 1.1.0 (patch 30): keep rational powers exact and refute near misses only with disjoint enclosures |
 | Q110–Q612 (integer extrema) | a later find or attainment check reused the last integer case and its narrowed bounds | fixed in 1.1.0 (patch 31): isolate each find and restore each candidate group before testing attainment |
 | Q4006 | rank on complex matrices could raise TypeError | fixed in 1.1.1 (patch 33). Exact Gaussian rational rank and clean refusal for complex enclosures |
+| Square root inside = or != | `sqrt(x) != 1` over x in -2..0 counted 3 (true 1) | fixed in 1.3.0 |
 
 ## Other issues
 
@@ -59,3 +60,4 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 - macOS: since v1.0.3 a watchdog checks worker memory every 20 ms, so a fast allocation can overshoot the limit
   briefly. Windows (job object) and Linux (`prlimit`) limits are enforced by the system.
 - Quod is not isolated enough to run as a public online service.
+- The reader (`--read`) can crash while rounding a very large enclosure such as `1e+30 (+/- 1.1e+21)` (tests/fartails.flk ft7). The answer and its label are correct; only the reader display fails.
