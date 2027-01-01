@@ -1454,11 +1454,7 @@ class Solver:
         if not strict:
             return
         names = [v.name for v in self.reals]
-        near = {n: x + I(-1e-9, 1e-9) * max(1.0, abs(x.mid)) if isinstance(x, I) else x for n, x in env.items()}
-        for n in names:
-            box = (around or {}).get(n)
-            if isinstance(box, I) and isinstance(near.get(n), I) and box.width < 1e-3 * max(1.0, abs(box.mid)):
-                near[n] = near[n].hull(box)
+        near = _neighbourhood(names, env, around)
         ev = self.ev()
         for g in strict:
             try:
@@ -1474,11 +1470,7 @@ class Solver:
         found for this example is 3.0000011, where x + 3 = 6.0000011 passes as 6), so it is looked at whole."""
         from . import attain
         names = [v.name for v in self.reals]
-        near = {n: x + I(-1e-9, 1e-9) * max(1.0, abs(x.mid)) if isinstance(x, I) else x for n, x in env.items()}
-        for n in names:
-            box = (around or {}).get(n)
-            if isinstance(box, I) and isinstance(near.get(n), I) and box.width < 1e-3 * max(1.0, abs(box.mid)):
-                near[n] = near[n].hull(box)
+        near = _neighbourhood(names, env, around)
         for g in self.givens:
             for e in g[2] if g[0] == 'cmp' else []:
                 try:
@@ -2572,6 +2564,16 @@ def _writes_complex(e, ev, bound=frozenset(), seen=frozenset()):
         elif f in ev.defs and f not in seen and _writes_complex(ev.defs[f][1], ev, bound | set(ev.defs[f][0]), seen | {f}):
             return True
     return any(_writes_complex(x, ev, bound, seen) for x in e[1:])
+
+
+def _neighbourhood(names, env, around):
+    """Enclose the point and any sufficiently narrow surrounding cluster."""
+    near = {n: x + I(-1e-9, 1e-9) * max(1.0, abs(x.mid)) if isinstance(x, I) else x for n, x in env.items()}
+    for n in names:
+        box = (around or {}).get(n)
+        if isinstance(box, I) and isinstance(near.get(n), I) and box.width < 1e-3 * max(1.0, abs(box.mid)):
+            near[n] = near[n].hull(box)
+    return near
 
 
 def _near(g, ev, pt):
