@@ -4,23 +4,68 @@
 
 **Maths answers with their level of proof shown.**
 
-An experimental mathematics engine for checking the answers of AI systems, and your own.
-
-**Beta.** Outside reviews found answers marked as proved that were wrong. All found so far are fixed (the last in 1.1.1). Read [Known issues](docs/KNOWN_ISSUES.md) before relying on any result.
+An experimental engine for checking mathematical answers, from AI systems or from people.
 
 [![Licence: AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
 ![Status: beta](https://img.shields.io/badge/status-beta-orange.svg)
 
+[Quick start](#quick-start) · [How to read an answer](#how-to-read-an-answer) · [The language](#the-language) ·
+[AI assistants](#using-quod-with-an-ai-assistant) · [Results](#results) · [Limits](#limits) · [Docs](#documentation)
+
 </div>
+
+> [!WARNING]
+> **Beta.** Outside reviews have found answers labelled as proved that were wrong. Every one found so far is fixed
+> (the latest in 1.3.0) and listed in the [soundness ledger](docs/SOUNDNESS_LEDGER.md). Read
+> [Known issues](docs/KNOWN_ISSUES.md) before relying on any result.
 
 ---
 
-Language models are very good at mathematics, and sometimes confidently wrong. Quod is the referee. A question is
-written as a short program; Quod computes the answer and says how it got it: proved, checked numerically
-only (TESTED), or refused. Quod aims never to give a wrong proved answer, but it does not meet that aim yet: see
-[Known issues](docs/KNOWN_ISSUES.md).
+## What Quod is
+
+Language models are strong at mathematics and are sometimes confidently wrong. Quod acts as a referee:
+
+1. A question is written as a short program in Quod's language (`.flk`).
+2. Quod computes the answer.
+3. Quod states **how sure it is**: proved, checked numerically only, or refused.
+
+Quod aims never to give a wrong proved answer. When it cannot prove something, it says so instead of guessing.
+
+| | Language model alone | Computer algebra system | **Quod** |
+|---|---|---|---|
+| Finds answers | yes | yes | yes |
+| Says how sure it is | no | rarely | **every answer carries a level of proof** |
+| When unsure | answers anyway | often answers anyway | **refuses** |
+| Excluded points and domains | easy to miss | easy to miss | checked automatically |
+| Inconsistent data | computes anyway | computes anyway | answers **No solution** |
+| Reads the question back | no | no | **restates the program in plain words** |
+
+## Quick start
+
+**Requirements:** Python 3.12 or later. [python-flint](https://pypi.org/project/python-flint/) is installed
+automatically.
+
+```bash
+git clone https://github.com/musahyderr/quod.git
+cd quod
+pip install -e .              # installs the `quod` and `quod-mcp` commands
+pip install -e ".[recheck]"   # optional: SymPy, for extra independent checks
+```
+
+Other ways to install:
+
+- Without cloning: `pip install "quod[recheck] @ git+https://github.com/musahyderr/quod"`
+- Without installing: `pip install -r requirements.txt`, then `python -I -B run.py FILE.flk`
+
+Run the example:
+
+```bash
+quod --read examples/first.flk
+```
+
+## A first example
 
 ```
 question 2
@@ -51,86 +96,35 @@ $ quod --read examples/first.flk
     Proved
 ```
 
-Question 2 is a classic trap: cancel the factor and you get x = 1, but there the fraction has no value. Question 4
-gives data that cannot all be true; Quod answers *No solution* instead of a number.
+Question 2 is a classic trap. Cancelling the factor gives x = 1, but the fraction has no value there. Question 4
+gives data that cannot all be true, so Quod answers *No solution* instead of a number.
 
-## Why Quod
+## How to read an answer
 
-| | A language model alone | A computer algebra system | **Quod** |
-|---|---|---|---|
-| Finds answers | yes | yes | yes |
-| Proves them | no | rarely says | **every answer carries its level of proof** (beta: some labels are wrong) |
-| When unsure | answers anyway | often answers anyway | **aims to refuse** |
-| Excluded points, domains | easy to miss | easy to miss | checked automatically |
-| Inconsistent data | computes anyway | computes anyway | **No solution** |
-| Reads the question back | no | no | **restates the program in plain words** |
+### Level of proof
 
-## Results
-
-The blind tests use this protocol: the answer key's SHA-256 was committed before any translation was run, and frozen scores are
-never changed. Details and every number: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) and
-[`docs/COMPARISON.md`](docs/COMPARISON.md).
-
-| Test | Result |
-|---|---|
-| 545 adversarial traps, strict scorer, v1.1.0 (637538b, laptop run) | 307 key matches, 238 refusals including 68 errors, 0 scored wrong. All 206 refusal keys received no answer. The matches split into 34 EXACT, 25 EXHAUSTIVE, 126 BOUNDED, 110 TESTED and 12 by elimination. Of the 126 BOUNDED, 14 rely on an integer promise. That leaves 171 direct proof labels without a recorded promise. A key match does not validate a proof. |
-| Same traps, earlier runs | v1.0.4 (strict re-score): 310 matches, 0 wrong. The strict and/or rule of 1.1.0 changed eight trap keys (er11 to er15, er49, er56, t7); four of them now require a refusal (no minimum, or a filter hiding a missing value). Older scores: `--legacy-booleans`. Trap m6 (TESTED) is near the 40-second limit and matches only on faster machines; GitHub usually scores 308. Trap p20 uses an undeclared x despite its numeric key and counts as a refusal throughout. |
-| Blind tests v3 to v6 and the break test (360 questions) | 0 scored wrong (246 right, the rest refused), under the original scorer, not re-scored here |
-| Translator tests T1 and T2 (120 questions, an AI translating) | 115 right, 2 wrong, 3 refused |
-| Hard answer-key check K2 (20 hidden mistakes) | AI alone 18; AI + SymPy **20**; AI + Quod **20**, with a proof level for each verdict; both tools also found 2 errors in the setter's own key |
-
-**What the tests do not show:** Quod was not more accurate than an AI using SymPy; it was slower; and it refuses
-some questions that have an answer. Its aim is certainty, not score; see [Known issues](docs/KNOWN_ISSUES.md) for where it falls short. See [What Quod cannot do](#what-quod-cannot-do).
-
-## Evidence levels
-
-Every answer says how it was obtained. A level is only ever lowered by later checks, never raised.
+Every answer states how it was obtained. Later checks can only lower a level, never raise it.
 
 | Level | Meaning |
 |---|---|
-| **EXACT** | Exact arithmetic or algebra: `2/3`, `1 - 2*sqrt(2)`, `x = 2 or x = 3` |
+| **EXACT** | Exact arithmetic or algebra, for example `2/3`, `1 - 2*sqrt(2)`, `x = 2 or x = 3` |
 | **EXHAUSTIVE** | Every case was checked |
-| **BOUNDED** | The true value lies inside the printed error bar, by interval arithmetic with outward rounding |
-| **TESTED** | Checked numerically, not proved: do not rely on it alone |
-| *refused* | Quod could not prove an answer. **A refusal is never a wrong answer.** |
+| **BOUNDED** | The true value is inside the printed error bar (interval arithmetic with outward rounding) |
+| **TESTED** | Checked numerically, **not proved**. Do not rely on it alone |
+| *refused* | Quod could not prove an answer. **A refusal is never a wrong answer** |
 
-Where it can, an independent second computation (different code, sometimes a different library) solves the question
-again; the answer is then marked **independently confirmed**.
+### Extra confirmations
 
-## Install
+- **Independently confirmed:** a second computation, with different code and sometimes a different library, solved
+  the question again and agreed.
+- **checked by K1 — only the maths of the code as written:** K1, a small checker written separately from the
+  engine, replayed the certificate of the answer and accepted it. This covers the maths of the program only, not
+  whether the program is the right reading of the English question. If the program states its reading in a
+  `note reading:` line, that reading is shown next to the mark, word for word. Quod never guesses a reading.
 
-Quod needs Python 3.12 or later and [python-flint](https://pypi.org/project/python-flint/).
+## The language
 
-```bash
-git clone https://github.com/musahyderr/quod.git
-cd quod
-pip install -e .            # the `quod` and `quod-mcp` commands
-pip install -e ".[recheck]" # optional: SymPy, for the independent re-check of solution sets
-```
-
-Or, without cloning: `pip install "quod[recheck] @ git+https://github.com/musahyderr/quod"`.
-Without installing: `pip install -r requirements.txt`, then `python -I -B run.py FILE.flk`.
-
-## Use
-
-```bash
-quod examples/first.flk            # one JSON line per question
-quod --read examples/first.flk     # a reader's view: the answer and how it was proved
-quod --lint program.flk            # faults of writing, with how to fix them; computes nothing
-quod --restate program.flk         # what the program asks, in plain words
-```
-
-### With an AI assistant (MCP)
-
-`quod-mcp` (or `python -I -B mcp_server.py`) is a [Model Context Protocol](https://modelcontextprotocol.io) server.
-An assistant can translate a question, have Quod read it back and check it, verify a claimed answer, compare two
-independent translations, or check a whole answer key.
-
-```json
-{ "mcpServers": { "quod": { "command": "quod-mcp" } } }
-```
-
-## The language in one minute
+A program lists what is defined, what is unknown, what is given and what to find:
 
 ```
 question 1
@@ -142,78 +136,129 @@ answer m
 end
 ```
 
-- [`docs/LANGUAGE.md`](docs/LANGUAGE.md): the language and the rules for translators
-- [`docs/EXAMPLES.md`](docs/EXAMPLES.md): 22 worked examples, each run by the tests
-- [`docs/VOCABULARY.md`](docs/VOCABULARY.md): every name a program may use
-- [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md): standard readings of exam questions
+| Guide | Contents |
+|---|---|
+| [Language](docs/LANGUAGE.md) | The language and the rules for translators |
+| [Examples](docs/EXAMPLES.md) | 22 worked examples, each run by the tests |
+| [Vocabulary](docs/VOCABULARY.md) | Every name a program may use |
+| [Conventions](docs/CONVENTIONS.md) | Standard readings of exam questions |
+
+## Command line
+
+```bash
+quod program.flk              # one JSON line per question
+quod --read program.flk       # a reader's view: the answer and how it was proved
+quod --lint program.flk       # writing faults and how to fix them; computes nothing
+quod --restate program.flk    # what the program asks, in plain words
+```
+
+## Using Quod with an AI assistant
+
+`quod-mcp` (or `python -I -B mcp_server.py`) is a [Model Context Protocol](https://modelcontextprotocol.io) server.
+Through it an assistant can:
+
+- translate a question and have Quod read it back;
+- check a program and verify a claimed answer;
+- compare two independent translations of the same question;
+- check a whole answer key.
+
+```json
+{ "mcpServers": { "quod": { "command": "quod-mcp" } } }
+```
 
 ## How it works
 
-1. **Parse and restate.** The program is parsed by Quod's own parser (nothing reaches Python `eval`) and read back
-   in plain words, so a reader can check that it asks the question.
-2. **Compute.** Exact arithmetic first. Where that is not possible, interval arithmetic with outward rounding:
-   every number carries a range that is guaranteed to contain the true value. Unknowns are searched by branch and
-   bound; integers are enumerated; polynomial roots are counted and isolated exactly with certificates.
-3. **Guard.** Excluded points, domains, consistency of the data, declared sanity bounds and alternative readings.
-4. **Re-check.** An independent final check recomputes the answer with other code. It can confirm, downgrade or
-   refuse, never upgrade.
+1. **Parse and restate.** Quod's own parser reads the program (nothing reaches Python `eval`) and restates it in
+   plain words, so a reader can check that it asks the intended question.
+2. **Compute.** Exact arithmetic first. Where that is impossible, interval arithmetic with outward rounding: every
+   number carries a range guaranteed to contain the true value. Unknowns are searched by branch and bound, integers
+   are enumerated, and polynomial roots are counted and isolated exactly, with certificates.
+3. **Guard.** Excluded points, domains, consistency of the data, sanity bounds and alternative readings are checked.
+4. **Re-check.** Independent checkers recompute the answer. They can confirm, lower or refuse, never raise.
 5. **Isolate.** Each question runs in its own process with hard time and memory limits.
-
-More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Every wrong answer ever found in the engine, and its fix:
-[`docs/SOUNDNESS_LEDGER.md`](docs/SOUNDNESS_LEDGER.md).
 
 ### Independent checkers
 
-- `quod/final_check.py`: recomputes answers with code that shares nothing with the solver.
-- `quod/setcheck.py`: solution sets solved again by SymPy and compared piece by piece.
-- `quod/exactcore/check.py` and `checker_cpp/check.cpp`: every exact polynomial result carries a certificate that is
-  replayed in Python and, with `FLK_CPPCHECK=1`, in C++ with GMP (`FLK_CPPCHECK=required` refuses an answer the
-  C++ checker could not replay).
-- `kernel/k1/` contains the independent checker for claim certificates (`tests/k1_tests.py`). Its source is pinned by SHA-256.
+| Checker | What it does |
+|---|---|
+| `quod/final_check.py` | Recomputes answers with code that shares nothing with the solver |
+| `quod/setcheck.py` | Solves solution sets again with SymPy and compares them piece by piece |
+| `quod/exactcore/check.py`, `checker_cpp/check.cpp` | Replay the certificate of every exact polynomial result in Python and, with `FLK_CPPCHECK=1`, in C++ with GMP |
+| `kernel/k1/` | K1, the independent checker for claim certificates. Its source is pinned by SHA-256 |
 
-The mark **“checked by K1 — only the maths of the code as written”** means K1 replayed and accepted the certificate for the .flk program.
-It does not establish whether that program expresses the English question correctly.
-A `note reading:` line appears beside the mark so you can compare the stated reading with the question.
+More detail: [Architecture](docs/ARCHITECTURE.md).
 
-## What Quod cannot do
+## Results
 
-- **Some proof labels are wrong in this beta.** An outside review found wrong answers marked EXACT, BOUNDED or
-  independently confirmed. They are listed in [Known issues](docs/KNOWN_ISSUES.md) and fixed one by one, each with a
-  test that failed first.
+All numbers and methods are in [Benchmarks](docs/BENCHMARKS.md) and [Comparison](docs/COMPARISON.md). In the blind
+tests the answer key's SHA-256 was published before any translation ran, and frozen scores are never changed.
+
+| Test | Result |
+|---|---|
+| Soundness bench: 545 adversarial traps, strict scorer (1.3.0, GitHub, Windows, Linux and macOS) | **308 right, 237 refused, 0 wrong** |
+| Blind tests v3 to v6 and the break test (360 questions, original scorer) | 246 right, the rest refused, 0 wrong |
+| Translator tests T1 and T2 (120 questions, an AI translating) | 115 right, 2 wrong, 3 refused |
+| Hard answer-key check K2 (20 hidden mistakes) | AI alone 18; AI + SymPy **20**; AI + Quod **20**, with a level of proof for each verdict |
+
+**What the results do not show:** Quod was not more accurate than an AI using SymPy, it was slower, and it refuses
+some questions that have an answer. A right answer on the bench does not by itself validate a proof. Its aim is
+certainty, not score.
+
+## Limits
+
+- **Some proof labels have been wrong in this beta.** Each one found is listed in
+  [Known issues](docs/KNOWN_ISSUES.md) and the [soundness ledger](docs/SOUNDNESS_LEDGER.md), and fixed with a test
+  that failed first.
 - **Translation is the weak point.** Quod proves the answer to the program it is given. A program that does not say
-  what the question asks gets a proved answer to the wrong question. The plain-words restatement, two independent
-  translations and the guards reduce this risk; they do not remove it.
+  what the question asks gets a proved answer to the wrong question. The restatement, two independent translations
+  and the guards reduce this risk; they do not remove it.
 - **Scope.** School and olympiad-style mathematics: algebra, calculus, inequalities, counting, probability,
   polynomials, sums and limits. No proofs in words, no geometry figures, little university mathematics.
-- **Some answerable questions are refused** (32 of 339 on the v1.1.0 trap run), for example claims "for every real x" over
-  the whole line, and some values that need extreme precision.
-- **Large counts are slow.** Quod is written in Python; a count over millions of cases can reach the time limit.
-- **Platforms:** the full test suite passes on Windows, Linux and macOS (GitHub runs it on all three). On macOS the memory
-  limit of question processes is a watchdog, so a fast allocation can overshoot it briefly (see Known issues).
+- **Some answerable questions are refused** (32 of 339 on the 1.1.0 trap run), for example claims over the whole
+  real line and values that need extreme precision.
+- **Large counts are slow.** Quod is written in Python, so a count over millions of cases can hit the time limit.
+- **macOS:** the memory limit of question processes is a watchdog, so a fast allocation can briefly overshoot it.
 
-## Repository
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [Known issues](docs/KNOWN_ISSUES.md) | What is wrong or limited right now |
+| [Soundness ledger](docs/SOUNDNESS_LEDGER.md) | Every wrong answer ever found in the engine, and its fix |
+| [Benchmarks](docs/BENCHMARKS.md) | Test sets, scoring rules and every score |
+| [Architecture](docs/ARCHITECTURE.md) | How the engine is built |
+| [Roadmap](docs/ROADMAP.md) | What comes next |
+| [Changelog](CHANGELOG.md) | What changed in each version |
+
+## Repository layout
 
 ```
-quod/            the engine (parser, evaluator, solver, guards, final check, exact core)
+quod/            the engine: parser, evaluator, solver, guards, final check, exact core
+kernel/k1/       the independent K1 checker
 run.py           the command line (`quod`)
 mcp_server.py    the MCP server (`quod-mcp`)
-tools/           restatement, translation agreement, vocabulary, certificate tools
-kernel/k1/       the independent K1 checker
-docs/            language, examples, benchmarks, architecture, soundness ledger
-tests/           the test suite (`python -I -B tests/check.py full`)
-bench/           blind benchmarks: questions, hashed keys, frozen outputs and scores
+tools/           restatement, translation agreement, vocabulary and certificate tools
 examples/        programs to start from
+docs/            language, examples, benchmarks, architecture, soundness ledger
+tests/           the test suite
+bench/           blind benchmarks: questions, hashed keys, frozen outputs and scores
 ```
 
 ## Testing
 
 ```bash
-python -I -B tests/check.py full                     # every suite and test question
-python -I -B bench/soundness.py bench/soundness.flk replies.jsonl  # all 545 replies required
-python -I -B bench/soundness.py bench/soundness.flk --rescore replies.jsonl
+python -I -B tests/check.py full                                   # every suite and test question
+python -I -B bench/soundness.py bench/soundness.flk replies.jsonl  # score 545 replies
 ```
 
-Every change must keep the soundness bench at 0 wrong. A fix comes with a test that failed first.
+Every change must keep the soundness bench at 0 wrong, and every fix comes with a test that failed first. GitHub
+runs the full suite on Windows, Linux and macOS.
+
+## Contributing and security
+
+- How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md)
+- How to report a security problem: [SECURITY.md](SECURITY.md)
+- A wrong answer labelled as proved is the most valuable report: please open an issue with the program.
 
 ## Licence
 
@@ -224,6 +269,6 @@ software, a commercial licence is available: musahyder7@gmail.com.
 
 **Musa Hyder**
 
-Quod was developed with the help of AI coding assistants. Its benchmark questions were written by ChatGPT, and
-K1 was written separately from the engine as an independent check. Every claim above rests on the tests in this
+Quod was developed with the help of AI coding assistants. Its benchmark questions were written by ChatGPT, and K1
+was written separately from the engine as an independent check. Every claim above rests on the tests in this
 repository, not on any assistant's word.
