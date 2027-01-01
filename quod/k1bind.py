@@ -16,6 +16,15 @@ def require(ok):
         raise Unsupported()
 
 
+def _answer_expr(q):
+    """Accept a direct answer or the single binding named by the answer."""
+    expr = q.answer
+    if q.lets:
+        require(len(q.lets) == 1 and expr == ('name', next(iter(q.lets))))
+        expr = q.lets[expr[1]]
+    return expr
+
+
 def token(x):
     return x.numerator if x.denominator == 1 else str(x)
 

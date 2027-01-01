@@ -2,7 +2,7 @@
 Keep different infinite sums separate even when their outer signs differ.
 """
 from fractions import Fraction as F
-from .k1bind import rational, require, token
+from .k1bind import _answer_expr, rational, require, token
 
 
 def query(q, shared):
@@ -12,10 +12,7 @@ def query(q, shared):
         blocked.update(shared.defs)
         blocked.update(shared.lets)
     require(blocked.isdisjoint({'suminf', 'series'}))
-    expr = q.answer
-    if q.lets:
-        require(len(q.lets) == 1 and expr == ('name', next(iter(q.lets))))
-        expr = q.lets[expr[1]]
+    expr = _answer_expr(q)
 
     def terms(e, k):
         if e == k:

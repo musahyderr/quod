@@ -1,6 +1,6 @@
 """Translate local derivatives. Branch selection and differentiation belong to K1."""
 from fractions import Fraction as F
-from .k1bind import rational, require, token
+from .k1bind import _answer_expr, rational, require, token
 
 CALLS = {'cases', 'floor', 'frac', 'mod', 'sgn', 'abs', 'deriv'}
 
@@ -13,10 +13,7 @@ def query(q, shared):
         require(blocked.isdisjoint(outer))
         blocked.update(outer)
     require(blocked.isdisjoint(CALLS))
-    expr = q.answer
-    if q.lets:
-        require(len(q.lets) == 1 and expr == ('name', next(iter(q.lets))))
-        expr = q.lets[expr[1]]
+    expr = _answer_expr(q)
 
     def local(e, x):
         if e == x:

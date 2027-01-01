@@ -1,7 +1,7 @@
 """Translate direct finite questions to K1 terms. No solver rows or enumerated lists."""
 from fractions import Fraction as F
 
-from .k1bind import require, token
+from .k1bind import _answer_expr, require, token
 from .parse import parse_expr
 
 SOURCES = {'divisors', 'permutations', 'subsets', 'tuples'}
@@ -83,10 +83,7 @@ def query(q, shared):
         result = fold('find_' + kind, generators, q.givens, body, [])
     else:
         require(not (q.vars or q.givens))
-        expr = q.answer
-        if q.lets:
-            require(len(q.lets) == 1 and expr == ('name', next(iter(q.lets))))
-            expr = q.lets[expr[1]]
+        expr = _answer_expr(q)
         result = term(expr, [])
     require(used)
     return ['finite', result]
