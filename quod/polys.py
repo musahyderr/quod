@@ -227,10 +227,16 @@ def run(ev, name, args, env):
     if r['level'] not in ('EXACT', 'BOUNDED'):
         raise Inconclusive('%s: %s' % (name, r['reason']))
     v = r['value']
+    if name in ('countroots', 'countroots_mult') and (not more or more == ['-inf', 'inf']):
+        from .root_scope import current
+        scope = current.get()
+        if scope is not None:
+            scope.inspect(c, dedicated=True)
     if name == 'unitcircle':
         return [ev.num(Fraction(n)) for n in v]
     if name == 'realroots':
-        return [root(ev, c, lo, hi, *more) for lo, hi in v]
+        from .root_scope import Roots
+        return Roots((root(ev, c, lo, hi, *more) for lo, hi in v), {tuple(c)})
     if name == 'maxrealroot':
         return root(ev, c, *v, *more)
     if name == 'complexroots':  # the parts enclose the root itself: the centre of its disc is not the root

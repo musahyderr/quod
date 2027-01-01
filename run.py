@@ -11,7 +11,7 @@ Usage: quod FILE.flk [QUESTION_ID ...]   (or: python -I -B run.py FILE.flk ...)
        python -I -B run.py --strategies FILE.flk    transform sums and integrals by proved steps first (PHASE4.md)
        python -I -B run.py --restate FILE.flk       first say on the error stream what each question asks, as the
                                                     program reads it (always in the output as `restated`)
-       python -I -B run.py --lint FILE.flk          only look for faults of writing, compute nothing
+       python -I -B run.py --lint FILE.flk          check writing and root-count scope without printing answers
        python -I -B run.py --checkpoint FILE.flk    save long searches to FILE.flk.*.ckpt while they run
        python -I -B run.py --resume FILE.flk        continue from those files (and keep saving); a question that
                                                     ran out of time goes on where it stopped, with the full time again
@@ -73,12 +73,13 @@ def lint_hint(message):
     return ''
 
 
-def lint_file(path, ids=None):
+def lint_file(path, ids=None, scope=False):
     """Print every fault of writing on the error stream; return how many questions have one. Unknown names and
     functions and wrong numbers of arguments are found here too, so a program that fails at once never runs."""
     from quod.program import mistakes, parse_program, slips_of, stdlib, variant
     shared, qs = parse_program(open(path, encoding='utf-8').read(), os.path.basename(path))
     n = 0
+    counts = set()
     for q in qs:
         if getattr(q, 'broken', None):
             found = [q.broken]
@@ -92,10 +93,26 @@ def lint_file(path, ids=None):
                         defs.update(part.defs)
                         lets.update(part.lets)
                 found += [w + (' in reading %s' % label if label else '') for w in mistakes(v, defs, lets) if w not in found]
+        if scope and not found and (not ids or q.qid in ids):
+            from quod.root_scope import NOTE
+            for label, line in q.lines:
+                if line == 'note ' + NOTE:
+                    print('question %s%s: %s' % (q.qid, ' reading ' + label if label else '', NOTE), file=sys.stderr)
+            if any('countroots' in line for _, line in q.lines + getattr(shared, 'raw', [])):
+                counts.add(q.qid)
         if found and (not ids or q.qid in ids):
             n += 1
             found = [f + ('; ' + lint_hint(f) if lint_hint(f) else '') for f in found]
             print(('PROGRAM ERROR question %s: %s' % (q.qid, ' | '.join(found))).encode('ascii', 'replace').decode(), file=sys.stderr, flush=True)
+    if counts:
+        # A polynomial can depend on a loop or helper. Check actual calls in the
+        # usual isolated worker, never evaluate expressions in the lint process.
+        from quod.isolate import run_file
+        from quod.root_scope import WARNING, UNKNOWN
+        for row in run_file(path, counts):
+            for message in row.get('warnings', ()):
+                if message in (WARNING, UNKNOWN):
+                    print('WARNING question %s: %s' % (row['q'], message), file=sys.stderr)
     return n
 
 
@@ -194,7 +211,7 @@ def main(argv):
     if not os.path.isfile(argv[0]):
         print('quod: no such file: %s' % argv[0], file=sys.stderr)
         return 2
-    faults = lint_file(argv[0], set(argv[1:]))
+    faults = lint_file(argv[0], set(argv[1:]), scope=lint)
     if lint:
         wide_ranges(argv[0], set(argv[1:]), text)
     restated = restatements(argv[0], set(argv[1:]))

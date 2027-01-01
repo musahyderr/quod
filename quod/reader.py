@@ -106,4 +106,7 @@ def lines(res):
         out.append('Independently confirmed')
     if claims and res.get('conventions'):
         out.append('Depends on convention %s' % ', '.join(res['conventions']))
+    if res.get('root_reading'):
+        out.append(res['root_reading'])
+    out.extend('WARNING: ' + w for w in res.get('warnings', ()))
     return out

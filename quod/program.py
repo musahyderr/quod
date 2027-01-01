@@ -10,7 +10,7 @@ from .interval import I, EmptyDomain
 from .evaluate import Ev, Inexact, Inconclusive, FlkError, Refuted, creal, QC, CI, LEVELS
 from .evaluate import is_real_exact as _rational
 from .solve import Solver, Var, Ode
-from . import certify, checkpoint
+from . import certify, checkpoint, root_scope
 from .symdiff import NotDifferentiable
 from . import guard, final_check, derived as hand
 
@@ -561,6 +561,8 @@ def run_question(q, shared=None):
     res = _run_question(q, shared)
     from .k1runner import attach
     attach(q, shared, res)
+    if res.get('k1_mark') and root_scope.NOTE in q.notes:
+        res.pop('root_reading', None)  # The mark already displays the note.
     checkpoint.end(res)
     if cppcheck.NOTES and cppcheck.enabled():
         res['cpp'] = sorted(set(cppcheck.NOTES))
@@ -584,7 +586,7 @@ def _run_question(q, shared=None):
         res['near_limit'] = True  # the same run can take twice as long on a warm laptop
     found = warnings_of(q)
     if found:
-        res['warnings'] = found
+        res.setdefault('warnings', []).extend(found)
     if res['status'] == 'ANSWERED' and conventions_of(q):
         res['conventions'] = conventions_of(q)
     return res
@@ -603,6 +605,11 @@ def run_readings(q, shared=None):
                              reading=label) for label, r in runs]}
     # the choice between readings rests on every run, so the weakest one decides the level
     flags = {r['level'] for _, r in runs}
+    warnings = list(dict.fromkeys(w for _, r in runs for w in r.get('warnings', ())))
+    if warnings:
+        res['warnings'] = warnings
+    if any(r.get('root_reading') for _, r in runs):
+        res['root_reading'] = root_scope.NOTE
     answered = [(label, r) for label, r in runs if r['status'] == 'ANSWERED']
     counts = {len(r.get('verdicts') or r.get('options') or []) for _, r in runs}
     if len(counts) == 1 and 0 not in counts:  # M04: the number of options, when every reading agrees on it
@@ -640,6 +647,10 @@ def weakest_check(runs):
 
 
 def run_single(q, shared=None, choices=None):
+    return root_scope.run(q, _single, shared, choices)
+
+
+def _single(q, shared, choices):
     """Run one reading, then apply the declared bounds and re-check the answer."""
     t0 = time.time()
     ctx = {'solver': None, 'givens': [], 'finds': [], 'env': {}}
@@ -824,6 +835,8 @@ def compute(q, shared, ctx):
             if ctx['finds']:
                 solver = new_search()
             env[name] = run_find(solver, kind, body, mk)
+            if q.givens and name in used and kind in ('count', 'solutions'):
+                env[name] = root_scope.solution_list(q, kind, env[name], mk)
             if kind in ('max', 'min', 'sup', 'inf') and solver.spot:
                 own = getattr(solver, 'spot_owner', solver)  # the smaller problem, when an unknown was removed
                 equals[name] = lambda c, spot=solver.spot, own=own: own.equals(spot, c)

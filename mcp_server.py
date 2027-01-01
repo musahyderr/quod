@@ -148,7 +148,7 @@ def check_flk(program, question_ids=None):
         q = {'q': r.get('q'), 'verdict': verdict(r), 'status': r.get('status'),
              'answer': r.get('answer') if claimed else None, 'option': r.get('option') if claimed else None,
              'level': r.get('level') if claimed else None, 'restated': r.get('restated', [])}
-        for k in ('confirmed', 'trust', 'final', 'detail', 'warnings', 'conventions', 'defects', 'k1_mark'):
+        for k in ('confirmed', 'trust', 'final', 'detail', 'warnings', 'conventions', 'defects', 'k1_mark', 'root_reading'):
             if r.get(k):
                 q[k] = r[k]
         if claimed and r.get('basis'):
@@ -215,7 +215,7 @@ def verify_answer(program, claimed, question_id=None, question=None):
            'restated': r.get('restated', []), 'note': 'The verdict is about the program: compare `restated` with the question.'}
     if r.get('k1_mark'):
         res['quod']['k1_mark'] = r['k1_mark']
-    for k in ('warnings', 'conventions', 'basis'):
+    for k in ('warnings', 'conventions', 'basis', 'root_reading'):
         if r.get(k):
             res[k] = r[k]
     if question:
@@ -258,10 +258,9 @@ def cross_check_translations(program_a, program_b, question_id=None, question=No
     sides = {}
     for name, r in (('a', a), ('b', b)):
         sides[name] = {'answer': quod_says(r), 'verdict': verdict(r), 'restated': r.get('restated', [])}
-        if r.get('basis'):
-            sides[name]['basis'] = r['basis']
-        if r.get('k1_mark'):
-            sides[name]['k1_mark'] = r['k1_mark']
+        for k in ('basis', 'k1_mark', 'warnings', 'root_reading'):
+            if r.get(k):
+                sides[name][k] = r[k]
         if question:
             sides[name]['possible_mismatches'] = mismatch_lines(question, r.get('restated', []))
     res = {}
@@ -318,10 +317,9 @@ def check_answer_key(program, key):
         r = found.get(q, {})
         verdict, reason = judge(r, claimed) if r else (UNKNOWN, 'no result for this question')
         entry = {'q': q, 'key': claimed, 'quod': quod_says(r), 'verdict': verdict, 'reason': reason}
-        if r.get('basis'):
-            entry['basis'] = r['basis']
-        if r.get('k1_mark'):
-            entry['k1_mark'] = r['k1_mark']
+        for k in ('basis', 'k1_mark', 'warnings', 'root_reading'):
+            if r.get(k):
+                entry[k] = r[k]
         table.append(entry)
     totals = {v: sum(x['verdict'] == v for x in table) for v in ('PROVED CORRECT', 'PROVED WRONG', UNKNOWN)}
     res = {'totals': totals, 'rows': table, 'note': 'Verdicts are about the program: check each translation with restate_flk.'}
@@ -341,7 +339,8 @@ def lint_flk(program):
 
 def flk_language_help():
     # quod/LANGUAGE.md is a copy of docs/LANGUAGE.md that is installed with the package (tests keep them equal)
-    text = open(os.path.join(ROOT, 'quod', 'LANGUAGE.md'), encoding='utf-8').read()
+    with open(os.path.join(ROOT, 'quod', 'LANGUAGE.md'), encoding='utf-8') as guide:
+        text = guide.read()
 
     def part(start, end):
         return text[text.index(start):text.index(end)]

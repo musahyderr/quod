@@ -1,0 +1,114 @@
+question empty
+answer sum(realroots(x^2+2x+5, x))
+end
+
+question product
+answer prod(realroots(x^3-1, x))
+end
+
+question none
+answer len(realroots(x^4+1, x))
+end
+
+question alias
+p(x) := x^2+2x+5
+r := realroots(p(x), x)
+answer sum(r)
+end
+
+question loop
+answer count(t for t in realroots(x^4+1,x))
+end
+
+question helper
+total(v) := sum(v)
+answer total(realroots(x^2+1,x))
+end
+
+question equivalent
+var x in R
+given 0=x^2+2x+5
+find S = solutions x
+answer sum(t for t in S)
+end
+
+question direct
+var x in R
+given x^2+1=0
+find n = count x
+answer n
+end
+
+question unrelated
+note reading: not real roots only
+answer sum(realroots(x^2+1, x))
+end
+
+question choices
+reading A: answer len(realroots(x^2+1,x))
+reading B: answer 1
+options 1 | 2
+end
+
+question stated
+note reading: real roots only
+answer sum(realroots(x^2+2x+5, x))
+end
+
+question two
+answer sum(realroots(x^2-5x+6,x))
+end
+
+question double
+answer len(realroots((x-2)^2,x))
+end
+
+question original
+answer len(realroots((x-2)^2*(x^2+1),x))
+end
+
+question unused
+r := realroots(x^4+1,x)
+answer cases(true,7,sum(r))
+end
+
+question raw
+answer realroots(x^2+1,x)
+end
+
+question complex
+answer powersums(x^2+2x+5,x,1)[0]
+end
+
+question subset
+answer countroots(x^2+1,x,0,10)
+end
+
+question caveat
+answer countroots(x^4+1,x)
+end
+
+question multiple
+answer countroots_mult((x-1)^2*(x^2+1),x)
+end
+
+question agree
+reading A: answer countroots(x^2+1,x)
+reading B: answer 0
+end
+
+question zero
+answer countroots((x-1)^2,x)
+end
+
+question local
+reading A: note reading: real roots only
+reading A: answer sum(realroots(x^2+1,x))
+reading B: answer sum(realroots(x^2+1,x))
+end
+
+question sharedanswer
+reading A: note reading: real roots only
+reading A: answer sum(realroots(x^2+1,x))
+reading B: answer 0
+end

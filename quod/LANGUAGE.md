@@ -89,6 +89,8 @@ Respect explicit domains and requests for distinct solutions or elements.
 For `p(x) := x^2 + 2x + 5` use `powersums(p(x), x, 1)[0]` for the sum and `sum(unitcircle(p(x), x))` for the count.
 The three counts inside, on and outside the unit circle include every root with its multiplicity.
 For known degree `d`, set `a := coeffs(p(x), x, d)` and use `(-1)^d*a[0]/a[d]` for the product.
+When real-root aggregates omit non-real roots, Quod refuses unless the question includes exactly `note reading: real roots only`.
+The dedicated real counts keep their answer and display “Real roots only. This polynomial also has non-real roots.” without that note.
 
 ## How the engine treats some forms
 
