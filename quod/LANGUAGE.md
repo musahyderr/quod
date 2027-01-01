@@ -258,7 +258,7 @@ end
 - Any statement can follow `reading X:`. Lines without a label are shared by every reading.
 - A reading's own definition, `answer` or `options` replaces the shared one, wherever it stands. A reading's `given` is added to the shared ones.
 - At least two labels are needed. For a single choice, write `note reading:`.
-- **Warnings.** A question without `reading` lines gets `warnings` in its result, and in the read-back and `agree.py`, when a note mentions another reading (or another convention, indexing or numbering), or when a `note reading:` says what a "quoted phrase" means without citing a convention. Citing C42 does not count, because it asks for both readings. A warning never changes the answer. It sees only notes, not comments, and not a reading that nobody wrote down.
+- **Warnings.** With no labelled alternatives, a `note reading:` citing C1, C5, C17, C29, C32, C42 triggers one warning per distinct code. If the question leaves that choice open, write `reading A:` and `reading B:`. C5 affects only the warning. Other notes can still warn about another reading or a quoted phrase interpreted without a convention. Warnings leave answers and labels unchanged.
 - Every reading runs as its own question, each with its own time limit.
 
 | Outcome | Result |

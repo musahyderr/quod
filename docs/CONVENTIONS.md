@@ -2,6 +2,8 @@
 
 **Use the question's explicit wording first.** Apply the conventions below where the wording leaves a choice. Cite the number in a note, for example `note reading: C7, larger portion = larger area`.
 
+A single `note reading:` citing any of C1, C5, C17, C29, C32, C42 gives one warning per distinct code. If the question leaves that choice open, write `reading A:` and `reading B:`. The warning leaves the answer and label unchanged.
+
 If a phrase is not covered here and two readings are possible, write both with `reading A:` and `reading B:`. Do not choose by looking at the options.
 
 ## Numbers and sets

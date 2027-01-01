@@ -25,6 +25,7 @@ Do not search the web for the questions.
 2. Use library words where they exist. Give quantities meaningful names. Keep it short through vocabulary, not through cryptic names.
 3. Settle unclear phrases in this order:
    - Use the question's explicit wording first. Where `docs/CONVENTIONS.md` supplies a reading, cite it in a note such as `note reading: C7, larger portion = larger area`.
+   - A single `note reading:` citing any of C1, C5, C17, C29, C32, C42 gives one warning per distinct code. If the question leaves that choice open, write `reading A:` and `reading B:`. The warning leaves the answer and label unchanged.
    - If two readings remain possible, write both with `reading A:` and `reading B:`. Do not pick the one that gives a nicer answer.
    - If you only had one sensible reading, write `note reading: ...`. If you noticed another reading, even one you think unlikely, say so in the note. Never leave it out to avoid a warning.
    - If the run or the read-back prints a WARNING about a note, go back to the question's words. If a careful student could read them differently, write both readings. If not, leave the note and the warning as they are, for the reviewer.

@@ -378,15 +378,29 @@ CITED_RE = re.compile(r"\bC(\d+)\b")
 BOTH_ALWAYS = {'42'}  # conventions that ask for both readings, so citing them settles nothing
 
 
-def warnings_of(q):
+def warnings_of(q, *, citations_only=False):
     """Notes that settle an unclear phrase in words only, where `reading A:/B:` would test it.
     It sees only what the translator wrote: a reading nobody noticed leaves no trace here."""
     if q.readings:
         return []
     out = []
+    seen = set()
     for note in q.notes:
+        codes = CITED_RE.findall(note)
+        if note.lstrip().startswith('reading:'):
+            # C5 concerns endpoints. It affects advice only, never the proof label or K1.
+            contested = [c for c in codes if c in CONTESTED or c == '5']
+            if contested:
+                for c in contested:
+                    if c not in seen:
+                        out.append('This reading uses a contested convention (C%s). If the question does not '
+                                   'settle it, write reading A: and reading B:.' % c)
+                        seen.add(c)
+                continue  # one specific warning replaces generic advice on this note
+        if citations_only:
+            continue
         chosen = note.startswith('reading')
-        cited = set(CITED_RE.findall(note)) - BOTH_ALWAYS
+        cited = set(codes) - BOTH_ALWAYS
         if ALTERNATIVE_RE.search(note) or chosen and CONTRAST_RE.search(note):
             why = 'this note mentions another reading'
         elif chosen and QUOTED_RE.search(note) and not cited:

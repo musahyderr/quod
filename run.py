@@ -76,7 +76,7 @@ def lint_hint(message):
 def lint_file(path, ids=None, scope=False):
     """Print every fault of writing on the error stream; return how many questions have one. Unknown names and
     functions and wrong numbers of arguments are found here too, so a program that fails at once never runs."""
-    from quod.program import mistakes, parse_program, slips_of, stdlib, variant
+    from quod.program import mistakes, parse_program, slips_of, stdlib, variant, warnings_of
     shared, qs = parse_program(open(path, encoding='utf-8').read(), os.path.basename(path))
     n = 0
     counts = set()
@@ -95,6 +95,8 @@ def lint_file(path, ids=None, scope=False):
                 found += [w + (' in reading %s' % label if label else '') for w in mistakes(v, defs, lets) if w not in found]
         if scope and not found and (not ids or q.qid in ids):
             from quod.root_scope import NOTE
+            for warning in warnings_of(q, citations_only=True):
+                print('WARNING question %s: %s' % (q.qid, warning), file=sys.stderr)
             from quod import integer_window
             for label in q.readings or [None]:
                 for warning in integer_window.warnings(variant(q, label) if label else q):
