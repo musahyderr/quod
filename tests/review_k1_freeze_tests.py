@@ -48,6 +48,6 @@ with tempfile.TemporaryDirectory() as tmp:
         if valid and ok:
             report = json.loads(p.stdout)
             ok = (report['eligible'] == 12 and report['rows'] == 15
-                  and report['checked'] == sum(r.get('k1_mark') == 'checked by K1' for r in rows))
+                  and report['checked'] == sum(r.get('k1_mark') == 'checked by K1 — only the maths of the code as written' for r in rows))
         expect(name + ' corpus', ok)
 sys.exit(int(bool(bad)))

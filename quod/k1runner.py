@@ -177,7 +177,7 @@ def attach(q, shared, row):
                 # Readers lack the source question. Keep a separate checked copy.
                 row['k1_witness'] = row['witness'].copy()
             row['k1_receipt'] = k1status.receipt(q, shared, row)
-            row['k1_mark'] = k1status.MARK
+            row['k1_mark'] = k1status.mark_for(q)
         row['k1_status'] = status
     except k1bind.Unsupported:
         row['k1_status'] = 'OPEN'

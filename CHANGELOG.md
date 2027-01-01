@@ -8,8 +8,8 @@ The independent checker K1 now re-checks many proved answers itself. **No answer
 (ledger unchanged). Quod is still **beta**.
 
 What changes for you:
-- **"checked by K1":** when K1 has replayed an answer's certificate from scratch and accepted it, the answer
-  carries `"k1_mark": "checked by K1"` (command line and AI interface). The mark is extra: an answer without it is
+- **Independent replay.** K1 checks the maths of the code as written. When it accepts a certificate,
+  the command line and AI interface include `k1_mark`. An answer without this mark is
   exactly as proved as in 1.1.1, because K1 does not yet cover every kind of question.
 - **What K1 covers so far:** exact polynomial and rational claims; finite counting questions; least and greatest
   values (min, max, inf, sup) of a rational function of one variable, or of two variables joined by one linear

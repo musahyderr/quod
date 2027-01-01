@@ -5,7 +5,20 @@ from pathlib import Path
 
 KERNEL = Path(__file__).resolve().parents[1] / 'kernel' / 'k1' / 'kernel.py'
 SHA256 = '8fabd542f8d77b07096ccf9c57a416d91d15f38c27079d145cc446c6685ab723'
-MARK = 'checked by K1'
+LEGACY_MARK = 'checked by K1'
+MARK = 'checked by K1 — only the maths of the code as written'
+RECEIPT_SEPARATOR = ' | sha256 '
+
+
+def mark_for(q):
+    """Copy only explicit reading notes, verbatim and in source order."""
+    readings = [note.lstrip() for note in q.notes if note.lstrip().startswith('reading:')]
+    return ' | '.join([MARK, *readings])
+
+
+def display_mark(row):
+    """Old rows have no copy of the note. Replay with the source to recover it."""
+    return MARK if row['k1_mark'] == LEGACY_MARK else row['k1_mark']
 
 
 def frozen(path=KERNEL):
@@ -21,8 +34,17 @@ def eligible(row):
 
 def marked(row):
     """Presentation only. The runner issues the mark after bound replay."""
-    return (eligible(row) and row.get('k1_status') == 'ACCEPT' and row.get('k1_mark') == MARK
-            and bool(row.get('k1') and row.get('k1_receipt'))
+    mark, saved = row.get('k1_mark'), row.get('k1_receipt')
+    if not isinstance(mark, str) or not isinstance(saved, str):
+        return False
+    if mark == LEGACY_MARK:
+        digest = saved
+    else:
+        text, _, digest = saved.rpartition(RECEIPT_SEPARATOR)
+        if text != mark or not (mark == MARK or mark.startswith(MARK + ' | reading:')):
+            return False
+    return (eligible(row) and row.get('k1_status') == 'ACCEPT' and bool(row.get('k1'))
+            and len(digest) == 64 and all(c in '0123456789abcdef' for c in digest)
             and ('witness' in row) == ('k1_witness' in row)
             and row.get('witness') == row.get('k1_witness'))
 
@@ -35,7 +57,14 @@ def receipt(q, shared, row):
     if 'witness' in row:
         fields += ('witness',)
     data = [SHA256, q.qid, getattr(shared, 'raw', []), q.lines, [row.get(k) for k in fields]]
-    return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    # Old receipts hash exactly the original fields. For a new receipt derive
+    # the wording from the question, never from a saved reading.
+    prefix = ''
+    if row.get('k1_mark') != LEGACY_MARK:
+        text = mark_for(q)
+        data.append(text)
+        prefix = text + RECEIPT_SEPARATOR
+    return prefix + hashlib.sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
 def source_ok(q, shared):
@@ -57,7 +86,7 @@ def coverage(shared, questions, rows):
             counts['eligible'] += 1
             counts['independent'] += row.get('confirmed') == 'independent'
             counts['exported'] += bool(row.get('k1'))
-            counts['checked'] += row.get('k1_mark') == MARK
+            counts['checked'] += marked(row)
             counts['open'] += row.get('k1_status') == 'OPEN'
             counts['rejected'] += row.get('k1_status') == 'REJECT'
     return counts

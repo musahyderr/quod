@@ -19,18 +19,24 @@ The kernel is frozen at SHA-256 `8fabd542f8d77b07096ccf9c57a416d91d15f38c27079d1
 
 ## Optional replay
 
-A direct answer can carry a separate “checked by K1” mark. The displayed label retains the evidence
-level and names K1 once. The raw confirmed and final fields still describe
+“checked by K1 — only the maths of the code as written” means K1 accepted the certificate for the .flk program.
+K1 does not check whether the program captures the intended meaning of the English question.
+The mark includes each explicit `reading:` note verbatim, in source order, without interpreting it.
+
+The displayed label retains the evidence level. The raw confirmed and final fields still describe
 final_check only. The trust summary accounts for either successful check. The trusted adapter re-reads the parsed
 source statements and derives a query and expected terminal result. For claims
 it binds the quantifier, closed rational box, polynomial comparison and all
 givens. An unsupported assumption, transformed answer or separate subclaim
-cannot earn the mark. This checks the formal question, not its translation from prose.
+cannot earn the mark.
 
 The runner executes an exact copy of the pinned bytes in a fresh isolated Python
 process (5 s replay timeout, 256 MiB requested through Quod's Job). Only a clean
 ACCEPT earns a mark. OPEN, REJECT, missing K1 and timeout leave the engine's
-answer and level intact. Archived receipts detect stale data, not forgery.
+answer and level intact. A new receipt includes the mark followed by ` | sha256 ` and the digest.
+The digest binds the displayed text and the source. Older digest-only receipts remain valid with their original
+mark. Replay with the source to include reading notes omitted from an old row. Receipts detect stale data
+and cannot authenticate an untrusted archive.
 
 A waiting MCP process prepares one unused checker and a fresh engine in
 advance. The checker loads the pinned code after its Job is assigned. It

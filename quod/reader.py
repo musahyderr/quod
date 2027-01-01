@@ -5,7 +5,7 @@ answer, and an enclosure is shown with only the decimal places its proved radius
 import re
 from decimal import Decimal, ROUND_HALF_EVEN
 
-from .k1status import MARK, marked
+from .k1status import display_mark, marked
 
 LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 BARS = re.compile(r'(-?[\d.e+-]+) \(\+/- ([\d.e+-]+)\)')
@@ -101,7 +101,7 @@ def lines(res):
             out.append('Numerically tested, not proved' if res.get('level') == 'TESTED' else 'Proved')
     claims = res.get('status') == 'ANSWERED' or bool(res.get('refuted'))
     if marked(res):
-        out.append(MARK)
+        out.append(display_mark(res))
     elif claims and res.get('confirmed') == 'independent' and res.get('level') != 'TESTED':
         out.append('Independently confirmed')
     if claims and res.get('conventions'):

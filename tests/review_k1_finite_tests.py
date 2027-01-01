@@ -36,7 +36,7 @@ for name, answer in expected.items():
     check(name + ' answer', r.get('answer') == answer)
     check(name + ' bound replay', r.get('k1_mark') == k1status.MARK
           and r.get('k1_status') == 'ACCEPT' and json.loads(r['k1']['query'])[0] == 'finite'
-          and label(r) == r['level'] + ' (checked by K1)')
+          and label(r) == r['level'] + ' (checked by K1 — only the maths of the code as written)')
 for name in sorted(excluded):
     check(name + ' no mark', not rows[name].get('k1_mark'))
 if bad:

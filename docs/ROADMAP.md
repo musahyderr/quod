@@ -12,7 +12,7 @@ Ship small versions often; a blind test after each.
 - **Quod 1.0.0 to 1.0.4** (public): Windows, Linux and macOS; beta label and first outside review fixes.
 - **Quod 1.1.0** (public): fixes for every wrong proof label found by the outside reviews so far (patches 06 to 31).
 - **Quod 1.1.1** (public): fixes from the first fresh review of 1.1.0: complex vectors, complex rank, and the integer promise in the AI interface (patches 32 to 34).
-- **Quod 1.2.0** (public): K1 re-checks many proved answers and marks them "checked by K1" (patches 35 to 46).
+- **Quod 1.2.0** (public): K1 re-checks certificates for the code as written (patches 35 to 46).
 
 ## Next
 1. **K1 re-checks every proved answer (started in 1.2):** grow the independent checker so a proved answer does not need

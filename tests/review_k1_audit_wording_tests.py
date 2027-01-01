@@ -1,4 +1,4 @@
-"""Optional policy tests for an unqualified mark on ambiguous wording."""
+"""Policy A scopes the mark to the code and preserves explicit reading notes."""
 from pathlib import Path
 import sys
 
@@ -18,8 +18,17 @@ def check(name, ok):
         bad.append(name)
 
 
-for name in ('B02', 'B04', 'B05', 'B09', 'B10', 'B11', 'B12'):
-    check(name + ' no unqualified mark on one interpretation', not rows[name].get('k1_mark'))
+mark = 'checked by K1 — only the maths of the code as written'
+check('B02 answered as before', rows['B02'].get('status') == 'ANSWERED'
+      and rows['B02'].get('answer') == '3' and rows['B02'].get('level') == 'EXHAUSTIVE')
+check('B02 naturals convention', 'C1' in rows['B02'].get('conventions', [])
+      and not rows['B02'].get('k1_mark'))
+for name, answer in dict(B04='9', B05='3', B09='3', B10='1', B11='9', B12='3').items():
+    reading = {'B09': 'reading: "between 1 and 3" includes both ends',
+               'B10': 'reading: "between 1 and 3" excludes both ends'}.get(name)
+    expected = mark + (' | ' + reading if reading else '')
+    check(name + ' code as written', k1status.marked(rows[name])
+          and rows[name]['answer'] == answer and rows[name].get('k1_mark') == expected)
 for name, flag in dict(B01='C1', B06='C42', B07='C29').items():
     check(name + ' convention detected', flag in rows[name].get('conventions', [])
           and not rows[name].get('k1_mark'))

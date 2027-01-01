@@ -103,7 +103,7 @@ def main():
         assert got['verdict'] == want and got['reason'], (prog, claimed, got)
     got = verify(s1, '2')
     assert got['quod'] == {'answer': '6508/3465', 'level': 'EXHAUSTIVE', 'confirmed': 'independent',
-                           'k1_mark': 'checked by K1'}, got
+                           'k1_mark': 'checked by K1 — only the maths of the code as written'}, got
     assert verify(s1 + third, '1/3', question_id='t')['verdict'] == 'PROVED CORRECT'
     err, text = call('verify_answer', program=s1 + third, claimed='1')
     assert err and 'question_id' in text, text

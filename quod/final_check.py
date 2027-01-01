@@ -18,7 +18,7 @@ import time
 from fractions import Fraction
 
 from .parse import parse_expr
-from .k1status import MARK, marked
+from .k1status import display_mark, marked
 
 try:
     import flint
@@ -1512,7 +1512,7 @@ def depends(res):
 
 def _label(res):
     if marked(res):
-        return '%s (%s)' % (res['level'], MARK)
+        return '%s (%s)' % (res['level'], display_mark(res))
     if res.get('confirmed') == 'independent':
         if res.get('level') == 'TESTED':  # a repeated sample is still a sample
             return 'TESTED (not proved; the sampled check was repeated independently)'

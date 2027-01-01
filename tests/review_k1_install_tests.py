@@ -44,11 +44,12 @@ with tempfile.TemporaryDirectory() as tmp:
     view = subprocess.check_output(cli + ['--read', str(path), 'fraction'], cwd=tmp).decode('utf8')
 check('complete replies', [r['q'] for r in rows] == ['fraction', 'cover', 'roots', 'untouched'])
 check('correct fraction', rows[0]['answer'] == '1/3' and rows[0]['level'] == 'EXACT')
-check('reader one confirmation', view.count('checked by K1') == 1 and 'Independently confirmed' not in view)
+check('reader one confirmation', view.count('checked by K1 — only the maths of the code as written') == 1
+      and view.count('checked by K1') == 1 and 'Independently confirmed' not in view)
 for row in rows[:3]:
     name = row['q']
-    check(name + ' mark', row.get('k1_mark') == 'checked by K1' and row.get('k1_status') == 'ACCEPT')
-    check(name + ' label', row['label'] == row['level'] + ' (checked by K1)')
+    check(name + ' mark', row.get('k1_mark') == 'checked by K1 — only the maths of the code as written' and row.get('k1_status') == 'ACCEPT')
+    check(name + ' label', row['label'] == row['level'] + ' (checked by K1 — only the maths of the code as written)')
     check(name + ' trust', row['trust'] == 'proved, independently confirmed')
     check(name + ' MCP', verdict(row) == 'PROVED (independently confirmed)')
 check('MCP reason', 'not independently confirmed' not in judge(rows[2], '2')[1])
