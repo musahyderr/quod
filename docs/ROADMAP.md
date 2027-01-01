@@ -15,10 +15,11 @@ Ship small versions often; a blind test after each.
 - **Quod 1.2.0** (public): K1 re-checks certificates for the code as written (patches 35 to 46).
 - **Quod 1.3.0** (public): 46 more kinds of K1 checks (patches 47 to 92), every K1 audit finding closed, the mark
   limited to the maths of the code as written, engine cleanup.
+- **Quod 1.4.0** (public): translation checking from blind pilots: root-domain guard, proved integer search windows,
+  contested-reading warnings, the `.quod` extension.
 
 ## Next
-1. **Translation checking (planned 1.4):** measure how often an AI translates a question into the wrong program,
-   then check for those mistakes.
+1. **Benchmark audit:** check the answer key of a public maths benchmark, with every verdict replayable.
 2. **K1 re-checks every proved answer (started in 1.2):** grow the independent checker so a proved answer does not need
    trust in the engine.
 3. Functions as values (moved from language v1.3).

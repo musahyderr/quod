@@ -3,6 +3,46 @@
 Quod continues a private development line whose language versions are listed here. Detailed notes for each
 version are in [`docs/releases/`](docs/releases/).
 
+## 1.4.0
+Translation checking: Quod now guards against the ways an AI was seen to translate a question into the wrong
+program. Quod is still **beta**.
+
+What changes for you:
+- **Sums, products and counts of polynomial roots.** The conventions now say that "the roots" of a polynomial
+  means all complex roots with multiplicity unless the question says real. A sum, product or count over the real
+  roots of a polynomial that also has non-real roots is refused unless the program states
+  `note reading: real roots only`. `countroots` keeps its answer with a warning.
+- **Proved search windows.** `bound n in L..U because not (G)` searches all integers through a finite window, after
+  Quod proves that G fails outside it on both sides. An unproved window is refused. A bare range described as
+  chosen or restated by hand now carries a warning.
+- **Contested conventions.** A single `note reading:` that cites a contested convention (C1, C5, C17, C29, C32 or
+  C42) now carries a warning suggesting two readings.
+- **New names.** Programs use the `.quod` extension and the MCP tools are `check_quod`, `restate_quod`,
+  `lint_quod` and `quod_language_help`. `.flk` files, the old tool names and `FLK_` settings keep working.
+- **Trade-off:** a question that really asks about real roots now needs the `real roots only` note, or it is
+  refused. A refusal is never a wrong answer.
+
+Evidence (blind translation pilots; a new ChatGPT chat translated fresh questions using only the public docs):
+
+| Pilot | Engine | Right | Proved wrong | Refused |
+|---|---|---|---|---|
+| 1 | 1.3.0 | 29 | 0 | 1 |
+| 2 | 1.3.0 | 25 | 1 | 4 |
+| 3 | 1.4 guards | 27 | 0 | 3 |
+| 4 | 1.4 guards | 30 | 0 | 0 |
+
+The one proved-wrong answer (pilot 2) came from following the old root convention; it is now refused. In pilot 3
+the translator chose a wrong search window twice; run without the new proof, the same programs gave proved wrong
+answers (-16 and 105), and with it they are refused. The answer keys were hashed before the runs of pilots 2 to 4,
+not pilot 1. 120 questions are too few to state an error rate.
+
+Soundness bench (545 traps, strict scorer): 308 right, 237 refused, 0 wrong on GitHub (Windows, Linux and macOS).
+No answer or proof label on the bench or the 918 regression questions changed.
+
+How this release was made: ChatGPT (Codex) wrote the patches as an outside reviewer, design first and test first.
+Each patch was reproduced as failing tests on the old code, applied, checked by deliberately breaking it, and
+re-tested before it was merged. K1 did not change.
+
 ## 1.3.0
 K1 checks many more kinds of answers, and an outside audit of K1 found 41 problems, all now closed. Quod is
 still **beta**.

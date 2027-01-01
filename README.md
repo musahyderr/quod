@@ -248,7 +248,8 @@ tests the answer key's SHA-256 was published before any translation ran, and fro
 
 | Test | Result |
 |---|---|
-| Soundness bench: 545 adversarial traps, strict scorer (1.3.0, GitHub, Windows, Linux and macOS) | **308 right, 237 refused, 0 wrong** |
+| Soundness bench: 545 adversarial traps, strict scorer (1.4.0, GitHub, Windows, Linux and macOS) | **308 right, 237 refused, 0 wrong** |
+| Blind translation pilots 1 to 4 (120 fresh questions, a new AI chat each time) | 111 right, 1 wrong (before the 1.4 guards), 8 refused. After the guards: 57 right, 0 wrong, 3 refused |
 | Blind tests v3 to v6 and the break test (360 questions, original scorer) | 246 right, the rest refused, 0 wrong |
 | Translator tests T1 and T2 (120 questions, an AI translating) | 115 right, 2 wrong, 3 refused |
 | Hard answer-key check K2 (20 hidden mistakes) | AI alone 18; AI + SymPy **20**; AI + Quod **20**, with a level of proof for each verdict |
