@@ -2,9 +2,9 @@
 
 # Quod
 
-**Maths answers with their level of proof shown.**
+**A programming language for mathematics, where every answer shows its level of proof.**
 
-An experimental engine for checking mathematical answers, from AI systems or from people.
+Write a maths question as a short program; Quod answers it and says whether the answer is proved, only checked numerically, or refused. Built for checking the answers of AI systems and people.
 
 [![Licence: AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)
