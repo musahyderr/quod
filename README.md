@@ -23,6 +23,34 @@ Write a maths question as a short program; Quod answers it and says whether the 
 
 ---
 
+## Why Quod, in plain words
+
+AI chatbots are good at maths, but sometimes they give a wrong answer with full confidence, and you cannot tell
+which answers to trust. **Quod tells you.** You write the question as a short program, and Quod gives the answer
+together with one of three labels:
+
+- **Proved**: the answer is guaranteed, by exact algebra, by checking every case, or by error bars that are
+  mathematically certain.
+- **Checked numerically only**: probably right, but not proved. Treat it with care.
+- **Refused**: Quod could not be sure, so it gives no answer instead of a guess.
+
+### Where a quick answer goes wrong
+
+| Question | The usual quick answer | Quod |
+|---|---|---|
+| Solve (x² − 1)/(x − 1) = 2 | x = 1, by cancelling the factor | **No real x**, proved: at x = 1 the fraction has no value |
+| 60% play a sport, 50% play music, 5% do both. What percentage do neither? | −5% | **No solution**, proved: the numbers cannot all be true |
+
+### Measured, not claimed
+
+| Test | Result |
+|---|---|
+| 545 trick questions written to catch the engine out | **0 wrong answers**: 308 right, 237 refused |
+| Find the mistakes in a hard answer key (50 questions, 20 hidden mistakes) | An AI alone caught 18, with 1 false alarm and 8 unsure. **The same AI with Quod caught all 20, with 0 false alarms.** |
+
+An AI using SymPy also caught all 20; Quod's difference is that every verdict states how sure it is. Full details
+are in [Results](#results) and [Comparison](docs/COMPARISON.md).
+
 ## What Quod is
 
 Language models are strong at mathematics and are sometimes confidently wrong. Quod acts as a referee:
