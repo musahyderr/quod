@@ -95,6 +95,11 @@ def lint_file(path, ids=None, scope=False):
                 found += [w + (' in reading %s' % label if label else '') for w in mistakes(v, defs, lets) if w not in found]
         if scope and not found and (not ids or q.qid in ids):
             from quod.root_scope import NOTE
+            from quod import integer_window
+            for label in q.readings or [None]:
+                for warning in integer_window.warnings(variant(q, label) if label else q):
+                    print('WARNING question %s%s: %s' % (q.qid, ' reading ' + label if label else '', warning),
+                          file=sys.stderr)
             for label, line in q.lines:
                 if line == 'note ' + NOTE:
                     print('question %s%s: %s' % (q.qid, ' reading ' + label if label else '', NOTE), file=sys.stderr)
@@ -147,12 +152,14 @@ def wide_ranges(path, ids, text_path=None):
         if ids and q.qid not in ids:
             continue
         for name, spec in q.vars:
+            if any(w and w[0] == name for w in q.windows):
+                continue
             spec = spec.strip()
             ends = NUMBER.findall(spec) if '..' in spec or spec[:1] in '[(' else []
             given = set(NUMBER.findall(texts.get(q.qid, '')))
             if any(float(n) >= WIDE and n not in given for n in ends):
                 print('FINITE RANGE question %s: %s in %s. The answer covers this range only. If the question means all integers or '
-                      'sets no bound, this program does not say so; if it does bound %s, prove the bound (derived).'
+                      'sets no bound, this program does not say so. For all integers, use bound %s in L..U because not (G).'
                       % (q.qid, name, spec, name), file=sys.stderr)
 
 

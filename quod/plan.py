@@ -178,6 +178,8 @@ def propose(q, selection):
 
 
 def attempt(q, shared):
+    if q.windows:
+        return None  # prove the full domain before considering a finite calculation
     if q.finds and q.answer and q.answer[0] == 'name':
         return None  # the positive-inequality planner is not ported to main (it needs its own review)
     if q.answer and q.answer[:2] == ('comp','count') and q.answer[4] is not None:

@@ -131,7 +131,7 @@ def approved(q, shared, answer):
         require(label is None)
         question_line(original, line)
     for attr in ('answer', 'finds', 'vars', 'givens', 'integer', 'options', 'pick', 'expects', 'checks',
-                 'defs', 'lets', 'odes', 'derived', 'defects'):
+                 'defs', 'lets', 'odes', 'derived', 'defects', 'windows'):
         require(getattr(original, attr) == getattr(q, attr))
     if q.integer:
         # Prove the exact integer without relying on the rounding promise.

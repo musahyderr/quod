@@ -19,6 +19,7 @@ end
 | `f(x) := e` | define a function |
 | `a := e` | name a value |
 | `var x, y in D` | unknowns; `D` is `R`, `[a, b]`, `(a, inf)` or an integer range `m..n`; mix domains with `var s in [0, 1], h in R` |
+| `bound n in L..U because not (G)` | all integers, using a finite search only after proving that G fails outside it |
 | `given c` | a condition on the unknowns; `and` splits it into separate conditions |
 | `derived c := e because COND` | a constant that you worked out by hand, with the condition from the question that proves it. Without a proof every answer of the question is TESTED |
 | `find v = value e` | the value of `e`, which must be the same at every solution |
@@ -277,6 +278,22 @@ The answer and its level do not change. A choice that leaves no trace in the pro
 
 `run.py --lint` also prints `FINITE RANGE` for an unknown's range with an end of 50 or more that the question (`--text`) does not give.
 
+
+### Integer search ranges
+
+Use `var n in L..U` when the question gives that finite domain. For all integers, prefer
+`bound n in -200..200 because not (n^2 <= 200)` in place of `var n`.
+Keep `given n^2 <= 200`, then `find m = max n` and `answer m` on separate lines.
+
+The endpoints must be ordered integer literals. The condition must match a required `given` or one of its
+`and` parts as written. An alternative under `or` is insufficient. Quod checks both tails using exact
+polynomial signs for one integer unknown. If it cannot prove the exclusion it returns INCONCLUSIVE.
+The search keeps its evidence level. K1 does not replay the exclusion.
+
+For a bare finite range, `note range chosen by hand: n` or `note range restated by hand: n` gives
+“Search range chosen by hand and not checked.” A general `note restated by hand` gives
+“The search covers only the stated integer range.” A note cannot establish completeness.
+
 ### Sanity bounds
 
 `expect probability`, `expect integer`, `expect positive`, `expect negative`, `expect nonnegative`, `expect nonzero`, `expect in [a, b]`, `expect in (a, b)`, `expect in m..n`.
@@ -363,7 +380,7 @@ The weakest step decides the level. An answer is never upgraded.
 4. State every reading you chose with `note reading:`. Standard readings are in `docs/CONVENTIONS.md`. If the phrase stays unclear, write both readings.
 5. Prefer conditions (`given`) over hand-solving. The engine solves, checks and reports unique, none or many.
 6. A question is answered only if independent translations agree (`tools/agree.py`).
-7. A `note restated by hand` states the whole reduction: the conditions it keeps, what it computes, and why a finite search range is enough. A reviewer must be able to check it without reading the program.
+7. A `note restated by hand` explains the reduction and the conditions it keeps. A note cannot prove an integer search complete. Use `bound` for a proposed search window.
 8. Check that the data is consistent, and state the check as a `given`: overlapping groups at most 100%, probabilities from 0 to 1, the triangle inequality, two points on a circle at most a diameter apart. A `given` holds also in a question without `var`: a false one makes the answer `No solution`, never a number (`given sport + music - both_ <= 100`).
 9. Never turn a refusal into an answer by rearranging by hand. Multiplying out a fraction, squaring both sides or cancelling a factor can add, lose or move solutions. If the literal form is refused, keep the refusal, or state in the `note restated by hand` why each step keeps exactly the same solutions.
 

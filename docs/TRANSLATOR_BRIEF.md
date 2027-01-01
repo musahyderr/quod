@@ -20,7 +20,7 @@ Do not search the web for the questions.
 ## How to translate
 1. Restate each question as definitions, unknowns, conditions and what is asked. Never compute the answer yourself, and never put a value you worked out by hand into the program. Let the engine solve.
    - **A constant that you derive by hand all the same** must be declared and proved in the program: `derived c := 2^3 because cbrt(c) = 2`. The condition must come from the question and must fail for other values
-     (`because c^2 = 9 and c > 0`, not only `c^2 = 9`). If it is missing, cannot be proved or allows other values, the answer is only TESTED. This holds for bounds of a search range too when you worked them out: say how in a note.
+     (`because c^2 = 9 and c > 0`, not only `c^2 = 9`). If it is missing, cannot be proved or allows other values, the answer is only TESTED. For integer searches use the range guidance below.
    - A number that stands neither in the question nor in a `derived` line also makes the answer TESTED: `python -I -B run.py --lint --text QUESTIONS.md FILE.flk` lists them.
 2. Use library words where they exist. Give quantities meaningful names. Keep it short through vocabulary, not through cryptic names.
 3. Settle unclear phrases in this order:
@@ -64,3 +64,18 @@ end
    Then run your file with `python -I -B run.py FILE.flk` (one process, nothing in parallel).
 7. If a question errors or is INCONCLUSIVE, you may fix your *translation*: syntax, a missing condition, a misread phrase. Never change it to reach a particular option. If you cannot express a question, leave it with `note cannot express: <why>`, and `answer 0` for integer questions or `pick false` for multiple choice.
 8. Do not modify anything outside your own output file.
+
+### Integer search ranges
+
+Use `var n in L..U` when the question gives that finite domain. For all integers, prefer
+`bound n in -200..200 because not (n^2 <= 200)` in place of `var n`.
+Keep `given n^2 <= 200`, then `find m = max n` and `answer m` on separate lines.
+
+The endpoints must be ordered integer literals. The condition must match a required `given` or one of its
+`and` parts as written. An alternative under `or` is insufficient. Quod checks both tails using exact
+polynomial signs for one integer unknown. If it cannot prove the exclusion it returns INCONCLUSIVE.
+The search keeps its evidence level. K1 does not replay the exclusion.
+
+For a bare finite range, `note range chosen by hand: n` or `note range restated by hand: n` gives
+“Search range chosen by hand and not checked.” A general `note restated by hand` gives
+“The search covers only the stated integer range.” A note cannot establish completeness.

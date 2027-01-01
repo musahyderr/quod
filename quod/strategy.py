@@ -345,7 +345,7 @@ def run_question(q, shared=None, hints=()):
     """The question with its answer transformed by proved steps; the engine's own run if that gives no answer."""
     t0 = time.time()
     steps = []
-    if not getattr(q, 'broken', None) and not q.readings and q.answer is not None and q.pick is None:
+    if not getattr(q, 'broken', None) and not q.windows and not q.readings and q.answer is not None and q.pick is None:
         try:
             answer, steps, flags = transform(q, shared, hints)
         except MemoryError:

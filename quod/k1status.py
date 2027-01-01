@@ -70,7 +70,8 @@ def receipt(q, shared, row):
 def source_ok(q, shared):
     # Invalid statements can be absent from q.lines, which feeds the receipt.
     from .program import conventions_of, slips_of
-    return not (getattr(q, 'broken', None) or slips_of(q, shared) or conventions_of(q))
+    return not (getattr(q, 'broken', None) or q.windows or any(s.startswith('bound ') for _, s in q.lines)
+                or slips_of(q, shared) or conventions_of(q))
 
 
 def coverage(shared, questions, rows):

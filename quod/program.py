@@ -10,7 +10,7 @@ from .interval import I, EmptyDomain
 from .evaluate import Ev, Inexact, Inconclusive, FlkError, Refuted, creal, QC, CI, LEVELS
 from .evaluate import is_real_exact as _rational
 from .solve import Solver, Var, Ode
-from . import certify, checkpoint, root_scope
+from . import certify, checkpoint, root_scope, integer_window
 from .symdiff import NotDifferentiable
 from . import guard, final_check, derived as hand
 
@@ -23,6 +23,7 @@ class Question:
         self.qid, self.line = qid, line
         self.defs, self.lets, self.odes = {}, {}, {}
         self.vars, self.givens, self.finds = [], [], []
+        self.windows = []  # proof obligations, separate from the finite search domains
         self.answer = None
         self.options = None
         self.pick = None
@@ -86,6 +87,8 @@ def parse_program(text, src='<input>'):
             if cur is None and qs and not (DEFC_RE.match(line) or LETC_RE.match(line) or line.startswith(('def ', 'let '))):
                 qs[-1].slips.append("line %d stands after 'end' and would be ignored: %s" % (n, line))
             elif cur is None:
+                if line.startswith('bound '):
+                    raise FlkError('bound belongs inside a question')
                 statement(shared, line)
                 shared.__dict__.setdefault('raw', []).append((None, line))  # M02: for the hand-number scan
             else:
@@ -203,6 +206,9 @@ def statement(q, line):
     if m:
         q.lets[m.group(1)] = parse_expr(m.group(2))
         q.derived[m.group(1)] = parse_expr(m.group(3)) if m.group(3) else None
+        return
+    if line.startswith('bound '):
+        integer_window.declare(q, line)
         return
     if line.startswith('var '):
         # var a, b in R  |  var s in [0, 1], h in R  (each group of names takes the next domain)
@@ -486,6 +492,8 @@ def slips_of(q, shared=None):
     for label in q.readings or [None]:
         v = variant(q, label) if label else q
         where = ' in reading %s' % label if label else ''
+        if integer_window.malformed(v):
+            out.append(integer_window.SYNTAX + where)
         for name, spec in v.vars:
             spec = spec.strip()
             if '..' in spec and spec[0] not in '[(' and {e.strip().lstrip('+-') for e in spec.split('..')} & {'inf'}:
@@ -580,6 +588,13 @@ def _run_question(q, shared=None):
         else:
             res = run_readings(q, shared)
             final_check.check(q, shared, res, variant, stdlib())
+            # The independent finite replay has no rule for the two omitted tails.
+            if q.windows or q.readings and any(line.startswith('bound ') for _, line in q.lines):
+                if res.get('confirmed') == 'independent':
+                    final_check.engine_only(res, 'integer search window proved by the engine only')
+                for r in res.get('readings', []):
+                    if r.get('confirmed') == 'independent' and variant(q, r['reading']).windows:
+                        final_check.engine_only(r, 'integer search window proved by the engine only')
     except Exception as e:
         res = finish({'q': q.qid, 'defects': q.defects}, 'ERROR', None, None, set(), t0, 'engine fault: %s: %s' % (type(e).__name__, e))
     if res['status'] == 'ANSWERED' and max([time.time() - t0] if not q.readings else [r['time'] for r in res['readings']]) > TIME_LIMIT/2:
@@ -647,7 +662,10 @@ def weakest_check(runs):
 
 
 def run_single(q, shared=None, choices=None):
-    return root_scope.run(q, _single, shared, choices)
+    row = root_scope.run(q, _single, shared, choices)
+    for warning in integer_window.warnings(q):
+        row.setdefault('warnings', []).append(warning)
+    return row
 
 
 def _single(q, shared, choices):
@@ -755,6 +773,7 @@ def compute(q, shared, ctx):
     if getattr(q, 'broken', None):
         return finish(res, 'ERROR', None, None, flags, t0, 'syntax: ' + q.broken)
     try:
+        integer_window.require(q)
         wrong = mistakes(q, defs, lets)
         if wrong:
             raise FlkError('; '.join(wrong))
@@ -847,6 +866,8 @@ def compute(q, shared, ctx):
                     res['witness'] = {k: show(v) for k, v in sorted(solver.claim_witness.items())}
                 from . import k1export
                 try:  # a certificate for ChatGPT's independent checker K1, where its format can express the claim
+                    if q.windows:
+                        raise k1export.Unsupported('integer search window')
                     query, proof = k1export.claim_certificate(kind, body, vs, q.givens, env[name], solver.claim_witness,
                                                               solver.claim_cover, solver.claim_out, solver.claim_nowhere)
                     res['k1'] = {'query': query, 'proof': proof}

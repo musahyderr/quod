@@ -134,7 +134,9 @@ def hand_numbers(q, text, shared=None):
     known = {'0', '1', '2'} | set(re.findall(r'\d+(?:\.\d+)?', text)) | {WORDS[w] for w in re.findall('[a-z]+', text.lower()) if w in WORDS}
     out, ranges = [], []
     for _, line in list(q.lines) + shared_lines_used(q, shared):
-        if line.startswith(SILENT):
+        if line.startswith(SILENT) or line.startswith('bound '):
+            # Window endpoints are proved separately. The actual condition
+            # must also occur as a given and remains subject to this scan.
             continue
         found = [n for n in NUMBER.findall(re.sub(r'\b1/10\^\d+', '', line)) if n not in known]
         (ranges if line.startswith('var ') else out).extend(found)

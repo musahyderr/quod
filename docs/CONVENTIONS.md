@@ -7,7 +7,7 @@ If a phrase is not covered here and two readings are possible, write both with `
 ## Numbers and sets
 - **C1. Natural numbers.** $\mathbb{N}$ starts at 1. Whole numbers start at 0.
 - **C2. Polynomial roots.** Ordinary unknowns default to real values. A letter alone does not specify a domain.
-For an unqualified polynomial sum, product, root count or Vieta question, use **all complex roots with multiplicity**.
+  For an unqualified polynomial sum, product, root count or Vieta question, use **all complex roots with multiplicity**.
   Respect explicit domains and requests for distinct solutions or elements.
   `countroots` and `countroots_mult` count real roots only. The second includes repeats.
   `realroots` and `complexroots` list distinct roots.
@@ -71,6 +71,22 @@ For an unqualified polynomial sum, product, root count or Vieta question, use **
 - **C40. Relations.** A relation on $A$ is any subset of $A \times A$. The empty relation is symmetric and transitive but not reflexive on a non-empty set.
 - **C41. Functions between finite sets.** "Onto" uses every element of the codomain. "One-one" repeats none.
 - **C42. "Not ... A and B"**, for example "not divisible by 4 and 9". Genuinely unclear: neither of the two, or not both at once. The key of 24 Jan 2025 Shift 1 Q25 uses "not both", against the more literal "neither". Always write both readings, even if one seems obvious to you.
+
+
+### Integer search ranges
+
+Use `var n in L..U` when the question gives that finite domain. For all integers, prefer
+`bound n in -200..200 because not (n^2 <= 200)` in place of `var n`.
+Keep `given n^2 <= 200`, then `find m = max n` and `answer m` on separate lines.
+
+The endpoints must be ordered integer literals. The condition must match a required `given` or one of its
+`and` parts as written. An alternative under `or` is insufficient. Quod checks both tails using exact
+polynomial signs for one integer unknown. If it cannot prove the exclusion it returns INCONCLUSIVE.
+The search keeps its evidence level. K1 does not replay the exclusion.
+
+For a bare finite range, `note range chosen by hand: n` or `note range restated by hand: n` gives
+“Search range chosen by hand and not checked.” A general `note restated by hand` gives
+“The search covers only the stated integer range.” A note cannot establish completeness.
 
 ## Bounds that follow from the meaning
 Declare them with `expect`:

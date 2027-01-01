@@ -1,0 +1,43 @@
+question checked
+bound n in -200..200 because not (n^2 <= 200)
+given n^2 <= 200
+find m = max n
+answer m
+end
+
+question short
+bound n in -10..10 because not (n^2 <= 200)
+given n^2 <= 200
+find m = max n
+answer m
+end
+
+question disjunction
+bound n in -14..14 because not (n^2 <= 200)
+given n^2 <= 200 or n = 30
+find m = max n
+answer m
+end
+
+question hand
+note range chosen by hand: n
+var n in -10..10
+given n^2 <= 200
+find m = max n
+answer m
+end
+
+question declared
+var n in -10..10
+given n^2 <= 200
+find m = max n
+answer m
+end
+
+question ambiguous
+reading A: bound n in -10..10 because not (n^2<=200)
+reading B: var n in -20..20
+given n^2<=200
+find m = max n
+answer m
+end

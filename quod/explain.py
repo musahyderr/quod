@@ -16,7 +16,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from quod import symdiff
+from quod import symdiff, integer_window
 from quod.parse import parse_expr, FlkSyntaxError
 from quod.evaluate import FlkError
 from quod.guard import conjuncts
@@ -287,6 +287,13 @@ def sentences(s):
         parts = split_top(rest, ',')
         start = ' with ' + words(parts[1:]) if parts[1:] else ''
         return ["%s is the function of %s satisfying %s%s = %s%s." % (name, var, name, primes, say(parse_expr(parts[0])), start)]
+    if s.startswith('bound '):
+        m = integer_window.BOUND.fullmatch(s)
+        if not m:
+            raise FlkError(integer_window.SYNTAX)
+        name, lo, hi, reason = m.groups()
+        return [f'Unknowns: {name} over all integers, searching {lo}..{hi} only if '
+                f'{say(parse_expr(reason))} is proved false outside it.']
     if s.startswith('answer '):
         return ['ASKED: %s.' % say(parse_expr(s[7:]))]
     if s.startswith('pick '):
@@ -390,7 +397,7 @@ def restate(q, shared):
                 continue
             for x in sentences(line):
                 x = x.rstrip('.')
-                if line.startswith('var '):
+                if line.startswith(('var ', 'bound ')):
                     parts['Unknowns'].append(head + x.partition(': ')[2])
                 elif line.startswith('given '):
                     parts['Given'].append(head + x.partition(': ')[2])
