@@ -1,0 +1,19 @@
+question ray
+answer cases(identity(abs(x-3)=3-x,x),1,0)
+end
+
+question opposite
+answer identity(abs(2x+1),2x+1,x)
+end
+
+question same
+answer identity(abs(x+3),abs(-x-3),x)
+end
+
+question interval
+answer identity(abs(x-3),3-x,x,0,2)
+end
+
+question higher
+answer identity(abs(x^2),x^2,x)
+end

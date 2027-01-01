@@ -1,0 +1,57 @@
+question declared
+var k in -3..5
+given log(k,2)>=0
+find n = count k
+answer n
+integer
+end
+
+question whole
+var k in -3..5
+given log(k)>=0
+find n = count k
+answer n
+integer
+end
+
+question sub
+var k in 6..24
+given log(k-19)<=3
+find s = solutions k
+answer s
+end
+
+question base
+var k in -2..6
+given log(k,2)<=1
+find s = solutions k
+answer s
+end
+
+question rev
+var k in -2..6
+given log(k,1/2)<-1
+find s = solutions k
+answer s
+end
+
+question decreasing
+var k in -2..6
+given log(k,1/2)>=0
+find s = solutions k
+answer s
+end
+
+question bad
+var k in -5..0
+given log(k)>0
+find n = count k
+answer n
+end
+
+question invalid
+var k in 1..3
+given log(k,1)>=0
+find n = count k
+answer n
+end

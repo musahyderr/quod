@@ -180,6 +180,11 @@ def _reasons(H, box, depth):
     return _reasons(H, left, depth - 1) + _reasons(H, right, depth - 1)
 
 
+def witness_value(x):
+    """A box witness certifies every point. Export its exact rational midpoint."""
+    return Fraction(x.mid if isinstance(x, I) else x)
+
+
 def claim_certificate(kind, cond, variables, givens, truth, witness, cover, out=(), nowhere=False):
     """(query line, proof line) for K1. `cover` holds the boxes on which Quod decided the condition and `out` those on
     which a given is false (for forall TRUE and exists FALSE); `witness` the point or box that settled it otherwise. Boxes
@@ -195,8 +200,7 @@ def claim_certificate(kind, cond, variables, givens, truth, witness, cover, out=
             raise Unsupported('no witness was recorded')
         pt = []
         for n, (lo, hi) in zip(names, ends):
-            x = witness[n]
-            x = Fraction(x.mid) if isinstance(x, I) else Fraction(x)  # a box witness: any of its points will do
+            x = witness_value(witness[n])
             if not lo <= x <= hi:
                 raise Unsupported('the witness lies outside the exact domain')
             pt.append(x)

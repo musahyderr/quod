@@ -1,0 +1,19 @@
+question pop
+answer variance([1,2,3,4])
+end
+
+question weighted
+answer variance([-1,2,2])
+end
+
+question singleton
+answer variance([1/2])
+end
+
+question empty
+answer variance([])
+end
+
+question bad
+answer variance([1/0,3])
+end

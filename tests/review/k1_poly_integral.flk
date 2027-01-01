@@ -1,0 +1,40 @@
+question unit
+answer integral(x^2 + 2*x,x,0,1)
+end
+
+question reverse
+answer integral(3*x^2-1/2,x,2,-1)
+end
+
+question fraction
+answer integral(t/3,t,1/3,2/3)
+end
+
+question constant
+answer integral(4,x,-1,2)-3
+end
+
+question total
+answer integral(x,x,0,1)-integral(t,t,1,2)
+end
+
+question pole
+answer integral(x/x,x,-1,1)
+end
+
+question variable
+answer integral(1/(x+1),x,0,1)
+end
+
+question transcend
+answer integral(sin(t),t,0,1)
+end
+
+question infinite
+answer integral(1/x^2,x,1,inf)
+end
+
+question collision
+s := 2
+answer integral(s*s,s,0,1)
+end

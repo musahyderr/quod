@@ -160,6 +160,14 @@ class Solver(_Search, _Solutions):
                 pre[k] = _unguard(g, e0.SPECIAL, guards)
         self.guards = [w for k, w in enumerate(guards) if w not in guards[:k]]
         pre.extend(('cmp', ['>='], [w, ('num', Fraction(0))]) for w in self.guards)
+        # In real comparisons sqrt(u) needs u >= 0 even when a negative
+        # argument would promote to complex and make != trivially true.
+        bound = frozenset(v.name for v in variables)
+        for g in list(pre):
+            for arg in _real_radicals(g, e0, bound):
+                condition = ('cmp', ['>='], [arg, symdiff.ZERO])
+                if condition not in pre:
+                    pre.append(condition)
         pre.extend([h for h in map(_limit_needs, pre) if h])
         self.givens0 = pre
         self.plain = {}
@@ -1015,6 +1023,27 @@ class Solver(_Search, _Solutions):
         self._flags.add('TESTED' if tested else 'BOUNDED')
         lo, hi = best_lo, max(ub_all, best_lo)
         return I(lo, hi) if sgn == 1 else I(-hi, -lo)
+
+
+def _real_radicals(g, ev, bound):
+    """Necessary domains only. Never pull a root out of a binder or a lazy branch."""
+    if g[0] in ('not', 'and', 'or'):
+        for h in g[1:]:
+            yield from _real_radicals(h, ev, bound)
+    elif (g[0] == 'cmp' and any(op in ('=', '!=') for op in g[1])
+          and 'sqrt' not in ev.defs and _calls(g, {'sqrt'}) and not _writes_complex(g, ev, bound)):
+        todo = list(g[2])
+        while todo:
+            term = todo.pop()
+            if term[:2] == ('call', 'sqrt') and len(term[2]) == 1:
+                arg = term[2][0]
+                if arg[0] != 'num' or arg[1] < 0:
+                    yield arg
+                todo.append(arg)
+            elif term[0] == 'bin':
+                todo.extend(term[2:])
+            elif term[0] == 'neg':
+                todo.append(term[1])
 
 
 def _limit_needs(g):

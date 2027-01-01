@@ -93,12 +93,40 @@ def replay(query, proof):
 
 
 def clear(row):
-    for k in ('k1_status', 'k1_mark', 'k1_receipt'):
+    for k in ('k1_status', 'k1_mark', 'k1_receipt', 'k1_witness'):
         row.pop(k, None)
 
 
 def wire(value):
     return json.dumps(value, separators=(',', ':'), allow_nan=False)
+
+
+def check_witness(q, row, query, terminal):
+    """The original proof has already passed. Bind the point displayed beside it."""
+    if query[0] in ('claim', 'claim_given'):
+        how, point = terminal['inputs'][1]
+        if how == 'witness':
+            expected = {name: str(x) for (name, _), x in zip(q.vars, point, strict=True)}
+            return 'ACCEPT' if row.get('witness') == expected else 'REJECT'
+    if query[0] == 'finite' and q.finds and q.finds[0][1] in ('forall', 'exists'):
+        _, kind, domains, guard, body = query[1]
+        result = terminal['result']
+        if (kind == 'find_exists') == (result == 'TRUE'):
+            # A finite proof certifies the truth, not a particular assignment.
+            # Restrict its original search to this point. An empty restriction
+            # cannot prove exists TRUE or forall FALSE.
+            point = row.get('witness')
+            if type(point) is not dict or point.keys() != dict(q.vars).keys():
+                return 'REJECT'
+            for i, (name, _) in enumerate(q.vars):
+                text = point[name]
+                if type(text) is not str or str(int(text)) != text:
+                    return 'REJECT'
+                guard = ['and', guard, ['cmp', ['='], [['var', i], int(text)]]]
+            restricted = ['finite', ['fold', kind, domains, guard, body]]
+            proof = wire(dict(rule='finite', inputs=[restricted, []], result=result))
+            return replay(wire(restricted), proof)
+    return 'REJECT' if 'witness' in row else 'ACCEPT'
 
 
 def verify(q, shared, row):
@@ -116,10 +144,11 @@ def verify(q, shared, row):
     # Compare canonical JSON to avoid Python's True == 1 coercion.
     if cert['query'] != approved:
         return 'REJECT'
-    result = json.loads(proof.rstrip('\n').rsplit('\n', 1)[-1])['result']
-    if wire(result) != wire(k1bind.expected(query, row['answer'])):
+    terminal = json.loads(proof.rstrip('\n').rsplit('\n', 1)[-1])
+    if wire(terminal['result']) != wire(k1bind.expected(query, row['answer'])):
         return 'REJECT'
-    return replay(approved, proof)
+    status = replay(approved, proof)
+    return check_witness(q, row, query, terminal) if status == 'ACCEPT' else status
 
 
 def attach(q, shared, row):
@@ -132,7 +161,7 @@ def attach(q, shared, row):
         try:
             from .k1values import certificate
             query = k1bind.approved(q, shared, row['answer'])
-            if q.finds and query[0] not in ('finite', 'extremum'):
+            if q.finds and query[0] not in ('finite', 'extremum', 'linear', 'disk', 'peak', 'abs_ext', 'compare_ext', 'integer', 'contact', 'means', 'harmonic', 'unbounded_range', 'split_ext'):
                 return  # Existing real-box claims require the solver's own evidence.
             row['k1'] = certificate(query, k1bind.expected(query, row['answer']))
         except k1bind.Unsupported:
@@ -144,6 +173,9 @@ def attach(q, shared, row):
         # Reconstruct the approved query again. Never repair a damaged certificate.
         status = verify(q, shared, row)
         if status == 'ACCEPT':
+            if 'witness' in row:
+                # Readers lack the source question. Keep a separate checked copy.
+                row['k1_witness'] = row['witness'].copy()
             row['k1_receipt'] = k1status.receipt(q, shared, row)
             row['k1_mark'] = k1status.MARK
         row['k1_status'] = status

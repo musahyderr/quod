@@ -15,7 +15,7 @@ The denominator is direct EXACT, EXHAUSTIVE or BOUNDED answers, excluding defect
 typed answers flagged as such and integer promises. An exported certificate alone earns no credit.
 The report counts recorded marks separately from final_check confirmations. It is not fresh verification.
 
-The kernel is frozen at SHA-256 `cad378e7889ddee7182af328500162f0dfe29841273c91f9dbab5cadfb0c8545`.
+The kernel is frozen at SHA-256 `8fabd542f8d77b07096ccf9c57a416d91d15f38c27079d145cc446c6685ab723`.
 
 ## Optional replay
 

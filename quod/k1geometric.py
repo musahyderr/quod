@@ -2,7 +2,7 @@
 Keep different infinite sums separate even when their outer signs differ.
 """
 from fractions import Fraction as F
-from .k1bind import _answer_expr, rational, require, token
+from .k1bind import Unsupported, _answer_expr, polynomial, rational, require, token
 
 
 def query(q, shared):
@@ -55,6 +55,19 @@ def query(q, shared):
         require(k[0] == 'name' and k[1] not in blocked | {'i', 'e', 'pi', 'inf', 'true', 'false'})
         m = rational(start)
         require(m.denominator == 1 and 0 <= m <= 1024)
+        if body[:2] == ('bin', '/') and body[2][:2] == ('bin', '/'):
+            # Cancel L(k)/L(k) only if its one possible zero misses every
+            # integer in the infinite tail, including the starting term.
+            _, _, a, b = body[2]
+            if a == b and body[3][:2] == ('bin', '^') and body[3][3] == k:
+                try:
+                    p = polynomial(a, [k[1]])
+                except Unsupported:
+                    p = {}  # Keep the original translator for exponential factors.
+                if set(p) <= {(1,), (0,)} and p.get((1,)):
+                    root = -p.get((0,), F(0))/p[(1,)]
+                    require(root < m or root.denominator != 1)
+                    body = ('bin', '/', ('num', F(1)), body[3])
         return [[int(m), token(scale), [[token(r), j, token(c)] for r, j, c in terms(body, k)]]]
 
     return ['geometric', blocks(expr, F(1))]

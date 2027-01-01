@@ -1,0 +1,35 @@
+question beta
+I(m,n) := integral(x^(m-1)*(1-x)^(n-1),x,0,1)
+answer I(2,3)-1/12
+end
+
+question rational
+P(k) := integral(k*t^2,t,0,k)
+answer P(-1/2)
+end
+
+question separate
+H(t) := integral(t*x,x,1,0)
+answer H(1)-H(3)
+end
+
+question zero
+Z(a) := integral(t^(a-1),t,0,1)
+answer Z(1)
+end
+
+question hidden
+F(a) := integral(a*x,x,0,1)
+G(x) := 2
+answer F(2)
+end
+
+question capture
+T(x) := integral(x,x,0,1)
+answer T(2)
+end
+
+question fake
+H(t) := integral(1/(t*x),x,1,2)
+answer H(1)
+end

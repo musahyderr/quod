@@ -512,7 +512,7 @@ def slips_of(q, shared=None):
     return out
 
 
-NATURAL_RE = re.compile(r'\bnatural numbers?\b', re.I)
+NATURAL_RE = re.compile(r'\b(?:natural numbers?|naturals)\b', re.I)
 CONTESTED = ('1', '32', '17', '29', '42')  # naturals, principal argument, bare log, term index, "not A and B"
 BOTH_WRITTEN = {'42'}  # asks for both readings: once reading A:/B: are written nothing rests on a choice
 INDEX_RE = re.compile(r'\bterms? count(?:s|ed)? from [01]\b|\bindex(?:ing)? origin\b', re.I)
@@ -837,6 +837,9 @@ def compute(q, shared, ctx):
                     query, proof = k1export.claim_certificate(kind, body, vs, q.givens, env[name], solver.claim_witness,
                                                               solver.claim_cover, solver.claim_out, solver.claim_nowhere)
                     res['k1'] = {'query': query, 'proof': proof}
+                    if solver.claim_witness is not None:
+                        res['witness'] = {k: str(k1export.witness_value(v))
+                                          for k, v in sorted(solver.claim_witness.items())}
                 except k1export.Unsupported as ex:
                     res['k1_unsupported'] = str(ex)
             flags.update(solver.flags)

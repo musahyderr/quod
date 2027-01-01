@@ -1,0 +1,33 @@
+question poly
+F(x) := integral(t^2,t,0,x)
+answer deriv(F(x),x,2)
+end
+
+question gauss
+def F(x) = integral(exp(-t^2),t,0,x^2)
+answer deriv(F(u),u,1)
+end
+
+question corner
+answer deriv(integral(abs(t),t,0,x),x,0)
+end
+
+question jump
+answer deriv(integral(cases(t < 2,1,5),t,0,x),x,3)
+end
+
+question reversedq
+answer deriv(integral(t^2,t,10,-x),x,2)
+end
+
+question boundary
+answer deriv(integral(cases(t < 2,1,5),t,0,x),x,2)
+end
+
+question changing
+answer deriv(integral(t^2,t,x,x^2),x,2)
+end
+
+question pole
+answer deriv(integral(1/t,t,1,x),x,3)
+end

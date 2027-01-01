@@ -1,0 +1,40 @@
+question both
+var t in [0,10]
+s := t^2 - 5t
+given s = -6
+find v = value s
+answer v
+end
+
+question right
+var z in [0,3]
+a := z^2+1
+given 5 = a
+find v = value a
+answer v
+end
+
+question impossible
+var t in [0,1]
+s := t^2
+given s = -1
+find v = value s
+answer v
+end
+
+question unused
+var t in [0,3]
+a := t+1
+b := 42
+given a = 2
+find v = value a
+answer v
+end
+
+question singular
+var t in [-1,1]
+s := t/t
+given s=1
+find v = value s
+answer v
+end

@@ -1,0 +1,42 @@
+question sumq
+var x,y in (0,inf)
+given x*y=1
+find m = min x+y
+answer m
+end
+
+question squares
+var x,y in [0.1,50]
+given x*y=4
+find m = min x^2+y^2
+answer m
+end
+
+question product
+var x,y,z in [0,6]
+given x+y+z=6
+find m = max x*y*z
+answer m
+end
+
+question limit
+var x,y in [0,10]
+given x+y<10
+find m = sup x*y
+answer m
+end
+
+question strict
+var x,y in [0,10]
+given x+y<10
+find m = max x*y
+answer m
+end
+
+question extra
+var x,y in [0,10]
+given x+y<10
+given x<=3
+find m = sup x*y
+answer m
+end

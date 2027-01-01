@@ -1,0 +1,15 @@
+question rightq
+answer integral(deriv(abs(t),t,x),x,1,5)
+end
+
+question leftq
+answer integral(deriv(abs(t),t,x),x,-3,-1)
+end
+
+question corner
+answer integral(deriv(abs(t),t,x),x,-1,2)
+end
+
+question touch
+answer integral(deriv(abs(t),t,x),x,0,1)
+end

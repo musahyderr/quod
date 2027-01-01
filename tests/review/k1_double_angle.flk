@@ -1,0 +1,27 @@
+question cross
+var x,y in R
+given x^2+y^2=1
+find m = max x*y
+answer m
+end
+
+question opposite
+var x,y in R
+given x^2+y^2=1
+find m = min x*y
+answer m
+end
+
+question constraint
+var x,y in [0,1]
+given x^2+y^2=1
+find m = min x*y
+answer m
+end
+
+question trace
+var x,y in R
+given x^2+y^2=1
+find m = max x^2+2y^2
+answer m
+end

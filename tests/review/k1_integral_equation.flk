@@ -1,0 +1,41 @@
+question q1
+var a in (0,10]
+given integral(2x,x,0,a)=9
+find v = value a
+answer v
+end
+
+question shift
+var a in [0,4]
+given integral(2x,x,1,a)=3
+find v = value a
+answer v
+end
+
+question translated
+var a in (0,10]
+given integral(2x,x,1,a)=8
+find v = value a
+answer v
+end
+
+question clipped
+var a in [1,10]
+given integral(2x,x,1,a)=8
+find v = value a
+answer v
+end
+
+question nonunique
+var a in [-4,4]
+given integral(2x,x,1,a)=3
+find v = value a
+answer v
+end
+
+question pole
+var a in [1,5]
+given integral(1/x,x,1,a)=1
+find v = value a
+answer v
+end

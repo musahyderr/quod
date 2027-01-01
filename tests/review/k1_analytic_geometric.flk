@@ -1,0 +1,33 @@
+question expq
+answer suminf(exp(-k),k,0)
+end
+
+question logq
+answer series(ln(2)/2^k,k,0)
+end
+
+question ratio
+var r in (0,9/10)
+given suminf(r^k,k,0)=2
+find v = value r
+answer v
+end
+
+question shift
+answer suminf(exp(-k),k,1)
+end
+
+question pole
+answer suminf(exp(k),k,0)
+end
+
+question zero
+answer series(ln(0)/2^k,k,0)
+end
+
+question varstart
+var r in (0,9/10)
+given suminf(r^k,k,1)=2
+find v = value r
+answer v
+end

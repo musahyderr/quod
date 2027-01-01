@@ -1,0 +1,56 @@
+question ix
+answer sum([3,7][j] for j in -1..0 if j<=0)
+integer
+end
+
+question ixok
+answer sum([3,7][j+1] for j in -1..0 if j<=0)
+integer
+end
+
+question lx
+var k in -1..0
+given log([1,8][k],2)>0
+find n = count k
+answer n
+end
+
+question lxok
+var k in -1..0
+given log([1,8][k+1],2)>0
+find n = count k
+answer n
+end
+
+question ilx
+var k in -1..0
+given log([1,8][k],2)>0
+find n = count k
+answer n
+integer
+end
+
+question ilxok
+var k in -1..0
+given log([1,8][k+1],2)>0
+find n = count k
+answer n
+integer
+end
+
+question ixout
+answer sum([3,7][j] for j in -3..0 if j<=0)
+integer
+end
+
+question ixhi
+answer sum([3,7][j] for j in 0..2 if j>=0)
+integer
+end
+
+question lxout
+var k in -3..0
+given log([1,8][k],2)>0
+find n = count k
+answer n
+end

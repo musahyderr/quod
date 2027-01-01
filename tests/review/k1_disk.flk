@@ -1,0 +1,50 @@
+question circle
+var x,y in R
+given x^2+y^2=1
+find m = max 3*x+4*y
+answer m
+end
+
+question closed
+var x,y in [-1,1]
+given x^2+y^2<=1
+find m = min 4*x-3*y
+answer m
+end
+
+question openball
+var x,y in R
+given x^2+y^2<1
+find m = sup x+y
+answer m
+end
+
+question clipped
+var x in [-1,0]
+var y in [-1,1]
+given x^2+y^2=1
+find m = max x
+answer m
+end
+
+question shift
+var x,y in R
+given (x-1)^2+y^2<=1
+find m = max x
+answer m
+end
+
+question extra
+var x,y in R
+given x^2+y^2=1
+given x<=0
+find m = max x+y
+answer m
+end
+
+question wrong
+var x,y in R
+given x^2+y^2<1
+find m = max x+y
+answer m
+end

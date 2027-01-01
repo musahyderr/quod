@@ -1,0 +1,88 @@
+question Z01
+var x in -2..0
+given sqrt(x)!=1
+find c = count x
+answer c
+end
+
+question Z02
+var x in -2..0
+given sqrt(x)!=1
+find s = solutions x
+answer s
+end
+
+question Z03
+var x in -2..0
+given x>=0
+given sqrt(x)!=1
+find c = count x
+answer c
+end
+
+question Z04
+var x in -4..2
+given sqrt(x)!=1
+find c = count x
+answer c
+end
+
+question Z05
+var x in -4..2
+given sqrt(x)!=1
+find s = solutions x
+answer s
+end
+
+question Z06
+var x in -4..2
+given x>=0
+given sqrt(x)!=1
+find c = count x
+answer c
+end
+
+question Z07
+var x in -5..0
+given sqrt(x)!=-1
+find c = count x
+answer c
+end
+
+question Z08
+var x in -2..0
+given 1!=sqrt(x)
+find c = count x
+answer c
+end
+
+question Z09
+var x in -2..0
+given x>=0
+given x!=1
+find c = count x
+answer c
+end
+
+question Z10
+var x in [-3,3]
+given sqrt(x)!=1
+find t = min x
+answer t
+end
+
+question Z11
+var x in [-3,3]
+given x>=0
+given sqrt(x)!=1
+find t = min x
+answer t
+end
+
+question Z12
+var x in -3..1
+given sqrt(x)>0
+given sqrt(x)<1
+find c = count x
+answer c
+end

@@ -1,0 +1,6 @@
+question R01
+var n in 1..4
+given n<=3
+find c = count n
+answer c
+end

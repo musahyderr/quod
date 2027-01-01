@@ -1,0 +1,41 @@
+question small
+var x in [0,5/2]
+given any(ln(x-j)>0 for j in 1..3)
+find m = max x
+answer m
+end
+
+question large
+var x in [0,4]
+given any(ln(x-j)>0 for j in 1..3)
+find m = max x
+answer m
+end
+
+question negative
+var u in [-4,2]
+given any(ln(u-k)>=0 for k in -2..3)
+find m = min u
+answer m
+end
+
+question bound
+var u in [-4,2]
+given any(ln(u-k)>=0 for k in -2..3)
+find m = inf u
+answer m
+end
+
+question allq
+var x in [0,6]
+given all(ln(x-j)>0 for j in 1..3)
+find m = max x
+answer m
+end
+
+question filtered
+var x in [0,6]
+given any(ln(x-j)>0 for j in 1..3 if j>1)
+find m = max x
+answer m
+end

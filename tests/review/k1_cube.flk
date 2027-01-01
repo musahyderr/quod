@@ -1,0 +1,23 @@
+question neg
+answer cbrt(-8)
+end
+
+question paired
+answer [cbrt(-8),sqrt(9)]
+end
+
+question positive
+answer deriv(cbrt(x),x,8)
+end
+
+question rootzero
+answer cbrt(0)
+end
+
+question zero
+answer deriv(cbrt(x),x,0)
+end
+
+question other
+answer deriv(cbrt(2x),x,4)
+end

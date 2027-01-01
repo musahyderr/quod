@@ -1,0 +1,41 @@
+question combine
+var x in R
+find m = max 3*sin(x)+4*cos(x)
+answer m
+end
+
+question scaled
+var x in R
+find m = min sin(-x/2)
+answer m
+end
+
+question shift
+var x in R
+find m = max sqrt(2)*sin(x+pi/4)
+answer m
+end
+
+question mixed
+var x in R
+find m = max sin(x)+sin(3*x)
+answer m
+end
+
+question constant
+var x in R
+find m = max sin(0*x)
+answer m
+end
+
+question clipped
+var x in [0,1]
+find m = max sin(x)
+answer m
+end
+
+question partial
+var x in R
+find m = max sin(x+1/x)
+answer m
+end

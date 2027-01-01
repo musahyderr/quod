@@ -55,7 +55,16 @@ def query(q, shared):
     if shared is not None:
         require({x, name, 'inf'}.isdisjoint(set(shared.lets) | set(shared.defs)))
 
-    if q.lets or objective[0] == 'comp':
+    alias = None
+    if len(q.lets) == 1 and objective[0] == 'name' and objective[1] in q.lets:
+        require(len(q.vars) == 1)
+        key = objective[1]
+        require(key not in (x, name, 'i', 'e', 'pi', 'inf', 'true', 'false', 'sum'))
+        require(shared is None or (key not in shared.lets and key not in shared.defs))
+        alias, objective = objective, q.lets[key]
+        # Total polynomial over the declared unknown only. No lexical capture.
+        polynomial(objective, [x])
+    elif q.lets or objective[0] == 'comp':
         require(len(q.vars) == 1)
         objective = scoped(q, shared, objective)
     guards = []
@@ -101,19 +110,71 @@ def query(q, shared):
         if b != ('name', 'inf'):
             guards.append(['<=' if domain[-1] == ']' else '<', coeffs(('bin', '-', t, ('num', rational(b))))])
     for g in q.givens:
+        if g[0] == 'or':
+            require(len(q.vars) == 1 and len(g) == 3 and not q.lets)
+            left, right = g[1:]
+            require(left[0] == right[0] == 'cmp' and left[2][0] == right[2][0] == ('name', x))
+            require(left[1] in (['<'], ['<=']) and right[1] in (['>'], ['>=']))
+            a, b = rational(left[2][1]), rational(right[2][1])
+            require(a < b)
+            # Total predicates only. Outside the open gap the product
+            # is nonnegative. Exclude each strict endpoint separately.
+            guards.append(['>=', [token(a*b), token(-a-b), 1]])
+            if left[1] == ['<']:
+                guards.append(['!=', [token(-a), 1]])
+            if right[1] == ['>']:
+                guards.append(['!=', [token(-b), 1]])
+            continue
+        if g[:2] == ('comp', 'any'):
+            # A true witness is necessary and sufficient. The least j makes
+            # x-j largest, so it witnesses whenever any defined term does.
+            require(len(q.vars) == 1 and not q.lets and len(g[3]) == 1 and g[4] is None)
+            (j, source), = g[3]
+            reserved = {'any', 'ln', 'pi', 'i', 'e', 'inf', 'true', 'false'}
+            require(type(j) is str and len({j, x, name}) == 3 and reserved.isdisjoint({j, x, name}))
+            require(shared is None or {j, 'any', 'ln'}.isdisjoint(set(shared.defs) | set(shared.lets)))
+            require(source[0] == 'range')
+            lo, hi = map(rational, source[1:])
+            require(lo.denominator == hi.denominator == 1 and lo <= hi)
+            test = g[2]
+            require(test[0] == 'cmp' and test[1] in (['>'], ['>=']))
+            arg = ('bin', '-', ('name', x), ('name', j))
+            require(test[2][0] == ('call', 'ln', [arg]) and rational(test[2][1]) == 0)
+            guards.append([test[1][0], [token(-lo-1), 1]])
+            continue
         require(g[0] == 'cmp' and len(g[1]) == 1 and len(g[2]) == 2)
         op = g[1][0]
         require(op in ('<', '>', '<=', '>=', '=', '==', '!='))
         op = '=' if op == '==' else op
-        left, right = g[2]
+        left, right = (objective if e == alias else e for e in g[2])
         if right[0] == 'call':
             left, right = right, left
             op = {'<': '>', '>': '<', '<=': '>=', '>=': '<=', '=': '=', '!=': '!='}[op]
+        if left[0] == 'index' and left[1][:2] == ('call', 'sort'):
+            require(len(q.vars) == 1 and op == '=' and mode == 'value' and not q.lets)
+            require('sort' not in (x, name))
+            require(shared is None or ('sort' not in shared.defs and 'sort' not in shared.lets))
+            args, k = left[1][2], rational(left[2])
+            require(k in (0, 1) and len(args) == 1 and args[0][0] == 'list' and len(args[0][1]) == 2)
+            # Both entries must be on the correct side, with at least one equal.
+            a, b = [('bin', '-', t, ('num', rational(right))) for t in args[0][1]]
+            relation = '<=' if k == 1 else '>='
+            guards.extend([[relation, coeffs(a)], [relation, coeffs(b)],
+                           ['=', coeffs(('bin', '*', a, b))]])
+            continue
         if left[0] != 'call':
             guards.append([op, coeffs(replace(('bin', '-', left, right)))])
             continue
         # Keep definedness as a separate guard, even for a tautological comparison.
         fn, args = left[1:]
+        if fn in ('area2', 'integral'):
+            from .k1area import height_integral
+            from .k1integral import to_variable
+            require(op == '=' and mode == 'value')
+            translate = height_integral if fn == 'area2' else to_variable
+            lhs = translate(q, shared, args)
+            guards.append([op, coeffs(('bin', '-', lhs, ('num', rational(right))))])
+            continue
         require(fn in ('sqrt', 'abs', 'ln') and len(args) == 1 and fn not in q.lets)
         require(fn not in dict(q.vars) and fn != name)
         require(shared is None or (fn not in shared.lets and fn not in shared.defs))

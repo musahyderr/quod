@@ -1,0 +1,55 @@
+question bump
+var x in (0,inf)
+find m = max 1-(x-1)^2*exp(-x)
+answer m
+end
+
+question valley
+var x in R
+find m = min x^2*exp(-x^2)
+answer m
+end
+
+question root
+var x in [0,5]
+find m = min sqrt(x)
+answer m
+end
+
+question logq
+var x in (0,inf)
+given x<=1
+find m = max x*ln(x)
+answer m
+end
+
+question absq
+var x in (0,inf)
+given x<=2
+find m = min abs(x-1)*x
+answer m
+end
+
+question far
+var x in [1,2]
+find m = min sqrt(x)
+answer m
+end
+
+question hole
+var x in [1,2]
+find m = min (x-1)^2*exp(1/(x-1))
+answer m
+end
+
+question openq
+var x in (0,2]
+find m = min x^2*exp(x)
+answer m
+end
+
+question lone
+var x in (0,2]
+find m = max 3-abs(2x-1)
+answer m
+end

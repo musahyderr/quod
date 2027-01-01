@@ -16,6 +16,20 @@ def printed(s):
     return centre-radius, centre+radius
 
 
+def cube(expr, shadowed):
+    """Direct rational arguments only. No implicit chain factor."""
+    require('cbrt' not in shadowed)
+    if expr[:2] == ('call', 'cbrt'):
+        require(len(expr[2]) == 1)
+        return ['cube', 'value', token(rational(expr[2][0]))]
+    require(expr[:2] == ('call', 'deriv') and 'deriv' not in shadowed and len(expr[2]) == 3)
+    body, var, point = expr[2]
+    blocked = {'i', 'pi', 'e', 'inf', 'true', 'false', 'deriv', 'cbrt'}
+    require(var[0] == 'name' and var[1] not in shadowed | blocked)
+    require(body == ('call', 'cbrt', [var]) and rational(point))
+    return ['cube', 'deriv', token(rational(point))]
+
+
 def query(expr, answer):
     kind = 'bound' if ' (+/- ' in answer else 'exact'
     if expr[:2] == ('call', 'floor'):

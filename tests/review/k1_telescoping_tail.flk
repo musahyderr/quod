@@ -1,0 +1,19 @@
+question unit
+a := 1
+answer series(1/(k*(k+a)),k,a)
+end
+
+question step
+d := 2
+answer series(1/(j*(j+d)),j,d)
+end
+
+question pole
+a := -1
+answer series(1/(k*(k+a)),k,a)
+end
+
+question other
+a := 2
+answer series(1/(k*(k-a)),k,a)
+end

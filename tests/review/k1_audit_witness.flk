@@ -1,0 +1,12 @@
+question P12
+var x in [-1,1]
+find t = forall x^2<1
+answer t
+end
+
+question P18
+var x,y in [0,1]
+given x+y=1
+find t = exists x=y
+answer t
+end

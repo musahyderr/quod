@@ -107,11 +107,31 @@ def certificate(query, result, *, evidence=None):
     supplied = evidence is not None
     if not supplied:
         evidence = []
-    if kind in ('set', 'parameters'):
+    if kind == 'vector':
+        require(not supplied)
+        evidence = [certificate(q, v)['proof'] for q, v in zip(query[1], result, strict=True)]
+    elif kind in ('set', 'parameters'):
         require(supplied)
     elif kind in ('exact', 'bound', 'floor'):
         require(not supplied)
         evidence = [values(query[1], steps)[0]]
+    elif kind == 'integer':
+        require(not supplied)
+        if query[1][0] == 'extremum':
+            from .k1extrema import propose
+            evidence = propose(query[1], [result, result])
+    elif kind == 'split_ext':
+        from .k1split import propose
+        require(not supplied)
+        evidence = propose(query)
+    elif kind == 'contact':
+        from .k1extrema import propose
+        require(not supplied and F(result[0]) <= F(query[1]) <= F(result[1]))
+        evidence = propose(query[2], [0, 0])
+    elif kind == 'compare_ext':
+        from .k1comparison import propose
+        require(not supplied)
+        evidence = propose(query[1])
     elif kind == 'extremum':
         from .k1extrema import propose
         if not supplied:
@@ -120,8 +140,9 @@ def certificate(query, result, *, evidence=None):
         if not supplied:
             evidence = measure(query[1], result)
     else:
-        require(kind in ('sturm', 'isolate', 'outside', 'noCyclotomic', 'factor', 'resultant',
-                         'ivt', 'monotone', 'crt', 'count', 'finite', 'geometric', 'jet') and evidence == [])
+        require(kind in ('root_order', 'sturm', 'sturm_mult', 'isolate', 'outside', 'noCyclotomic', 'factor', 'resultant',
+                         'ivt', 'monotone', 'crt', 'count', 'finite', 'geometric', 'jet', 'polyint', 'linear',
+                         'disk', 'peak', 'abs_ext', 'ftc', 'means', 'harmonic', 'unbounded_range', 'cube') and evidence == [])
     steps.append((kind, [query, evidence], result))
     proof = '\n'.join(wire(dict(rule=op, inputs=args, result=out)) for op, args, out in steps)
     return {'query': wire(query), 'proof': proof}

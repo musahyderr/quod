@@ -1,0 +1,19 @@
+question counts
+answer [countroots(x^2-1,x),countroots(x^2+1,x),countroots(x^2-1,x,1,2)]
+end
+
+question pairs
+answer [countroots(x^2-1,x),series(k/2^k,k,0)]
+end
+
+question mixed
+answer [countroots(x^2-1,x),floor(-3/2),integral(x,x,0,2),sqrt(9)]
+end
+
+question nested
+answer [[countroots(x^2-1,x)], [0]]
+end
+
+question partial
+answer [countroots(x^2-1,x),rank([[1,0],[0,1]])]
+end

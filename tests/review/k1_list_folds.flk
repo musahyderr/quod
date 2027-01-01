@@ -1,0 +1,28 @@
+question both
+L := [1,2,3,4]
+answer prod(L)+sum(L)
+end
+
+question fractions
+P := [1,-1/2,2/5]
+answer prod(P)
+end
+
+question repeated
+answer sum([1,2,1,-1])
+end
+
+question unused
+P := [1,2,3]
+answer sum([3,4])
+end
+
+question hole
+P := [1,1/0]
+answer sum(P)
+end
+
+question override
+sum(t) := 7
+answer sum([1,2,3])
+end

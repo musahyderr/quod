@@ -1,0 +1,19 @@
+question half
+answer integral(sin(x),x,0,pi)
+end
+
+question back
+answer integral(sin(x),x,pi,0)
+end
+
+question rate
+answer integral(sin(2x),x,0,pi/2)
+end
+
+question partial
+answer integral(sin(x),x,0,pi/3)
+end
+
+question shift
+answer integral(sin(x+1),x,0,pi)
+end

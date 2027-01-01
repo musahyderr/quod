@@ -1,0 +1,23 @@
+question before
+answer series((k-2)/(k-2)/2^k,k,3)
+end
+
+question fixed
+answer series((2/2)/2^k,k,3)
+end
+
+question prior
+answer series((2^k/2^k)/2^k,k,3)
+end
+
+question later
+answer series((k-2)/(k-2)/2^k,k,1)
+end
+
+question start
+answer series((k-2)/(k-2)/2^k,k,2)
+end
+
+question different
+answer series((k-3)/(k-2)/2^k,k,4)
+end

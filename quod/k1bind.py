@@ -116,9 +116,10 @@ def approved(q, shared, answer):
     # A strategy or plan can replace the parsed answer on a copy of q.
     # Only the literal source question can authorize its own result.
     from .program import Question, question_line
+    from .k1status import source_ok
     require(q.lines and not (q.readings or q.options is not None or q.pick is not None
-            or q.integer or q.expects or q.checks or q.derived or q.odes
-            or q.defects or q.slips or getattr(q, 'broken', None)))
+            or q.expects or q.checks or q.derived or q.odes or q.defects))
+    require(source_ok(q, shared))
     # Preamble definitions can be unrelated, but never ignore constraints
     # or assumptions parsed into the shared block outside the question.
     if shared is not None:
@@ -132,6 +133,31 @@ def approved(q, shared, answer):
     for attr in ('answer', 'finds', 'vars', 'givens', 'integer', 'options', 'pick', 'expects', 'checks',
                  'defs', 'lets', 'odes', 'derived', 'defects'):
         require(getattr(original, attr) == getattr(q, attr))
+    if q.integer:
+        # Prove the exact integer without relying on the rounding promise.
+        require(q.finds or (q.answer and q.answer[:2] == ('comp', 'sum') and q.answer[4] is not None))
+        from . import k1extrema, k1finite
+        require(not (q.defs or q.lets))
+        require(shared is None or (set(shared.lets) | set(shared.defs)).isdisjoint(dict(q.vars)))
+        if q.finds and any('..' not in spec for _, spec in q.vars):
+            require(all('..' not in spec for _, spec in q.vars))
+            sub = k1extrema.query(q, shared)
+        else:
+            sub = k1finite.query(q, shared)
+        return ['integer', sub]
+    if not q.finds and any('integral' in line for _, line in q.lines):
+        from . import k1integral
+        try:
+            return k1integral.query(q, shared)
+        except Unsupported:
+            if q.answer and q.answer[:2] == ('call', 'integral'):
+                return k1integral.sine(q, shared)
+            if q.answer and q.answer[:2] == ('call', 'deriv'):
+                from . import k1ftc
+                try:
+                    return k1ftc.query(q, shared)
+                except Unsupported:
+                    pass
     if q.defs:
         from . import k1jets
         return k1jets.query(q, shared)
@@ -146,7 +172,9 @@ def approved(q, shared, answer):
         try:
             return k1geometric.query(q, shared)
         except Unsupported:
-            pass
+            if q.answer and q.answer[0] == 'call' and q.answer[1] in ('suminf', 'series'):
+                from . import k1analytic
+                return k1analytic.direct(q, shared)
     if not q.finds and q.answer and (q.answer[0] == 'cmp' or q.answer[:2] == ('bin', '^')
             or (q.answer[0] == 'call' and q.answer[1] in ('norm', 'dist', 'dot', 'det', 'im'))):
         from . import k1hermitian
@@ -154,6 +182,9 @@ def approved(q, shared, answer):
             return k1hermitian.query(q, shared, answer)
         except Unsupported:
             pass
+    if not q.finds and q.answer and q.answer[0] == 'call' and q.answer[1] in ('identity', 'cases'):
+        from . import k1identity
+        return k1identity.query(q, shared)
     from . import k1finite
     if (q.lets and not q.finds) or (q.finds and q.vars and all('..' in spec for _, spec in q.vars)):
         return k1finite.query(q, shared)
@@ -161,24 +192,94 @@ def approved(q, shared, answer):
         if shared is not None:
             require(not (set(shared.lets) | set(shared.defs)) & {n for n, _ in q.vars})
         if len(q.finds) == 1 and q.finds[0][1] in ('max', 'min', 'inf', 'sup', 'value'):
+            if q.answer and q.answer[0] in ('cmp', 'list'):
+                from . import k1comparison
+                return k1comparison.query(q, shared)
+            if len(q.vars) == 2 and any('..' in spec for _, spec in q.vars):
+                from . import k1split
+                return k1split.mixed(q, shared)
+            body = q.finds[0][2]
+            if (body[:2] == ('call', 'cases') or
+                    (body[:2] == ('bin', '-') and body[2][:2] == ('call', 'sgn'))):
+                from . import k1split
+                return k1split.query(q, shared)
+            if (body[:2] in (('call', 'floor'), ('call', 'frac')) or
+                    (body[:2] == ('bin', '-') and body[3][:2] == ('call', 'floor'))):
+                from . import k1floor
+                return k1floor.query(q, shared)
             from . import k1extrema
-            return k1extrema.query(q, shared)
+            try:
+                return k1extrema.query(q, shared)
+            except Unsupported:
+                if q.finds[0][1] != 'value':
+                    from . import k1disk, k1ranges
+                    try:
+                        return k1ranges.query(q, shared)
+                    except Unsupported:
+                        pass
+                    try:
+                        return k1disk.query(q, shared)
+                    except Unsupported:
+                        if len(q.vars) >= 2:
+                            from . import k1means
+                            return k1means.query(q, shared)
+                        from . import k1abs
+                        try:
+                            return k1abs.query(q, shared)
+                        except Unsupported:
+                            from . import k1contact
+                            return k1contact.query(q, shared)
+                if len(q.vars) == 1 and any('suminf' in s or 'series' in s for _, s in q.lines):
+                    from . import k1analytic
+                    return k1analytic.equation(q, shared)
+                from . import k1linear
+                return k1linear.query(q, shared)
         require(not q.lets)
         return claim(q)
     require(not (q.vars or q.givens) and q.answer is not None)
     from . import k1roots, k1scalar
     shadowed = (set(shared.lets) | set(shared.defs)) if shared is not None else set()
     require(shadowed.isdisjoint(k1roots.CALLS | {'pi', 'sqrt', 'floor', 'sin', 'cos', 'exp', 'ln', 'atan'}))
+    if q.answer[0] == 'call' and q.answer[1] in ('cbrt', 'deriv'):
+        return k1scalar.cube(q.answer, shadowed)
+    if q.answer[:2] == ('comp', 'sum') and q.answer[2][:2] == ('call', 'exp'):
+        from . import k1analytic
+        return k1analytic.finite_exp(q, shared)
+    if q.answer[0] in ('comp', 'cmp') or q.answer[:2] == ('call', 'maxrealroot'):
+        from . import k1rootorder
+        try:
+            return k1rootorder.query(q.answer, shadowed)
+        except Unsupported:
+            pass
     if q.answer[0] == 'call' and q.answer[1] in k1roots.CALLS:
         return k1roots.query(q.answer[1], q.answer[2], shadowed)
     try:
         return k1scalar.query(q.answer, answer)
     except Unsupported:
-        return k1finite.query(q, shared)
+        try:
+            return k1finite.query(q, shared)
+        except Unsupported:
+            from . import k1vector
+            return k1vector.query(q, shared, shadowed, answer)
 
 
 def expected(query, answer):
-    if query[0] in ('extremum', 'geometric', 'jet'):
+    if query[0] == 'integer':
+        return token(F(answer))
+    if query[0] == 'compare_ext':
+        from . import k1comparison
+        return k1comparison.expected(query, answer)
+    if query[0] == 'root_order':
+        from . import k1rootorder
+        return k1rootorder.expected(query, answer)
+    if query[0] == 'vector':
+        from .k1vector import parts
+        xs = query[1]
+        # Mixed bounded lists may display an exact count as 2.0.
+        return [expected(q, str(F(s)) if q[0] in ('sturm', 'sturm_mult') else s)
+                for q, s in zip(xs, parts(answer, len(xs)), strict=True)]
+    if query[0] in ('extremum', 'geometric', 'jet', 'polyint', 'linear', 'disk', 'peak', 'abs_ext',
+                     'ftc', 'contact', 'means', 'harmonic', 'unbounded_range', 'split_ext', 'cube'):
         from .k1scalar import printed
         return list(map(token, printed(answer)))
     if query[0] == 'finite':

@@ -10,7 +10,9 @@ CALLS = {'countroots', 'realroots', 'unitcircle', 'mahler', 'cyclotomic'}
 
 
 def query(name, args, shadowed):
-    require(len(args) == 2 or (name == 'countroots' and len(args) == 4))
+    if name == 'countroots_mult':
+        require(name not in shadowed)
+    require(len(args) == 2 or (name in ('countroots', 'countroots_mult') and len(args) == 4))
     expr, var = args[:2]
     require(var[0] == 'name' and var[1] not in shadowed | {'pi', 'i', 'e', 'inf'})
     terms = polynomial(expr, [var[1]])
@@ -48,7 +50,7 @@ def query(name, args, shadowed):
     if b is None:
         b = max(limit, a+1)
     require(a < b)
-    return ['sturm', p, token(a), token(b), '[]']
+    return ['sturm_mult' if name == 'countroots_mult' else 'sturm', p, token(a), token(b), '[]']
 
 
 def brackets(p, answer):
@@ -76,7 +78,7 @@ def expected(query, answer):
     kind, p = query[:2]
     if kind == 'isolate':
         return brackets(p, answer)
-    if kind == 'sturm':
+    if kind in ('sturm', 'sturm_mult'):
         return int(answer)
     if kind == 'mahler':
         return list(map(token, printed(answer)))

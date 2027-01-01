@@ -1,0 +1,36 @@
+question median
+var x in R
+find m = min abs(x)+abs(x-1)+abs(x-3)
+answer m
+end
+
+question peak
+var x in [-2,2]
+find y = max 3-abs(2x-1)
+answer y
+end
+
+question left
+var t in [2,4]
+find b = min abs(t+2)
+answer b
+end
+
+question flat
+var x in [-3,2]
+find v = min abs(x-1)+abs(x+1)
+answer v
+end
+
+question extra
+var x in R
+given x >= 5
+find m = min abs(x-1)
+answer m
+end
+
+question opened
+var x in (0,2]
+find y = max 3-abs(2x-1)
+answer y
+end

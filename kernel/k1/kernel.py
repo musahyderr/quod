@@ -351,15 +351,54 @@ def resultant(p, q):
     return det
 
 
+def root_order(query, result):
+    """Count strictly larger distinct roots. Cauchy's bound is strict."""
+    _, coeff, mode, xs = seq(query, 4)
+    p = poly(coeff)
+    chain = sturm(p)
+    n = total(chain)
+    budget(n > 0, "no real roots")
+    bound = 1 + max(abs(t/p[-1]) for t in p[:-1])
+
+    def above(x):
+        return count(chain, x, bound) if x < bound else 0
+
+    if mode == "max":
+        check(xs == [])
+        lo, hi = pair(result)
+        check(not above(hi) and (above(lo) or not at(p, lo)), "largest root")
+        return
+    if mode == "equals":
+        values = list(map(rat, seq(xs)))
+        ok = len(values) == n and all(a < b for a, b in zip(values, values[1:]))
+        ok = ok and all(at(p, x) == 0 for x in values)
+    else:
+        check(mode in ("any", "list", "largest"))
+        x = rat(seq(xs, 1)[0])
+        ok = at(p, x) == 0
+        if mode == "list":
+            pos = n-1-above(x)
+            check(result == ["TRUE" if ok and i == pos else "FALSE" for i in range(n)])
+            return
+        ok = ok and (mode == "any" or not above(x))
+    check(result == ("TRUE" if ok else "FALSE"), "root comparison")
+
+
 def polynomial(query, result):
     op = query[0]
     p = poly(query[1])
-    if op in ("sturm", "ivt", "monotone"):
-        seq(query, 5 if op == "sturm" else 4)
+    if op in ("sturm", "sturm_mult", "ivt", "monotone"):
+        seq(query, 5 if op in ("sturm", "sturm_mult") else 4)
         a, b = pair(query[2:4])
         check(a < b)
-        if op == "sturm":
-            check(count(sturm(p), a, b, query[4]) == integer(result), "root count")
+        if op in ("sturm", "sturm_mult"):
+            n = count(sturm(p), a, b, query[4])
+            if op == "sturm_mult":
+                # Each gcd retains one fewer copy of each repeated root.
+                while len(p) > 1:
+                    p = pgcd(p, derivative(p))
+                    n += count(sturm(p), a, b, query[4])
+            check(n == integer(result), "root count")
         elif op == "ivt":
             check(result == "EXISTS" and at(p, a)*at(p, b) < 0, "bracket")
         else:
@@ -571,6 +610,27 @@ def chart(polys, l, h, raw):
     return atoms
 
 
+def ftc(query, result):
+    """For a fixed lower limit the derivative is f(u(x)) times u'(x)."""
+    _, low, upper, point, body = seq(query, 5)
+    rat(low)
+    p, x = list(map(rat, seq(upper))), rat(point)
+    u, scale = at(p, x), at(derivative(p), x)
+    op, *args = seq(body)
+    check(op in ("poly", "abs", "cut", "exp"))
+    if op == "cut":
+        cut, left, right = seq(args, 3)
+        budget(u != rat(cut), "possible discontinuity")
+        a, b = [list(map(rat, seq(cs))) for cs in (left, right)]
+        y = at(a if u < rat(cut) else b, u)
+    else:
+        y = at(list(map(rat, seq(seq(args, 1)[0]))), u)
+        if op == "abs":
+            y = abs(y)
+    bounds = series("exp", y, 64) if op == "exp" else (y, y)
+    check(contains(pair(result), interval("*", bounds, (scale, scale))), "integral derivative")
+
+
 def jet(query, result):
     """Degree-two Taylor coefficients, only in an open smooth neighbourhood."""
     def read(e):
@@ -622,6 +682,127 @@ def jet(query, result):
         point = rat(x)
         value += n*(read(body) + [F(0)]*2)[n]
     check(contains(pair(result), (value, value)), "derivative")
+
+
+def means(query, result):
+    """AM–GM, with a diagonal witness strictly inside every coordinate box."""
+    _, mode, op, c, box = seq(query, 5)
+    n, c = len(seq(box)), rat(c)
+    check(2 <= n <= 8 and c > 0)
+    if mode == "min":  # xy=c, minimize x+y
+        check(n == 2 and op == "=")
+        z = F(isqrt(c.numerator*c.denominator), c.denominator)
+        budget(z*z == c, "irrational witness")
+        value = 2*z
+    else:  # sum bounded by c, maximize the product
+        check(mode in ("max", "sup") and op in ("=", "<=", "<"))
+        check(op != "<" or mode == "sup")
+        z = c/n
+        value = z**n
+    for axis in box:
+        lo, hi = seq(axis, 2)
+        budget(0 <= rat(lo) < z and (hi == "inf" or z < rat(hi)), "clipped diagonal")
+    # For a strict sum bound approach the diagonal from below.
+    check(contains(pair(result), (value, value)), "AM-GM")
+
+
+def abs_ext(query, result):
+    """Affine between knots. Beyond both extreme knots the slopes are ±growth."""
+    _, mode, box, c, terms = seq(query, 5)
+    check(mode in ("min", "max") and 1 <= len(seq(terms)) <= 32)
+    ts = [tuple(map(rat, seq(t, 3))) for t in terms]
+    check(all(a for _, a, _ in ts))
+    points = {-b/a for _, a, b in ts}
+    if box == []:
+        growth = sum(w*abs(a) for w, a, _ in ts)
+        budget(growth >= 0 if mode == "min" else growth <= 0, "unbounded")
+    else:
+        lo, hi = pair(box)
+        points = {lo, hi} | {x for x in points if lo <= x <= hi}
+    best = min if mode == "min" else max
+    value = rat(c) + best(sum(w*abs(a*x+b) for w, a, b in ts) for x in points)
+    check(contains(pair(result), (value, value)), "absolute extremum")
+
+
+def harmonic(query, result):
+    """a sin(t)+b sin(2t). Choose signs of sin and cos independently."""
+    _, mode, a, b = seq(query, 4)
+    a, b = abs(rat(a)), abs(rat(b))
+    check(a and b and mode in ("max", "min"))
+    # Maximize (1-x²)(a+2bx)² on [0,1], x=|cos(t)|. The derivative
+    # has the sign of 2b-ax-4bx², strictly decreasing with one zero.
+    l, h = F(0), F(1)
+    for _ in range(96):
+        m = (l+h)/2
+        if 2*b-a*m-4*b*m*m > 0:
+            l = m
+        else:
+            h = m
+    lo, hi = pair(result)
+    if mode == "min":
+        lo, hi = -hi, -lo
+    check(hi >= 0 and max(lo, 0)**2 <= (1-h*h)*(a+2*b*l)**2
+          and (1-l*l)*(a+2*b*h)**2 <= hi**2, "harmonic extremum")
+
+
+def peak(query, result):
+    """A unit upper bound and an attained peak, with angles in units of pi."""
+    _, name, outer, a, b, flags = seq(query, 6)
+    check(name in ("sin", "cos") and outer in ("plain", "abs", "square"))
+    check(flags in ("()", "(]", "[)", "[]"))
+    lo, hi = pair([a, b])
+    offset = F(1, 2) if name == "sin" else F(0)
+    period = 2 if outer == "plain" else 1
+    first = offset - period*((offset-lo)//period)
+    if first == lo and flags[0] == "(":
+        first += period
+    budget(first < hi or first == hi and flags[1] == "]", "no unit peak")
+    check(contains(pair(result), (1, 1)), "trig maximum")
+
+
+def disk(query, result):
+    """Cauchy–Schwarz, tight at ±(a,b)/norm and approached radially for <."""
+    _, mode, op, a, b = seq(query, 5)
+    check(mode in ("max", "min", "sup", "inf") and op in ("=", "<=", "<"))
+    check(op != "<" or mode in ("sup", "inf"), "open disk")
+    square = rat(a)**2 + rat(b)**2
+    lo, hi = pair(result)
+    if mode in ("min", "inf"):
+        lo, hi = -hi, -lo
+    check(hi >= 0 and max(0, lo)**2 <= square <= hi**2, "disk support")
+
+
+def linear(query, result):
+    """Overdetermined systems are allowed. Require a pivot in every column."""
+    _, objective, rows = seq(query, 3)
+    n = len(seq(objective))-1
+    budget(1 <= n <= 8 and n <= len(seq(rows)) <= 32)
+    a = [list(map(rat, seq(row, n+1))) for row in rows]
+    for k in range(n):
+        j = next((i for i in range(k, len(a)) if a[i][k+1]), None)
+        check(j is not None, "missing pivot")
+        a[k], a[j] = a[j], a[k]
+        a[k] = [v/a[k][k+1] for v in a[k]]
+        for i, row in enumerate(a):
+            if i != k and row[k+1]:
+                a[i] = [v-row[k+1]*u for v, u in zip(row, a[k])]
+    check(all(not any(row) for row in a[n:]), "inconsistent equation")
+    # Row i is now x_i plus its constant entry, equal to zero.
+    value = rat(objective[0])-sum(rat(c)*a[i][0] for i, c in enumerate(objective[1:]))
+    check(contains(pair(result), (value, value)), "linear result")
+
+
+def polyint(query, result):
+    """Integral of sum c_j x^j by its rational primitive, including reversed limits."""
+    _, offset, blocks = seq(query, 3)
+    budget(1 <= len(seq(blocks)) <= 8)
+    value = rat(offset)
+    for block in blocks:
+        lo, hi, cs = seq(block, 3)
+        budget(1 <= len(seq(cs)) <= 65)
+        primitive = [F(0)] + [rat(c)/i for i, c in enumerate(cs, 1)]
+        value += at(primitive, rat(hi)) - at(primitive, rat(lo))
+    check(contains(pair(result), (value, value)), "polynomial integral")
 
 
 def geometric(query, result):
@@ -908,6 +1089,15 @@ def finite(query, result):
             i, = seq(args, 1)
             check(0 <= integer(i) < len(env), "unknown slot")
             return env[i]
+        if op == "logcmp":
+            relation, arg, base, cut = seq(args, 4)
+            x = number(read(arg, env))
+            if x <= 0:
+                raise Undefined()
+            budget(abs(integer(cut)) <= 8)
+            b = rat(base)
+            check(b > 0 and b != 1)
+            return truth(relation, sign(b-1)*sign(x-b**cut))
         if op == "rootcmp":
             relation, a, b = seq(args, 3)
             x, y = number(read(a, env)), number(read(b, env))
@@ -937,7 +1127,9 @@ def finite(query, result):
             if op == "len":
                 return len(row)
             if op == "index":
-                return row[whole(xs[1])]
+                j = whole(xs[1])
+                check(0 <= j < len(row), "index out of range")
+                return row[j]
             group = items(xs[1]) if op == "together" else xs[1:]
             charge(len(row)*(1+len(group)))
             budget(group and len(set(row)) == len(row) and len(set(group)) == len(group))
@@ -1048,14 +1240,114 @@ def replay(approved, proof):
         values(steps, query, evidence, result)
         return
     check(not steps, "unexpected prefix")
-    if op == "claim":
+    if op == "vector":
+        _, items = seq(query, 2)
+        n = len(seq(items))
+        budget(2 <= n <= 8)
+        for sub, subproof, value in zip(items, seq(evidence, n), seq(result, n)):
+            check(seq(sub)[0] in ("sturm", "sturm_mult", "geometric", "jet", "polyint", "cube", "exact", "bound", "floor"))
+            check(type(subproof) is str)
+            replay(json.dumps(sub), subproof)
+            check(decode(subproof.split("\n")[-1])["result"] == value, "vector component")
+    elif op == "claim":
         claim(query, evidence, result)
+    elif op == "cube":
+        check(evidence == [])
+        _, mode, arg = seq(query, 3)
+        x = rat(arg)
+        check(mode == "value" or (mode == "deriv" and x != 0))
+        target = x if mode == "value" else F(1)/(27*x*x)
+        lo, hi = pair(result)
+        check(lo**3 <= target <= hi**3, "real cube root or derivative")
+    elif op == "root_order":
+        check(evidence == [])
+        root_order(query, result)
+    elif op == "ftc":
+        check(evidence == [])
+        ftc(query, result)
     elif op == "jet":
         check(evidence == [])
         jet(query, result)
+    elif op == "means":
+        check(evidence == [])
+        means(query, result)
+    elif op == "abs_ext":
+        check(evidence == [])
+        abs_ext(query, result)
+    elif op == "unbounded_range":
+        check(evidence == [])
+        _, fn, mode, slope = seq(query, 4)
+        k = rat(slope)
+        check(k != 0)
+        if (fn, mode) == ("atan", "sup"):  # nonconstant affine argument spans R
+            bounds = interval("*", series("pi", F(0), 64), (F(1, 2), F(1, 2)))
+        elif (fn, mode) == ("exp", "inf"):
+            bounds = (0, 0)  # positive, tending to zero at minus infinity
+        else:
+            check((fn, mode) == ("xexp", "max") and k < 0)
+            # On [0, infinity) the derivative has sign 1+kx, peaking at -1/k.
+            bounds = interval("*", series("exp", F(-1), 64), (-1/k, -1/k))
+        check(contains(pair(result), bounds), "unbounded range")
+    elif op == "harmonic":
+        check(evidence == [])
+        harmonic(query, result)
+    elif op == "peak":
+        check(evidence == [])
+        peak(query, result)
+    elif op == "disk":
+        check(evidence == [])
+        disk(query, result)
+    elif op == "linear":
+        check(evidence == [])
+        linear(query, result)
+    elif op == "polyint":
+        check(evidence == [])
+        polyint(query, result)
     elif op == "geometric":
         check(evidence == [])
         geometric(query, result)
+    elif op == "integer":
+        _, sub = seq(query, 2)
+        integer(result)
+        if seq(sub)[0] == "finite":
+            check(evidence == [])
+            finite(sub, result)
+        else:
+            check(sub[0] == "extremum")
+            extremum(sub, evidence, [result, result])
+    elif op == "split_ext":
+        _, mode, parts = seq(query, 3)
+        winner, charts = seq(evidence, 2)
+        check(mode in ("max", "min") and integer(winner) in (0, 1))
+        optima = []
+        for i, (part, chart) in enumerate(zip(seq(parts, 2), seq(charts, 2))):
+            check(seq(part)[0:2] == ["extremum", mode])
+            hint = seq(chart, 2)[0]
+            # The winning branch must attain. A limiting tie elsewhere suffices.
+            kind = mode if i == winner else {"max": "sup", "min": "inf"}[mode]
+            extremum(["extremum", kind, *part[2:]], chart, [hint, hint])
+            optima.append(rat(hint))
+        v = optima[winner]
+        check(v == (max if mode == "max" else min)(optima) and contains(pair(result), (v, v)))
+    elif op == "contact":
+        _, height, sub = seq(query, 3)
+        check(seq(sub)[0] == "extremum" and sub[1] in ("min", "max"))
+        extremum(sub, evidence, [0, 0])
+        check(contains(pair(result), (rat(height), rat(height))), "contact height")
+    elif op == "compare_ext":
+        _, base, kind, ops = seq(query, 4)
+        check(seq(base)[0] == "extremum" and base[1] in ("min", "max"))
+        guess = seq(evidence, 2)[0]
+        extremum(base, evidence, [guess, guess])
+        check(kind in ("single", "list") and 1 <= len(seq(ops)) <= 16)
+        items = seq([result] if kind == "single" else result, len(ops))
+        for item, value in zip(ops, items):
+            relation, c = seq(item, 2)
+            if relation == "literal":
+                check(rat(c) == rat(value))
+            else:
+                ok = truth(relation, sign(rat(guess)-rat(c)))
+                check(value == ("TRUE" if ok else "FALSE"), "extremum comparison")
     elif op == "extremum":
         extremum(query, evidence, result)
     elif op == "finite":
@@ -1067,7 +1359,7 @@ def replay(approved, proof):
         parameters(query, evidence, result)
     elif op in ("outside", "mahler", "noCyclotomic"):
         mahler(query, evidence, result)
-    elif op in ("sturm", "isolate", "ivt", "monotone", "resultant", "factor"):
+    elif op in ("sturm", "sturm_mult", "isolate", "ivt", "monotone", "resultant", "factor"):
         check(evidence == [])
         polynomial(query, result)
     elif op in ("crt", "count"):

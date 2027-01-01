@@ -1,0 +1,57 @@
+question F21
+answer sum(t[-1] for t in tuples(1..2,2))
+end
+
+question N01
+answer sum([1,2][j-1] for j in 0..1)
+end
+
+question N02
+answer count([3,5,7][n-1]=7 for n in 0..2)
+end
+
+question N03
+answer count([2,4,8][j-1]>[2,4,8][j] for j in 0..2)
+end
+
+question N04
+answer count([2,4,8][j-1]>[2,4,8][j] for j in 1..2)
+end
+
+question N05
+answer count([2,4,8][mod(j+2,3)]>[2,4,8][j] for j in 0..2)
+end
+
+question N06
+answer sum([2,4,8][j] for j in -4..0)
+end
+
+question N07
+answer sum([2,4,8][j] for j in 0..3)
+end
+
+question N08
+answer sum([2,4,8][j] for j in -3..-3)
+end
+
+question N09
+var n in -2..-2
+find v = value [2,4,8][n]
+answer v
+end
+
+question N10
+answer sum([1,2][j-j] for j in 0..1)
+end
+
+question N11
+answer count(t[-1]>0 for t in tuples(1..2,2))
+end
+
+question N12
+answer count(p[-1]>=1 for p in permutations(1..2))
+end
+
+question N13
+answer sum(t[1] for t in tuples(1..2,2))
+end

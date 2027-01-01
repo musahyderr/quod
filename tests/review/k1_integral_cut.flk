@@ -1,0 +1,24 @@
+question step
+s := integral(cases(x < 1,1,x-1),x,0,2)
+answer s
+end
+
+question half
+answer integral(cases(t <= 1/2,2*t,2),t,0,1)
+end
+
+question reverse
+answer integral(cases(x < 0,1,2),x,2,-1)
+end
+
+question partial
+answer integral(cases(t < 1/2,1,1/t),t,0,1)
+end
+
+question nested
+answer integral(cases(x < 1,1,cases(x < 2,2,3)),x,0,3)
+end
+
+question nonlinear
+answer integral(cases(t^2 < 1,2,1),t,0,2)
+end

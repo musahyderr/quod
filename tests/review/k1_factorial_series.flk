@@ -1,0 +1,15 @@
+question e1
+answer series(1/fact(k),k,0)
+end
+
+question e2
+answer series(2^k/fact(k),k,0)
+end
+
+question shift
+answer series(1/fact(k),k,1)
+end
+
+question wrong
+answer series(1/fact(2k),k,0)
+end

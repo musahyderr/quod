@@ -1,0 +1,43 @@
+question pole
+var k in 0..10
+given (k^2-9)/(k-3)=6
+find c = count k
+answer c
+integer
+end
+
+question guard
+answer sum(1/(k-3) for k in 1..5 if k != 3)
+integer
+end
+
+question domain
+var k in -5..5
+given sqrt(k)<2
+find c = count k
+answer c
+integer
+end
+
+question quad
+var x,y in R
+given x-y=2
+find m = min x^2+y^2
+answer m
+integer
+end
+
+question bad
+answer sum(1/(k-3) for k in 1..5)
+integer
+end
+
+question rounded
+answer sqrt(4+1/10^6)
+integer
+end
+
+question plain
+answer sum(1/k for k in 1..1)
+integer
+end

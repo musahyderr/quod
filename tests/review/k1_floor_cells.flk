@@ -1,0 +1,63 @@
+question half
+var x in [1/2,3]
+find m = min floor(x)
+answer m
+end
+
+question right
+var x in [0,3)
+find m = max floor(x)
+answer m
+end
+
+question strict
+var x in [0,4]
+given x < 3
+find m = max floor(x)
+answer m
+end
+
+question negative
+var x in (-3,-1]
+find m = min floor(x)
+answer m
+end
+
+question narrow
+var x in (-3/2,-1)
+find m = max floor(x)
+answer m
+end
+
+question closed
+var x in (1,3]
+find m = max floor(x)
+answer m
+end
+
+question empty
+var x in [0,1]
+given x < 0
+find m = max floor(x)
+answer m
+end
+
+question shifted
+var x in [1,3]
+find m = max floor(x+1)
+answer m
+end
+
+question extra
+var x in [0,3]
+given x != 3
+find m = max floor(x)
+answer m
+end
+
+question scoped
+floor(t) := t+1
+var x in [0,3]
+find m = max floor(x)
+answer m
+end

@@ -1,0 +1,23 @@
+question whole
+var x in R
+find m = max sin(x)+sin(2x)
+answer m
+end
+
+question half
+var x in R
+find m = max sin(x)+sin(x/2)+0*x
+answer m
+end
+
+question clip
+var x in [0,1]
+find m = max sin(x)+sin(2x)
+answer m
+end
+
+question phase
+var x in R
+find m = max sin(x)+sin(2x+1)
+answer m
+end

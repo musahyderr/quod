@@ -1,0 +1,36 @@
+question eq
+var x in R
+find m = min x^2-2x+4
+answer [m >= 3,m <= 3,m=3,3=m,m>3,m<3,m!=3]
+end
+
+question near
+var x in R
+find m = min x^2-2x+4
+answer m = 3+1/10^30
+end
+
+question edge
+var x in [0,5]
+given x^2-5x+6<=0
+find m = min x
+answer [1,m>2]
+end
+
+question rev
+var x in [-3,4]
+find b = max x^2
+answer 15<b
+end
+
+question missing
+var x in (0,1)
+find b = max x
+answer b=1
+end
+
+question expr
+var x in R
+find m = min x^2-2x+4
+answer m+1=4
+end

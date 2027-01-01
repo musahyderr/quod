@@ -1,0 +1,44 @@
+question half
+var x in (0,pi)
+find m = max sin(x)
+answer m
+end
+
+question square
+var x in (0,2pi)
+find m = max cos(x)^2
+answer m
+end
+
+question absolute
+var x in (0,inf)
+given x < pi
+find m = max abs(sin(x))
+answer m
+end
+
+question edge
+var x in (0,inf)
+given x <= 2pi
+find m = max cos(x)
+answer m
+end
+
+question negative
+var x in [-3pi/2,0)
+find m = max sin(x)
+answer m
+end
+
+question openedge
+var x in (0,pi/2)
+find m = max sin(x)
+answer m
+end
+
+question extra
+var x in (0,pi)
+given x < pi/3
+find m = max sin(x)
+answer m
+end

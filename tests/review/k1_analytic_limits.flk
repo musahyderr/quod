@@ -1,0 +1,36 @@
+question ray
+var x in [0,inf)
+find m = max x*exp(-x)
+answer m
+end
+
+question decay
+var x in R
+find m = inf exp(x)
+answer m
+end
+
+question angle
+var x in R
+find m = sup atan(x)
+answer m
+end
+
+question finite
+var x in [0,1]
+find m = sup atan(x)
+answer m
+end
+
+question extra
+var x in R
+given x>=0
+find m = inf exp(x)
+answer m
+end
+
+question notmax
+var x in R
+find m = max atan(x)
+answer m
+end

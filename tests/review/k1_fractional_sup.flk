@@ -1,0 +1,36 @@
+question fr
+var x in [0,2]
+find m = sup frac(x)
+answer m
+end
+
+question sub
+var x in [0,5]
+find m = sup x-floor(x)
+answer m
+end
+
+question neg
+var x in [-3/2,-1)
+find m = sup frac(x)
+answer m
+end
+
+question short
+var x in [0,3/4]
+find m = sup frac(x)
+answer m
+end
+
+question maximum
+var x in [0,2]
+find m = max frac(x)
+answer m
+end
+
+question filtered
+var x in [0,2]
+given x<=1/2
+find m = sup frac(x)
+answer m
+end

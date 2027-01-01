@@ -1,0 +1,23 @@
+question triple
+answer [countroots_mult((x-1)^3*(x+2)^2,x),0]
+end
+
+question endpoint
+answer [countroots_mult((x-1)^3*(x+2)^2,x,1,5),0]
+end
+
+question mix
+answer [countroots((x-1)^2*(x+2),x),countroots_mult((x-1)^2*(x+2),x),countroots_mult((x-1)^2*(x+2),x,0,1)]
+end
+
+question nonreal
+answer [countroots_mult((x^2+1)^4,x),0]
+end
+
+question zero
+answer [countroots_mult(x-x,x),0]
+end
+
+question scalar
+answer countroots_mult((x-1)^2,x)
+end

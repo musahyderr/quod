@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 KERNEL = Path(__file__).resolve().parents[1] / 'kernel' / 'k1' / 'kernel.py'
-SHA256 = 'cad378e7889ddee7182af328500162f0dfe29841273c91f9dbab5cadfb0c8545'
+SHA256 = '8fabd542f8d77b07096ccf9c57a416d91d15f38c27079d145cc446c6685ab723'
 MARK = 'checked by K1'
 
 
@@ -22,7 +22,9 @@ def eligible(row):
 def marked(row):
     """Presentation only. The runner issues the mark after bound replay."""
     return (eligible(row) and row.get('k1_status') == 'ACCEPT' and row.get('k1_mark') == MARK
-            and bool(row.get('k1') and row.get('k1_receipt')))
+            and bool(row.get('k1') and row.get('k1_receipt'))
+            and ('witness' in row) == ('k1_witness' in row)
+            and row.get('witness') == row.get('k1_witness'))
 
 
 def receipt(q, shared, row):
@@ -30,8 +32,16 @@ def receipt(q, shared, row):
     This is a consistency check, not authentication of an untrusted archive.
     """
     fields = ('q', 'status', 'answer', 'value', 'option', 'level', 'basis', 'conventions', 'k1')
+    if 'witness' in row:
+        fields += ('witness',)
     data = [SHA256, q.qid, getattr(shared, 'raw', []), q.lines, [row.get(k) for k in fields]]
     return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def source_ok(q, shared):
+    # Invalid statements can be absent from q.lines, which feeds the receipt.
+    from .program import conventions_of, slips_of
+    return not (getattr(q, 'broken', None) or slips_of(q, shared) or conventions_of(q))
 
 
 def coverage(shared, questions, rows):
@@ -41,8 +51,7 @@ def coverage(shared, questions, rows):
     counts = dict(rows=len(rows), eligible=0, independent=0, exported=0, checked=0, open=0, rejected=0)
     for q, row in zip(questions, rows):
         if row.get('k1_mark') or row.get('k1_status') == 'ACCEPT':
-            if not (eligible(row) and row.get('k1') and row.get('k1_status') == 'ACCEPT'
-                    and row.get('k1_mark') == MARK and row.get('k1_receipt') == receipt(q, shared, row)):
+            if not (source_ok(q, shared) and marked(row) and row['k1_receipt'] == receipt(q, shared, row)):
                 raise ValueError('inconsistent K1 mark for ' + q.qid)
         if eligible(row):
             counts['eligible'] += 1

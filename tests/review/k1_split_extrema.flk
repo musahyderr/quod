@@ -1,0 +1,35 @@
+question stepq
+var x in [0,2]
+find m = max cases(x<=1/2,x,0)
+answer m
+end
+
+question isolated
+var x in [0,2]
+find m = max cases(x<2,x^2,x+2)
+answer m
+end
+
+question signq
+var x in [0,1]
+find m = min sgn(x)-1
+answer m
+end
+
+question limit
+var x in [0,2]
+find m = max cases(x<1,x,0)
+answer m
+end
+
+question interior
+var x in [0,3]
+find m = max cases(x<2,4-(x-1)^2,0)
+answer m
+end
+
+question pole
+var x in [0,2]
+find m = max cases(x<=1,x,1/(x-1))
+answer m
+end

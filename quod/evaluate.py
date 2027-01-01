@@ -219,6 +219,8 @@ class Ev(_Arithmetic, _Operators):
             base = self.ev(e[1], env)
             k = self.as_int(self.ev(e[2], env))
             try:
+                if not 0 <= k < len(base):
+                    raise IndexError
                 return base[k]
             except (IndexError, TypeError):
                 raise FlkError('index %r out of range' % k)

@@ -1,0 +1,15 @@
+question neg
+answer [floor(-3/2),frac(-3/2)]
+end
+
+question pos
+answer [floor(7/3),frac(7/3)]
+end
+
+question whole
+answer [floor(-3),frac(-3)]
+end
+
+question bad
+answer [floor(2),frac(1/0)]
+end

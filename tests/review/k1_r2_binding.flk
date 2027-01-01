@@ -1,0 +1,36 @@
+question height
+var x in [0,1]
+find m = max 7-x*exp(x)
+answer m
+end
+
+question branches
+var x in [0,3]
+find m = max cases(x<=1,x,-1)
+answer m
+end
+
+question diagonal
+var x,y in (0,inf)
+given x*y=9
+find m = min x+y
+answer m
+end
+
+question halfwave
+var x in (0,pi)
+find m = max sin(x)
+answer m
+end
+
+question fixed
+answer deriv(integral(t^2,t,7,-x),x,3)
+end
+
+question reverse
+answer integral(cases(t<0,t,2*t),t,2,-2)
+end
+
+question crossed
+answer [countroots_mult((x-1)^3,x),cbrt(-8)]
+end

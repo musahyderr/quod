@@ -1,0 +1,31 @@
+question peak
+answer maxrealroot((x-1)^2*(x+2),x)
+end
+
+question yes
+answer any(9=k for k in realroots(k^2-10k+9,k))
+end
+
+question eq
+answer maxrealroot(x^2-1,x)=-1
+end
+
+question bits
+answer [r=1/3 for r in realroots((3k-1)*(k^2-2),k)]
+end
+
+question sortedq
+answer realroots((7k-5)^2*(k+2),k)=[-2,5/7]
+end
+
+question order
+answer realroots(k^2-1,k)=[1,-1]
+end
+
+question missing
+answer maxrealroot(x^2+1,x)
+end
+
+question guard
+answer any(k=1 for k in realroots(k^2-1,k) if k<0)
+end

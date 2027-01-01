@@ -1,0 +1,27 @@
+question left
+var x in [6,9]
+given x<5 or x>=7
+find m = min x
+answer m
+end
+
+question right
+var x in [0,4]
+given x<=2 or x>5
+find m = max x
+answer m
+end
+
+question openq
+var x in [0,4]
+given x<2 or x>5
+find m = max x
+answer m
+end
+
+question hole
+var x in [0,4]
+given x<2 or 1/(x-3)>5
+find m = max x
+answer m
+end
