@@ -24,7 +24,7 @@ Do not search the web for the questions.
    - A number that stands neither in the question nor in a `derived` line also makes the answer TESTED: `python -I -B run.py --lint --text QUESTIONS.md FILE.flk` lists them.
 2. Use library words where they exist. Give quantities meaningful names. Keep it short through vocabulary, not through cryptic names.
 3. Settle unclear phrases in this order:
-   - If `docs/CONVENTIONS.md` covers the phrase, use that reading and cite it: `note reading: C7, larger portion = larger area`.
+   - Use the question's explicit wording first. Where `docs/CONVENTIONS.md` supplies a reading, cite it in a note such as `note reading: C7, larger portion = larger area`.
    - If two readings remain possible, write both with `reading A:` and `reading B:`. Do not pick the one that gives a nicer answer.
    - If you only had one sensible reading, write `note reading: ...`. If you noticed another reading, even one you think unlikely, say so in the note. Never leave it out to avoid a warning.
    - If the run or the read-back prints a WARNING about a note, go back to the question's words. If a careful student could read them differently, write both readings. If not, leave the note and the warning as they are, for the reviewer.
@@ -38,20 +38,24 @@ Do not search the web for the questions.
      - Mahler measure: `mahler`. Cyclotomic, Salem or Pisot: `classify`.
      - An infinite sum: `series`; `suminf` refuses most sums that are not geometric.
      Do not bend a question to fit an operator: if it does not fit, use the general form.
-   - For a polynomial with rational numbers as coefficients, count its real roots with `countroots(e, x, lo, hi)` and name them with `realroots` or `maxrealroot`: these are exact, `roots` is only TESTED.
+   - For an unqualified polynomial sum, product, root count or Vieta question, use **all complex roots with multiplicity**.
+     Respect explicit domains and requests for distinct solutions or elements.
+     `countroots` and `countroots_mult` count real roots only. The second includes repeats.
+     `realroots` and `complexroots` list distinct roots.
+
+     For `p(x) := x^2 + 2x + 5` use `powersums(p(x), x, 1)[0]` for the sum and `sum(unitcircle(p(x), x))` for the count.
+     The three counts inside, on and outside the unit circle include every root with its multiplicity.
+     For known degree `d`, set `a := coeffs(p(x), x, d)` and use `(-1)^d*a[0]/a[d]` for the product.
    - `check ...` with the original condition whenever you solved a restated form of it.
 5. Before you finish, read your program back with `python -I -B tools/explain.py FILE.flk` and compare it with the question, line by line: every condition present, none added, the right thing asked.
 6. Look for faults of writing with `python -I -B run.py --lint FILE.flk` and repair every line it prints. Every question needs exactly one `answer` or `pick` line, also when it has a `find`:
 
 ```
 question 4
-note reading: the roots are real, so every root in the range is counted
-var x in [-10, 10]
-given x^2 - 5x + 6 = 0
-find S = solutions x
-answer sum(x for x in S)
+note reading: C2, all polynomial roots with multiplicity
+p(x) := x^2 - 5x + 6
+answer powersums(p(x), x, 1)[0]
 integer
-check all(t^2 - 5t + 6 = 0 for t in S)
 end
 ```
 

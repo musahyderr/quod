@@ -350,7 +350,14 @@ def flk_language_help():
             'compare its words with the question: a wrong translation is not detected by the engine. Check that the data is '
             'consistent and state the check as a `given` (a false one, also without `var`, means no solution). Never turn a '
             'refusal into an answer by rearranging by hand: multiplying out, squaring or cancelling can add or move solutions.\n\n'
-            + part('## A question', '## How the engine treats') + part('## Probability', '## Claims') + part('## Guards against', '### Re-checking the answer'))
+            # Keep the syntax and translation guards. Leave CLI checkpoints
+            # and the details of precision refinement in the full guide.
+            + part('## A question', '### Hints:')
+            + '`hint x = 3/2, y = -1` proposes a solution. It is used only after verification.\n\n'
+            + part('## Expressions', '    An integral is an enclosure')
+            + part('  - `limit(e, x, a', '## How the engine treats')
+            + part('## Probability', '## Claims')
+            + part('## Guards against', '### Re-checking the answer'))
 
 
 STRING = {'type': 'string', 'description': 'A .flk program: one or more `question NAME ... end` blocks. See flk_language_help.'}

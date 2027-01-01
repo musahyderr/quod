@@ -78,6 +78,18 @@ trusted like the engine's own files: do not resume one that somebody else gave y
   - `cases(c1, v1, ..., else)`
 - **Library.** Everything else is in `quod/stdlib.flk`. The complete list of names is `docs/VOCABULARY.md`, generated from the engine.
 
+### Choosing the root domain
+
+Use the question's explicit wording first.
+For an unqualified polynomial sum, product, root count or Vieta question, use **all complex roots with multiplicity**.
+Respect explicit domains and requests for distinct solutions or elements.
+`countroots` and `countroots_mult` count real roots only. The second includes repeats.
+`realroots` and `complexroots` list distinct roots.
+
+For `p(x) := x^2 + 2x + 5` use `powersums(p(x), x, 1)[0]` for the sum and `sum(unitcircle(p(x), x))` for the count.
+The three counts inside, on and outside the unit circle include every root with its multiplicity.
+For known degree `d`, set `a := coeffs(p(x), x, d)` and use `(-1)^d*a[0]/a[d]` for the product.
+
 ## How the engine treats some forms
 
 - **A quadratic over all of R^n** (`find m = min` or `max` of a polynomial of degree 2, every unknown in `R`, no condition left after removing unknowns through equations) is exact: when Q or -Q is positive definite (by its leading minors), the one critical point gives the least or greatest value exactly, since f(x) = f(x*) + (x - x*)^T Q (x - x*). A singular or indefinite quadratic is left to the search.

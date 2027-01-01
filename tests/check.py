@@ -40,6 +40,8 @@ PAPERS = []  # the exam papers used during development are not part of this repo
 
 # suites that are not lists of questions: the files that they test directly ('*': any engine file)
 FILES = {
+    't1_docs': {'docs/CONVENTIONS.md', 'docs/CONVENTIONS_AUDIT.md', 'docs/TRANSLATOR_BRIEF.md',
+                'docs/LANGUAGE.md', 'quod/LANGUAGE.md', 'mcp_server.py', 'tests/t1_docs_tests.py'},
     'rounding': {'quod/interval.py'},
     'faults': {'quod/guard.py', 'quod/program.py', 'quod/solve.py'},
     'explain': {'tools/explain.py', 'tools/why.py', 'quod/program.py', 'quod/guard.py'},
