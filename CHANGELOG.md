@@ -31,6 +31,9 @@ What changes for you:
   rational roots closer than the float precision could share one cached result, and `f'(a)` could capture a
   user variable named `__p1` or `__p2`. In 1.3.0 both gave proved wrong EXACT, EXHAUSTIVE or BOUNDED answers,
   none with the K1 mark. An independent review found them; see soundness ledger entries 52 and 53.
+- **Fixed: `true` turned into the number 1 when a sum or list was expanded (present in 1.3.0).** `cases` then
+  took the wrong branch, giving proved wrong EXACT counts, none with the K1 mark. A related shortcut read a
+  user-defined `true`. Found by independent review; see soundness ledger entries 54 and 55.
 - **Trade-off:** a question that really asks about real roots now needs the `real roots only` note, or it is
   refused. A refusal is never a wrong answer.
 

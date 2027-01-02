@@ -53,6 +53,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Reused derivative | a cached `f'(0)` kept an outer variable's old value | fixed in 1.4.0 |
 | Cached helper calls | two roots 1/10^17 apart reused one result | fixed in 1.4.0 |
 | Primed derivatives | `f'(a)` captured a user variable named `__p1` or `__p2` | fixed in 1.4.0 |
+| Truth values in expanded sums | `sum(cases(k, sqrt(2), 3) for k in [1=1])` counted as if k were 1, not true | fixed in 1.4.0 |
 
 ## Other issues
 
