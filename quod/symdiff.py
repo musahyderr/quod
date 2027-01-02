@@ -646,6 +646,15 @@ def _det_expand(m):
     return acc if acc is not None else ZERO
 
 
+def scalar_literal(value):
+    """Preserve truth values across substitution, even when 'true' is shadowed."""
+    if type(value) is bool:
+        return ('const', value)
+    if type(value) in (int, Fraction):
+        return N(value)
+    return None
+
+
 def peval(e, closed_value, limit=400):
     """Partial evaluation: unroll sum/list/prod comprehensions over closed finite ranges,
     resolve cases(...) whose conditions are closed, and index list literals by closed indices.
@@ -661,12 +670,12 @@ def peval(e, closed_value, limit=400):
             v, it = gens[0]
             items = closed_value(peval(it, closed_value, limit))
             if items is not None and isinstance(items[1], list) and len(items[1]) <= limit:
+                literals = [scalar_literal(val) for val in items[1]]
+                if None in literals:
+                    return e
                 terms = []
-                for val in items[1]:
-                    if not isinstance(val, Fraction) and not isinstance(val, int):
-                        terms = None
-                        break
-                    m = {v: ('num', Fraction(val))}
+                for literal in literals:
+                    m = {v: literal}
                     if cond is not None:
                         c = closed_value(peval(subst(cond, m), closed_value, limit))
                         if c is None or not isinstance(c[1], bool):
@@ -694,7 +703,7 @@ def peval(e, closed_value, limit=400):
             # Probe only comparisons of rational literals. Names can be
             # bound by the caller and function calls can use sampling.
             cond = args[k]
-            if cond[0] != 'cmp' or not all(a[0] == 'num' and isinstance(a[1], (int, Fraction))
+            if cond[0] != 'cmp' or not all(a[0] == 'num' and type(a[1]) in (int, Fraction)
                                            for a in cond[2]):
                 return e
             c = closed_value(cond)
@@ -723,7 +732,7 @@ def peval(e, closed_value, limit=400):
         idx = peval(e[2], closed_value, limit)
         if base[0] == 'list':
             k = closed_value(idx)
-            if k is not None and isinstance(k[1], (int, Fraction)) and Fraction(k[1]).denominator == 1:
+            if k is not None and type(k[1]) in (int, Fraction) and Fraction(k[1]).denominator == 1:
                 kk = int(k[1])
                 if 0 <= kk < len(base[1]):
                     return base[1][kk]

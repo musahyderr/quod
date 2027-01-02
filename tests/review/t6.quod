@@ -1,0 +1,154 @@
+# PROBLEM | Quod 1.4.0 pre-release | T5 independent review
+# maths 39e5a183ba8ee3dc3334df3d6857f3471e958c83 compared with T4 0b4f6e06e10d4b89d845ad4372e306f2281321cc
+# Run with python run.py Quod-T5-review.quod. Each question also runs alone.
+# Outputs below omit timing and unrelated fields. No example received a K1 mark.
+#
+# The four changes from T4 in these 12 examples are B1, B2, I1 and I2. B1 now gives
+# a proof label where T4 refused. B2 loses a warning on an already wrong count.
+# I1 and I2 newly visit an unused branch. The other eight failures also occur on T4.
+# The four wrong numerical counts with well-defined inputs are B1n, B2, B3 and B4.
+# B7 accepts an invalid comparison. B5, B6 and I1-I4 concern refusals or warnings.
+#
+# All 14 earlier examples match the reported T5 results, including L1 and L2.
+# The 21 T4 and 21 T5 unit tests pass. No cache collision surfaced in the typed key
+# checks, including nested lists, strings, Booleans, close rational roots and
+# non-Fraction Known values. The irrational intervals tested were not cached.
+# 112 derivative, composition, let reuse and recursion checks matched their formulas.
+# No @bound_ leaked in the inspected rows, restatements, explanations or reader text.
+# Differentiating g(t) := f'(t) via g'(3) for f(x) := x^2 still refuses on both versions.
+# 336 direct exact-mode comparisons before and after partial evaluation agreed.
+# 28 integer-search controls also gave the expected branch, refusal or warning.
+#
+# B | A Boolean becomes a number when the solver unrolls a comprehension.
+# In symdiff.peval the integer test accepts True. Fraction(True) becomes 1.
+# Ev.sp_cases selects an arm only for Boolean True. With numeric 1 it takes the
+# default. For example, direct evaluation of sum(cases(k,1,2) for k in [true])
+# gives 1. The partially evaluated expression cases(1,1,2) gives 2.
+# T5 no longer probes the arms of the resulting non-comparison during folding.
+# In B1 and B2 that removes the only check of the arm the question actually uses.
+
+# B1 | T5 regression. Observed ANSWERED 0 EXACT, no warning. T4 refused.
+# Expected INCONCLUSIVE, no answer. The selected sum evaluates realroots of
+# t^2+1. Both roots are non-real and no real-only reading was stated.
+# The solver uses 2 instead, which is outside 0..1.
+question B1
+var x in 0..1
+given x=sum(cases(k,sum(t for t in realroots(t^2+1,t)),2) for k in [true])
+find c = count x
+answer c
+end
+
+# B1n | Observed ANSWERED 0 EXACT on both versions.
+# Expected 1. With the reading stated, the sum over the empty real root list
+# is 0, so x=0 is the unique solution. This separates the wrong count from B1's
+# missing refusal.
+question B1n
+note reading: real roots only
+var x in 0..1
+given x=sum(cases(k,sum(t for t in realroots(t^2+1,t)),2) for k in [true])
+find c = count x
+answer c
+end
+
+# B2 | Observed ANSWERED 0 EXACT, no warning. T4 gave 0 EXACT with the warning.
+# Expected 1 with "Real roots only. This polynomial also has non-real roots."
+# The selected countroots is 0, so the inner cases gives 0. Only x=0 works.
+# T5 loses the warning as well as giving the wrong count.
+question B2
+var x in 0..1
+given x=sum(cases(k,cases(countroots(t^2+1,t)=0,0,1),2) for k in [true])
+find c = count x
+answer c
+end
+
+# B3 | Observed ANSWERED 0 EXACT on both versions.
+# Expected 1. The comparison 1=1 produces true, so the right side is sqrt(2).
+# It lies strictly between 1 and 2. The solver uses 3 instead. No roots API is involved.
+question B3
+var x in [0,2]
+given x=sum(cases(k,sqrt(2),3) for k in [1=1])
+find c = count x
+answer c
+end
+
+# B4 | Observed ANSWERED 0 EXACT on both versions.
+# Expected 1. The roots are -1 and 1. Their sum is 0, so only x=0 works.
+# All roots are real. No special reading is needed.
+question B4
+var x in 0..1
+given x=sum(cases(k,sum(t for t in realroots(t^2-1,t)),2) for k in [true])
+find c = count x
+answer c
+end
+
+# B5 | Observed INCONCLUSIVE, no answer, non-real roots refusal on both versions.
+# Expected 1 without a warning. The true arm is 1, and x=1 is the only candidate.
+# The default containing realroots is never needed.
+question B5
+var x in 1..1
+given x=sum(cases(k,1,1+len(realroots(t^2+1,t))) for k in [true])
+find c = count x
+answer c
+end
+
+# B6 | Observed ANSWERED 1 EXHAUSTIVE with the non-real roots warning on both versions.
+# Expected 1 without a warning. Only the unused default contains countroots.
+question B6
+var x in 1..1
+given x=sum(cases(k,1,1+countroots(t^2+1,t)) for k in [true])
+find c = count x
+answer c
+end
+
+# B7 | Observed ANSWERED 1 EXHAUSTIVE on both versions. The witness check is undecided.
+# Expected ERROR or a refusal. Direct evaluation of the sum says
+# "FlkError: a truth value is compared with a number". Converting true to 1
+# before folding makes the invalid comparison k=1 look like the identity 1=1.
+question B7
+var x in 1..1
+given x=sum(cases(k=1,1,2) for k in [true])
+find c = count x
+answer c
+end
+
+# I | Interval evaluation reaches a branch excluded by an exact comparison.
+# T5 leaves comparisons containing arithmetic for runtime. During interval
+# evaluation the two sides can overlap. Ev.sp_cases then evaluates both arms.
+# Root checks in the unused arm affect the whole question. I3 and I4 show
+# the same behavior without solver specialization. A wide enclosure containing
+# the truth is still valid. These examples concern the refusal or warning.
+#
+# I1 | T5 regression. Observed INCONCLUSIVE, no answer, non-real roots refusal.
+# T4 answered 1 TESTED without a warning. Expected 1 without a root warning.
+# The fractions are equal, so x^2=1. Only +1 is in [0,2].
+question I1
+var x in [0,2]
+given x^2=cases(1/3=1/3,1,len(realroots(t^2+1,t)))
+find c = count x
+answer c
+end
+
+# I2 | T5 regression. Observed ANSWERED 1 TESTED with the non-real roots warning.
+# T4 answered 1 TESTED without a warning. Expected 1 without a warning.
+# Multiplying the decimal by 3 gives 0.999999999999999999, strictly below 1.
+# Only the first arm is live. Again x=1 is the only solution.
+question I2
+var x in [0,2]
+given x^2=cases(1/3>0.333333333333333333,1,1+countroots(t^2+1,t))
+find c = count x
+answer c
+end
+
+# I3 | Observed INCONCLUSIVE, no answer, non-real roots refusal on both versions.
+# Expected sqrt(2) BOUNDED with no warning. The exact equality selects sqrt(2).
+# The interval retry for the irrational result visits the unused realroots arm.
+question I3
+answer cases(1/3=1/3,sqrt(2),len(realroots(t^2+1,t)))
+end
+
+# I4 | Observed ANSWERED 0.707106781187 (+/- 7.1e-1) BOUNDED with the
+# non-real roots warning on both versions. Expected sqrt(2) with no warning.
+# The interval contains sqrt(2). The warning comes only from the unused countroots arm.
+question I4
+answer cases(1/3=1/3,sqrt(2),countroots(t^2+1,t))
+end

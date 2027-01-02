@@ -73,7 +73,7 @@ class _Search:
                     raise
                 except Exception:
                     return None
-            m = {k: ('num', Fraction(v)) for k, v in asg.items() if isinstance(v, (int, Fraction))}
+            m = {k: node for k, v in asg.items() if (node := symdiff.scalar_literal(v)) is not None}
             gs = []
             for g in self.givens0:
                 h = symdiff.subst(g, m) if m else g
