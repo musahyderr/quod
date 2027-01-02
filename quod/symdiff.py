@@ -689,18 +689,20 @@ def peval(e, closed_value, limit=400):
                     return acc
         return e
     if t == 'call' and e[1] == 'cases' and len(e[2]) % 2 == 1:
-        args = [peval(a, closed_value, limit) for a in e[2]]
-        rest = []
+        args = e[2]  # ordered cases
         for k in range(0, len(args) - 1, 2):
-            c = closed_value(args[k])
-            if c is not None and c[1] is True and not rest:
-                return args[k + 1]
-            if c is not None and c[1] is False:
-                continue
-            rest.extend([args[k], args[k + 1]])
-        if not rest:
-            return args[-1]
-        return ('call', 'cases', rest + [args[-1]])
+            # Probe only comparisons of rational literals. Names can be
+            # bound by the caller and function calls can use sampling.
+            cond = args[k]
+            if cond[0] != 'cmp' or not all(a[0] == 'num' and isinstance(a[1], (int, Fraction))
+                                           for a in cond[2]):
+                return e
+            c = closed_value(cond)
+            if c is None or type(c[1]) is not bool:
+                return e
+            if c[1]:
+                return peval(args[k + 1], closed_value, limit)
+        return peval(args[-1], closed_value, limit)
     if t == 'call' and e[1] == 'det' and len(e[2]) == 1:
         a = peval(e[2][0], closed_value, limit)
         rows = a[1] if a[0] == 'list' else None
