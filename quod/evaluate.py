@@ -151,7 +151,10 @@ def _memo_key(v):
         return ('b', v)
     if isinstance(v, (int, Fraction)):
         return ('q', Fraction(v))
-    if isinstance(v, I):
+    # A root's comparisons use its exact value, arithmetic uses its enclosure.
+    if type(v) is polys.Known and isinstance(getattr(v, 'exact', None), Fraction):
+        return ('known', v.exact, v.lo, v.hi)
+    if type(v) is I and v.lo == v.hi and math.isfinite(v.lo):
         return ('I', v.lo, v.hi)
     if isinstance(v, str):
         return ('s', v)

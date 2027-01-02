@@ -1,0 +1,157 @@
+# Quod 1.4.0 | Independent T4 review | PROBLEM
+# Reviewed maths at 0b4f6e06e10d4b89d845ad4372e306f2281321cc.
+# All 14 examples also reproduced on 41513e2e096f0115049114120413ae87a5c1290d. No example here
+# received a K1 mark. These are four groups of failures, with related variants.
+# Run the whole file or select one question ID. Each block stands alone. The comments
+# summarize the CLI output, omitting timings and unrelated metadata.
+# The original 21 programs matched the reported outcomes. All 21 T4 unit tests passed. All 120
+# additional ordinary derivative, alias, recursion and helper comparisons passed.
+# I found no real condition dropped by T4.4. The literal-identity filter affects only the
+# guard. Twenty checks of identity position, spelling and find kind passed. Negative literals
+# such as -1=-1 are parsed as negation and can leave a mixed-root count at TESTED. That is not
+# a proof.
+# Root refusal means INCONCLUSIVE with a null answer and the following detail.
+# This polynomial has non-real roots. State which roots are meant. For real roots only, add
+# note reading: real roots only.
+# Root warning means the following warning.
+# Real roots only. This polynomial also has non-real roots.
+# M1-M4 | Helper cache collision | Wrong values and a missed refusal
+# a and b are distinct exact rational roots. Both have interval endpoints 0.3333333333333333
+# and 0.33333333333333337. Tracing _memo_key in quod/evaluate.py showed identical keys. Direct
+# comparison without f returns [true, false]. Increasing the gap to 1/10^12 restores all four
+# expected results.
+# M1 | Observed ANSWERED [true, true] EXACT
+# Expected [true, false]. The second root exceeds 1/3 by exactly 1/10^17.
+# Only the interval endpoints enter the helper cache key. Reversing the calls gives [false,
+# false].
+question M1
+a := realroots(3*x-1,x)[0]
+b := realroots(x-1/3-1/10^17,x)[0]
+f(v) := v=1/3
+answer [f(a),f(b)]
+end
+# M2 | Observed ANSWERED 2 EXHAUSTIVE
+# Expected 1. Only a equals 1/3.
+# The comprehension counts the cached true twice.
+question M2
+a := realroots(3*x-1,x)[0]
+b := realroots(x-1/3-1/10^17,x)[0]
+f(v) := v=1/3
+answer count(f(v) for v in [a,b])
+end
+# M3 | Observed ANSWERED [7, 7] EXACT
+# Expected INCONCLUSIVE, answer null. The second call needs a reading for the roots of t^2+1.
+# The cache skips the second branch. Calling f(b) alone triggers the refusal.
+question M3
+a := realroots(3*x-1,x)[0]
+b := realroots(x-1/3-1/10^17,x)[0]
+f(v) := cases(v=1/3,7,len(realroots(t^2+1,t)))
+answer [f(a),f(b)]
+end
+# M4 | Observed ANSWERED [7, 7] EXACT with no warning
+# Expected [7, 0] with the real-roots warning.
+# Reusing the first call skips the second count and loses its warning.
+question M4
+a := realroots(3*x-1,x)[0]
+b := realroots(x-1/3-1/10^17,x)[0]
+f(v) := cases(v=1/3,7,countroots(t^2+1,t))
+answer [f(a),f(b)]
+end
+# D1-D4 | Primed derivative captures an outer variable | Wrong values
+# symdiff.prime_call uses __p1 for a first derivative and __p2 for a second derivative. Both
+# names are accepted in user programs. In D1, D3 and D4, replacing __p1 with x throughout
+# restores the expected behavior. D4 also refuses as expected with deriv(f(z),z,1).
+# D1 | Observed ANSWERED [0, 0] EXACT
+# Expected [0, 1]. The derivative with respect to z is the outer variable __p1.
+# The generated first-derivative variable has the same name and captures the outer variable.
+question D1
+f(z) := z*__p1
+answer coeffs(f'(0),__p1,1)
+end
+# D2 | Observed ANSWERED [0, 0] EXACT
+# Expected [4, 6]. The second derivative is twice the outer parameter.
+# The second derivative similarly captures __p2.
+question D2
+f(z) := z^2*__p2
+h(__p2) := f''(0)
+answer [h(2),h(3)]
+end
+# D3 | Observed ANSWERED 0 (+/- 3.2e-322) BOUNDED
+# Expected 1/2, or an enclosure containing 1/2. The integrand is the integration variable.
+# The derivative expansion changes the integrand to zero.
+question D3
+f(z) := z*__p1
+answer integral(f'(0),__p1,0,1)
+end
+# D4 | Observed ANSWERED [-1, 1] EXACT
+# Expected INCONCLUSIVE, answer null. Writing u for __p1, the polynomial is u^2-u+1 with
+# discriminant -3.
+# Capture changes f to z^2 and its derivative at 1 to 2. The checker receives u^2-1.
+question D4
+f(z) := z*__p1
+answer realroots(__p1^2-f'(1)+1,__p1)
+end
+# S1-S4 | Untaken branches in solver conditions | False refusals and warnings
+# The outer cases selects 1. The solver still calls the root checker through specialize ->
+# peval -> closed on an expression in the other arm. The observed path is separate from
+# _freeze_closed_lets.
+# S1 | Observed Root refusal. There is no answer.
+# Expected 1 EXHAUSTIVE, without a warning. The condition is x=1.
+# Partial evaluation visits the unused sum iterator before selecting the true arm.
+question S1
+r := realroots(z^2+1,z)
+var x in 1..1
+given x=cases(true,1,sum(t for t in r))
+find c = count x
+answer c
+end
+# S2 | Observed Root refusal. There is no answer.
+# Expected 1 EXHAUSTIVE, without a warning.
+# The solver probes the nested condition inside the unused outer arm.
+question S2
+var x in 1..1
+given x=cases(true,1,cases(len(realroots(z^2+1,z))=0,1,2))
+find c = count x
+answer c
+end
+# S3 | Observed ANSWERED 1 EXHAUSTIVE with root warning
+# Expected 1 EXHAUSTIVE, without a warning.
+# The solver evaluates the filter of an unused sum. Only the warning is wrong.
+question S3
+var x in 1..1
+given x=cases(true,1,sum(k for k in 1..1 if countroots(z^2+1,z)=0))
+find c = count x
+answer c
+end
+# S4 | Observed ANSWERED 1 EXHAUSTIVE with root warning
+# Expected 1 EXHAUSTIVE, without a warning.
+# The unused nested condition sets a warning for the whole question.
+question S4
+var x in 1..1
+given x=cases(true,1,cases(countroots_mult(z^2+1,z)=0,1,2))
+find c = count x
+answer c
+end
+# L1-L2 | Eager evaluation policy | Missing refusals only
+# The count 0 is numerically consistent with x=1 outside [2,3]. These two examples concern the
+# policy that evaluated arguments and list entries require the reading even when their values
+# are discarded. Changing [2,3] to [1,3] triggers the expected refusal in both programs.
+# L1 | Observed ANSWERED 0 EXACT
+# Expected INCONCLUSIVE under the eager-argument rule tested by T3 discard.
+# Inlining g removes its argument. The solver excludes x=1 without checking the root list.
+question L1
+g(v) := 1
+var x in [2,3]
+given x=g(realroots(t^2+1,t))
+find c = count x
+answer c
+end
+# L2 | Observed ANSWERED 0 EXACT
+# Expected INCONCLUSIVE under eager list evaluation.
+# Folding the length of the one-element list skips its root expression.
+question L2
+var x in [2,3]
+given x=len([realroots(t^2+1,t)])
+find c = count x
+answer c
+end

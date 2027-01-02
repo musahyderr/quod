@@ -40,6 +40,8 @@ PAPERS = []  # the exam papers used during development are not part of this repo
 
 # suites that are not lists of questions: the files that they test directly ('*': any engine file)
 FILES = {
+    't5_memo': {'tests/review/t5.quod', 'tests/t5_cases.py', 'tests/t5_memo_tests.py',
+                 'quod/evaluate.py', 'quod/polys.py', 'quod/interval.py'},
     't4_zero': {'tests/review/t4.quod', 'tests/t4_cases.py', 'tests/t4_zero_tests.py',
                  'quod/program.py', 'quod/factorsplit.py'},
     't4_freeze': {'tests/review/t4.quod', 'tests/t4_cases.py', 'tests/t4_freeze_tests.py',
