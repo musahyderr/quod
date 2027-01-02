@@ -655,6 +655,49 @@ def scalar_literal(value):
     return None
 
 
+def _case_number(e):
+    """Check definedness and size before an exact cases probe. Never cancel a domain error."""
+    if e[0] == 'num' and type(e[1]) in (int, Fraction):
+        q = Fraction(e[1])
+    elif e[0] == 'neg':
+        v = _case_number(e[1])
+        return None if v is None else -v
+    elif e[0] == 'bin':
+        a, b = _case_number(e[2]), _case_number(e[3])
+        if a is None or b is None:
+            return None
+        if e[1] == '+':
+            q = a + b
+        elif e[1] == '-':
+            q = a - b
+        elif e[1] == '*':
+            q = a * b
+        elif e[1] == '/' and b:
+            q = a / b
+        elif e[1] == '^' and b.denominator == 1 and abs(b) <= 256:
+            size = max(abs(a.numerator), a.denominator)
+            # Limit each part of the base to 32 digits. Bound both powers
+            # before computing either one (2**850 < 10**256).
+            if (not a and b <= 0) or size >= 10**32 or size.bit_length() * abs(b.numerator) > 850:
+                return None
+            q = a ** b.numerator
+        else:
+            return None
+    else:
+        return None
+    return q if max(abs(q.numerator), q.denominator) < 10**256 else None
+
+
+def rational_condition(e):
+    """Only the evaluator chooses the arm. Both sides of and/or must be eligible."""
+    if e[0] == 'not':
+        return rational_condition(e[1])
+    if e[0] in ('and', 'or'):
+        return rational_condition(e[1]) and rational_condition(e[2])
+    return (e[0] == 'cmp' and 'in' not in e[1]
+            and all(_case_number(a) is not None for a in e[2]))
+
+
 def peval(e, closed_value, limit=400):
     """Partial evaluation: unroll sum/list/prod comprehensions over closed finite ranges,
     resolve cases(...) whose conditions are closed, and index list literals by closed indices.
@@ -700,11 +743,8 @@ def peval(e, closed_value, limit=400):
     if t == 'call' and e[1] == 'cases' and len(e[2]) % 2 == 1:
         args = e[2]  # ordered cases
         for k in range(0, len(args) - 1, 2):
-            # Probe only comparisons of rational literals. Names can be
-            # bound by the caller and function calls can use sampling.
             cond = args[k]
-            if cond[0] != 'cmp' or not all(a[0] == 'num' and type(a[1]) in (int, Fraction)
-                                           for a in cond[2]):
+            if not rational_condition(cond):
                 return e
             c = closed_value(cond)
             if c is None or type(c[1]) is not bool:

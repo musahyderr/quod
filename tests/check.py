@@ -40,6 +40,8 @@ PAPERS = []  # the exam papers used during development are not part of this repo
 
 # suites that are not lists of questions: the files that they test directly ('*': any engine file)
 FILES = {
+    't6_conditions': {'tests/review/t6.quod', 'tests/t6_cases.py', 'tests/t6_conditions_tests.py',
+                      'quod/symdiff.py', 'quod/evaluate.py', 'quod/_solve_search.py'},
     't6_boolean': {'tests/review/t6.quod', 'tests/t6_cases.py', 'tests/t6_boolean_tests.py',
                    'quod/symdiff.py', 'quod/evaluate.py', 'quod/_solve_search.py'},
     't5_discard': {'tests/review/t5.quod', 'tests/t5_cases.py', 'tests/t5_discard_tests.py',

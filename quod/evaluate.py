@@ -918,7 +918,12 @@ class Ev(_Arithmetic, _Operators):
             raise FlkError('cases needs pairs (condition, value) and a final default value')
         possible = []
         for k in range(0, len(args) - 1, 2):
-            c = self.ev(args[k], env)
+            if self.mode == 'interval' and symdiff.rational_condition(args[k]):
+                # A retry for the value must not blur an exact branch decision.
+                # Keep the exact probe separate from interval memoization.
+                c = Ev(deadline=self.deadline).ev(args[k], {})
+            else:
+                c = self.ev(args[k], env)
             if c is True:
                 possible.append(args[k + 1])
                 break
