@@ -98,6 +98,8 @@ class _Operators:
                                 raise NoValue('beyond the edge of a domain')
                     except NOWHERE as ex:
                         raise Inconclusive('a filter condition has no value for one of the items: %s' % ex)
+                    if c is not None and not isinstance(c, bool):  # as for any: a number is not a truth value
+                        raise FlkError('a filter needs a truth value, got a number')
                     if c is None and self.mode == 'interval':
                         c = self.exact_filter(gens, cond, env, env2)
                     if c is None:
@@ -157,6 +159,8 @@ class _Operators:
                 raise Inconclusive('truth value undecided')
             return v
         if agg == 'all':
+            if any(x is not None and not isinstance(x, bool) for x in out):
+                raise FlkError('all needs truth values, got a number')
             if any(x is None for x in out):
                 raise Inconclusive('truth value undecided')
             return all(out)

@@ -733,6 +733,10 @@ def peval(e, closed_value, limit=400):
                     if not terms:
                         return {'sum': ZERO, 'prod': ONE, 'all': ('const', True)}[agg]
                     acc = terms[0]
+                    if len(terms) == 1:
+                        # Keep the operation with its identity, so that a single term keeps the type check
+                        # that direct evaluation makes: sum over [true] is an error, not true.
+                        acc = ('and', ('const', True), acc) if agg == 'all' else ('bin', '+' if agg == 'sum' else '*', ZERO if agg == 'sum' else ONE, acc)
                     for q in terms[1:]:
                         if agg == 'all':
                             acc = ('and', acc, q)
