@@ -9,9 +9,13 @@ program. Quod is still **beta**.
 
 What changes for you:
 - **Sums, products and counts of polynomial roots.** The conventions now say that "the roots" of a polynomial
-  means all complex roots with multiplicity unless the question says real. A sum, product or count over the real
-  roots of a polynomial that also has non-real roots is refused unless the program states
-  `note reading: real roots only`. `countroots` keeps its answer with a warning.
+  means all complex roots with multiplicity unless the question says real. If a polynomial also has non-real
+  roots, `realroots` is refused unless the program states `note reading: real roots only`, even for a bare list
+  or a list that is rebuilt before use. The same holds for `solutions` and `count` of one polynomial equation
+  over the whole real line. `countroots` keeps its answer with a warning; `maxrealroot` is unchanged.
+- **Exact coefficients inside root operators.** `coeffs(p(x), x, d)` used inside `powersums` and similar now
+  keeps exact rational coefficients, so reversing a polynomial's coefficients gives an exact answer instead of an
+  error.
 - **Proved search windows.** `bound n in L..U because not (G)` searches all integers through a finite window, after
   Quod proves that G fails outside it on both sides. An unproved window is refused. A bare range described as
   chosen or restated by hand now carries a warning.
