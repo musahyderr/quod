@@ -7,6 +7,8 @@ version are in [`docs/releases/`](docs/releases/).
 Translation checking: Quod now guards against the ways an AI was seen to translate a question into the wrong
 program. Quod is still **beta**.
 
+Open: a zero-width range written with trigonometry can still give a wrong BOUNDED answer (ledger 66, fix in 1.4.1). Release notes: docs/releases/RELEASE_v1.4.0.md.
+
 What changes for you:
 - **User-defined functions.** A declared function takes precedence over the built-in of the same name, including during symbolic evaluation. The localminima diagnostic names the correct operator.
 - **Domain endpoints.** Search enclosures admitted excluded solutions and witnesses. Check membership separately, using exact values when available and refusing uncertain linear solutions.

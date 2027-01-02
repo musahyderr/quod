@@ -57,6 +57,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Integral variable named like a found value | `integral(cases(m=0,1,0), m, 1, 2)` used the outer m | fixed in 1.4.0 |
 | Redefined true or false | `true := false` changed shortcut results | now an ERROR (1.4.0) |
 | Numbers as truth values | `all(k for k in [0])`, `if k` with a number; single-item sums skipped type checks | now an ERROR (1.4.0) |
+| Zero-width range written with trigonometry | `var x in [1/2, cos(pi/3)]`: the optimizer used the wider search range, so max, min, sup and options could be wrong BOUNDED (final review P1-P6, also in 1.3.0). Write such a range as a single value | open, fix planned for 1.4.1 |
 
 ## Other issues
 
@@ -76,3 +77,5 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
   whose value is dropped by `len`, does not ask for the real-roots note. The answer is unaffected.
 - `tools/explain.py` crashes on `roots` called with one argument (trap sw10). Quod itself refuses that question.
 - The reader (`--read`) can crash while rounding a very large enclosure such as `1e+30 (+/- 1.1e+21)` (tests/fartails.flk ft7). The answer and its label are correct; only the reader display fails.
+- Range ends given as a named constant (`a := ln(e)`, then `[0, a]`) or a few other exact endpoints can now be refused where 1.3.0 answered (final review R1-R4).
+- An integer range cannot end at `floor(pi)` (ERROR: Inexact), and `(1+1)..(3^2)` is read as a real interval; write `1+1..3^2` (R5, R6).

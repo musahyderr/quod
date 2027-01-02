@@ -18,7 +18,7 @@ Write a maths question as a short program. Quod answers it, says whether the ans
 
 > [!WARNING]
 > **Beta.** Outside reviews have found answers labelled as proved that were wrong. Every one found so far is fixed
-> (the latest in 1.3.0) and listed in the [soundness ledger](docs/SOUNDNESS_LEDGER.md). Read
+> (the latest in 1.4.0, after nine review rounds) or listed as open; all are in the [soundness ledger](docs/SOUNDNESS_LEDGER.md). Read
 > [Known issues](docs/KNOWN_ISSUES.md) before relying on any result.
 
 ---
@@ -32,6 +32,22 @@ when the question was set up wrong.
 Quod is a small language for writing maths questions as programs. When you run a program, Quod answers it **and
 tells you exactly how far to trust the answer**: proved, only checked numerically, or refused. It also reads your
 program back in plain words, so you can check it asks the question you meant.
+
+## What makes Quod different
+
+| Strength | What it means for you |
+|---|---|
+| **A level of proof on every answer** | EXACT, EXHAUSTIVE, BOUNDED, TESTED or refused. A proved answer and a numerical guess never look the same. |
+| **Refuses rather than guesses** | When Quod cannot establish an answer, it says so. On the 545-question soundness bench it refused 237 and got **0 wrong**. |
+| **Reads the question back** | Every program is restated in plain words, so a misread question is visible before you trust the answer. |
+| **An independent second check** | The small K1 kernel and a separate final checker re-verify many answers without trusting the engine. |
+| **Public record of its own mistakes** | Every wrong answer ever found is in the [soundness ledger](docs/SOUNDNESS_LEDGER.md), with its cause and the test that now guards it. |
+| **Built to work with an AI** | The AI translates the question; Quod does the mathematics and says how far to trust it. |
+
+**How it compares.** A computer algebra system such as Mathematica or SymPy covers far more mathematics, but gives a
+number without saying whether to trust it. A proof assistant such as Lean gives near-certain proofs, but each one takes
+an expert hours to write. Quod sits between them: answers in seconds for exam-style questions, each with an honest
+level of proof.
 
 ## What you can do with Quod
 
@@ -260,6 +276,9 @@ certainty, not score.
 
 ## Limits
 
+- **Known open edge cases.** A few wrong proof labels remain for unusual programs, for example a range of zero
+  width written with trigonometry, such as `[1/2, cos(pi/3)]`. They are listed in [Known issues](docs/KNOWN_ISSUES.md)
+  and scheduled for 1.4.1.
 - **Some proof labels have been wrong in this beta.** Each one found is listed in
   [Known issues](docs/KNOWN_ISSUES.md) and the [soundness ledger](docs/SOUNDNESS_LEDGER.md), and fixed with a test
   that failed first.
