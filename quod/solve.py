@@ -93,6 +93,27 @@ class Var:
         return (a <= b and (a > lo if left_open else a >= lo)
                 and (b < hi if right_open else b <= hi))
 
+    def contains_rational(self, x, defs):
+        """Separate exclusion from uncertainty at either declared endpoint."""
+        from . import quadratic
+        lo, hi, left, right = self.membership
+        for k, (bound, strict) in enumerate(((lo, left), (hi, right))):
+            if (x < bound if k else x > bound) or not strict and x == bound:
+                continue
+            if isinstance(bound, Fraction) or not hasattr(self, 'endpoints'):
+                return False
+            try:
+                field = quadratic.Field()
+                a, b = quadratic.value(self.endpoints[k], {}, field)
+                sign = field.sign((x - a, -b)) * (-1 if k else 1)
+            except quadratic.Unsupported:
+                raise Inconclusive('cannot decide membership at a domain endpoint')
+            if 'sqrt' in defs:
+                raise Inconclusive('cannot decide membership at a domain endpoint')
+            if sign < 0 or strict and sign == 0:
+                return False
+        return True
+
     def full(self):
         """Enclosure of the whole domain."""
         return I(self.lo, self.hi)

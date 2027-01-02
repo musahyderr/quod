@@ -8,6 +8,7 @@ Translation checking: Quod now guards against the ways an AI was seen to transla
 program. Quod is still **beta**.
 
 What changes for you:
+- **Domain endpoints.** Search enclosures admitted excluded solutions and witnesses. Check membership separately, using exact values when available and refusing uncertain linear solutions.
 - **Known issue.** A true witness in `any` can hide a type error in a later item. Evaluation order is unchanged.
 - **Name checks.** The same restrictions apply inside range endpoints, ODEs, derived statements, shared declarations and each reading.
 - **Comprehensions.** An index named `comp` no longer stops the file during lint.

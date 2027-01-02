@@ -1,0 +1,164 @@
+# PROBLEM
+# Quod 1.4.0 | Independent T8 review
+# maths 3112ef0f56076fe5f68edc03d61e923198b661e2
+# Compared with ffd057e765f2d2ab75e01b2ef0ef0f1e39eac7d9
+# Run with python run.py Quod-T8-review.quod. Each question stands alone.
+#
+# The release gate fails on N1 alone. N1-N7 are NORMAL programs with wrong
+# proof labels. They use ordinary interval notation, constants and comparisons.
+# They never redefine an operator or a constant. These are seven examples
+# of one endpoint problem. N7 shows how N1 affects option selection.
+# U1-U6 are UNUSUAL because each reuses a special operator's name. Four
+# give incorrect EXACT results and two give errors. They do not determine
+# the release verdict. All 13 examples reproduce on both commits.
+# None of the wrong answers received K1 or independent confirmation.
+#
+# Controls and scope
+# All 14 prior cases matched the T8 expectations, including the documented
+# A1 behavior. Of 57 earlier cases, only T4 C6 changed, as intended. All
+# 84 T4-T8 unit tests passed. The kernel SHA256 still starts with 8fabd542.
+# I checked all 33 SPECIAL names. Nine are reserved as functions. All 18
+# overridable binder names passed derivative, Boolean-argument and finite-sum
+# tests. The other six are covered below. Forty other overridable built-ins
+# passed direct, derivative, sum and coefficient checks. All 126 legal-name
+# controls passed, including i, comp, call and identifiers resembling reserved
+# words. I did not rerun the release benchmark.
+#
+# NORMAL | A search enclosure is used to accept an out-of-domain point
+# In quod/program.py, parse_domain takes an output list named inner. At
+# line 319 it reassigns inner to the two text fragments. The extension at
+# line 338 updates this new list. I verified that the caller's list stays
+# empty. The membership assignment at lines 931-932 is therefore skipped.
+# For [0,ln(e)) the search upper end was 1.0000000000000009. For
+# (sin(pi/2),2] the search lower end was 0.9999999999999996. Both outer
+# enclosures admit 1. Quod accepts 1 even though the exact domains exclude
+# it. This reproduces the kind of witness error listed as fixed under
+# Claim witnesses in docs/KNOWN_ISSUES.md. An inconclusive response is safe
+# if the engine cannot establish exact membership.
+# N1 | NORMAL | Wrong exact count at an open upper end
+# Observed ANSWERED 1 EXACT. Expected 0.
+# ln(e)=1, so the interval is [0,1). Its only proposed solution is excluded.
+# Control with [0,1) gave 0 EXACT.
+question N1
+var x in [0,ln(e))
+given x=1
+find c = count x
+answer c
+end
+# N2 | NORMAL | False existence proof at an open lower end
+# Observed ANSWERED true BOUNDED with witness x=1. Expected false.
+# sin(pi/2)=1, so every admissible x is strictly greater than 1.
+# Control with (1,2] gave false BOUNDED.
+question N2
+var x in (sin(pi/2),2]
+find c = exists x=1
+answer c
+end
+# N3 | NORMAL | Spurious solution
+# Observed ANSWERED [2.0] BOUNDED. Expected [].
+# The principal square root of 2 squares to 2. The left endpoint is open.
+# Control with (2,3] gave [] EXACT.
+question N3
+var x in (sqrt(2)^2,3]
+given x=2
+find s = solutions x
+answer s
+end
+# N4 | NORMAL | False counterexample on an empty domain
+# Observed ANSWERED false BOUNDED with witness x=1. Expected true.
+# [1,ln(e)) is [1,1), which is empty. There is no counterexample.
+# Control with [1,1) gave true BOUNDED.
+question N4
+var x in [1,ln(e))
+find c = forall x!=1
+answer c
+end
+# N5 | NORMAL | Wrong exact count at a closed irrational end
+# Observed ANSWERED 1 EXACT. Expected 0.
+# This is an ordinary decimal approximation compared with an exact radical.
+# The decimal is positive and its square exceeds 2 by exactly
+# 14481069235364401 / 10^32. It lies outside the interval even though the
+# endpoint is included. The slightly smaller 1.4142135623730950 is inside
+# and correctly gave 1.
+question N5
+var x in [0,sqrt(2)]
+given x=1.4142135623730951
+find c = count x
+answer c
+end
+# N6 | NORMAL | Exact value for a nonexistent solution
+# Observed ANSWERED 1 EXACT. Expected no solution and no value.
+# As in N1, x=1 is excluded. Control with [0,1) returned ERROR with
+# "the conditions have no solution".
+question N6
+var x in [0,ln(e))
+given x=1
+find v = value x
+answer v
+end
+# N7 | NORMAL | Wrong option from the same count as N1
+# Observed ANSWERED 2 EXACT, computed value 1, option 2. Expected option 1
+# with value 0. There are no solutions. The wrong option was selected
+# directly, without elimination. Control with [0,1) chose option 1.
+question N7
+var x in [0,ln(e))
+given x=1
+find c = count x
+answer c
+options 0 | 1
+end
+# UNUSUAL | Six accepted user definitions still dispatch to special operators
+# Ev.call in quod/evaluate.py treats a definition as an overriding helper
+# only when its name is in symdiff.BINDERS. The following six are in
+# Ev.SPECIAL but outside that set. The declarations pass parsing and arity
+# checks. Ordinary calls still execute the built-in. Renaming just the
+# function to helper gave the expected value in every block. If such names
+# are intended to be reserved, a declaration error would also be safe.
+#
+# U1 | UNUSUAL | Built-in closed_form takes precedence
+# Observed ANSWERED false EXACT. Expected 3.
+# The declared function adds its arguments. The built-in compares 1 and 2.
+question U1
+closed_form(a,b) := a+b
+answer closed_form(1,2)
+end
+# U2 | UNUSUAL | Built-in eigenvalues takes precedence
+# Observed ANSWERED [2] EXACT. Expected 7.
+# The declared function returns 7 for every matrix. Quod returned the
+# eigenvalue of the one-by-one matrix instead.
+question U2
+eigenvalues(A) := 7
+answer eigenvalues([[2]])
+end
+# U3 | UNUSUAL | Built-in nullspace takes precedence
+# Observed ANSWERED [] EXACT. Expected 7.
+# The declared function is constant. The empty basis describes the kernel
+# of the matrix, which is a different calculation.
+question U3
+nullspace(A) := 7
+answer nullspace([[2]])
+end
+# U4 | UNUSUAL | Built-in substitution takes precedence
+# Observed ANSWERED true EXACT. Expected 7.
+# The helper returns 7 regardless of its three arguments. Both integrals
+# equal 1. Quod checks a substitution between them. The renamed helper
+# gave 7.0 BOUNDED.
+question U4
+substitution(a,b,c) := 7
+answer substitution(i,integral(1,i,0,1),integral(1,t,0,1))
+end
+# U5 | UNUSUAL | False error for a user function called localmaxima
+# Observed ERROR, "localmaxima(f [, lo, hi]) with f a defined function of
+# one variable". Expected 3. The declared function maps 2 to 2+1.
+question U5
+localmaxima(x) := x+1
+answer localmaxima(2)
+end
+# U6 | UNUSUAL | False error for a user function called localminima
+# Observed ERROR, "localmaxima(f [, lo, hi]) with f a defined function of
+# one variable". Expected 3. The declared function maps 2 to 2+1.
+# The diagnostic also names localmaxima instead of localminima.
+question U6
+localminima(x) := x+1
+answer localminima(2)
+end

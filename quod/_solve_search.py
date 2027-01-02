@@ -580,6 +580,11 @@ class _Search:
                 return []
             if r is not True:
                 return None  # undecided at the point: leave it to the search
+        for v in self.reals:
+            x = env[v.name]
+            if not v.admits(x):
+                if not v.contains_rational(x, self.mk('exact').defs):
+                    return []
         return [env]
 
     def exact_env(self, env):

@@ -503,11 +503,49 @@ class _Solutions:
                 out[k] = [p.hull(q) for p, q in zip(out[k], h)]
         return out
 
+    def endpoint_solution(self, v, k, box):
+        """A narrow box touching a closed end can contain that exact solution."""
+        from . import claims, guard
+        gs = getattr(self, 'declared_givens', ())
+        if len(self.vars) != 1 or len(gs) != 1 or gs[0][:2] != ('cmp', ['=']):
+            return False
+        ev = self.mk('interval')
+        end = v.endpoints[k]
+        if claims.names(end) - {'pi', 'e'} or guard.calls([end, gs[0]], set(ev.defs) | set(ev.odes)):
+            return False
+        try:
+            x = I.of(ev.ev(end, {}))
+            if not (box.lo <= x.lo <= x.hi <= box.hi):
+                return False
+            if not (x.hi < v.membership[1] if not k else x.lo > v.membership[0]):
+                return False
+            a, b = symdiff.subst(gs[0], {v.name: end}, ev.defs)[2]
+            if claims.names([a, b]) - {'pi', 'e'}:
+                return False
+            return claims.equal(ev, claims.Range(ev, None, claims.N(0), claims.N(1)), a, b)
+        except (claims.Unknown, claims.Restart, *claims.BAD) as ex:
+            claims.quiet(ex)
+            return False
+
     def confirm(self, env, resolved=None):
         """confirm_point, but a solution next to a corner is refused: the slopes beside the corner may
         satisfy the conditions although there is no derivative at the corner itself. (Without a solution
         beside it there is none at it either: a derivative is never away from all slopes nearby.)"""
         found = self.confirm_point(env, resolved)
+        if found is not None:
+            for v in self.reals:
+                if not hasattr(v, 'endpoints') or v.admits(found[v.name]):
+                    continue
+                box = I.of(found[v.name])
+                for k, bound in enumerate(v.membership[:2]):
+                    if not isinstance(bound, float) or not math.isfinite(bound):
+                        continue
+                    strict = v.membership[k+2]
+                    edge = box.hi if k else box.lo
+                    if (edge < bound if k else edge > bound) or not strict and edge == bound:
+                        continue
+                    if strict or not self.endpoint_solution(v, k, box):
+                        raise Inconclusive('cannot confirm a solution at a domain endpoint')
         ev = self.ev()
         guarded = [g for g in self.givens if _has_guard(g, ev.defs)] if found is not None else []
         if guarded:

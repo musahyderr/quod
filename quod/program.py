@@ -305,6 +305,36 @@ def stdlib():
     return _stdlib_cache
 
 
+def endpoint_value(ast, mk):
+    ev = mk('exact')
+    try:
+        return creal(ev.ev(ast, {}))
+    except Inexact:
+        # Only closed built-in identities. Numerical closeness is never equality.
+        from . import claims
+        if claims.names(ast) <= {'e', 'pi'} and not guard.calls(ast, set(ev.defs) | set(ev.odes)):
+            # An enclosure proposes an integer. Only an identity can establish it.
+            interval = mk('interval')
+            try:
+                box = creal(interval.ev(ast, {}))
+                if isinstance(box, I) and box.width < 1 and math.isfinite(box.lo):
+                    n = math.ceil(box.lo)
+                    dom = claims.Range(interval, None, claims.N(0), claims.N(1))
+                    if n <= box.hi and claims.equal(interval, dom, ast, claims.N(n)):
+                        return Fraction(n)
+            except (claims.Unknown, claims.Restart, *claims.BAD) as ex:
+                claims.quiet(ex)
+        from . import quadratic
+        if 'sqrt' not in ev.defs:
+            try:
+                a, b = quadratic.value(ast, {})
+                if not b:
+                    return a
+            except quadratic.Unsupported:
+                pass
+        raise
+
+
 def parse_domain(spec, mk, inner=None):
     spec = spec.strip()
     if spec == 'R':
@@ -316,18 +346,19 @@ def parse_domain(spec, mk, inner=None):
         ev = mk('exact')
         return ('int', ev.as_int(ev.ev(parse_expr(a), {})), ev.as_int(ev.ev(parse_expr(b), {})))
     if spec[0] in '[(' and spec[-1] in '])':
-        inner = split_top(spec[1:-1], ',')
-        if len(inner) != 2:
+        parts = split_top(spec[1:-1], ',')
+        if len(parts) != 2:
             raise FlkError('domain needs two endpoints: %s' % spec)
         ends = []
-        for s in inner:
+        for s in parts:
             if s in ('inf', '+inf'):
                 ends.append(math.inf)
             elif s == '-inf':
                 ends.append(-math.inf)
             else:
                 try:
-                    v = I.of(creal(mk('exact').ev(parse_expr(s), {})))
+                    ast = parse_expr(s)
+                    v = I.of(endpoint_value(ast, mk))
                 except (Inexact, TypeError):
                     v = I.of(creal(mk('interval').ev(parse_expr(s), {})))
                 ends.append(v)
@@ -350,7 +381,7 @@ def exact_ends(spec, mk):
     out = []
     for s in split_top(spec[1:-1], ','):
         try:
-            v = creal(mk('exact').ev(parse_expr(s), {}))
+            v = endpoint_value(parse_expr(s), mk)
         except (Inexact, TypeError, ValueError, ZeroDivisionError, FlkError, FlkSyntaxError):
             v = None
         out.append(Fraction(v) if isinstance(v, (int, Fraction)) and not isinstance(v, bool) else None)
@@ -930,6 +961,7 @@ def compute(q, shared, ctx):
                     vs[-1].exact = ends
                     if inner:
                         vs[-1].membership = (*inner, d[3], d[4])
+                        vs[-1].endpoints = domain_expressions(spec)
                     if d[3] and not math.isinf(d[1]):
                         extra.append(('cmp', ['>'], [('name', nme), ('num', declared[0] if declared[0] is not None else Fraction(d[1]))]))
                     if d[4] and not math.isinf(d[2]):
@@ -946,6 +978,7 @@ def compute(q, shared, ctx):
                 # Specialization and objective-specific bounds belong to one find.
                 # Deferred comparisons must keep the solver that proved their bound.
                 search = Solver(mk, vs, q.givens + extra + implied)
+                search.declared_givens = q.givens
                 search.base_givens = q.givens + extra  # without implied ones, for find set
                 search.hints = certify.parse_hints(q.hints)
                 return search

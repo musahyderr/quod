@@ -67,6 +67,7 @@ Every wrong answer found in the engine, newest last. "Paper effect" compares the
 | 61 | T8 R1 | On ffd057e the lint pass treated the pair (comp, iterable) as a whole comprehension. The CLI crashed before running any question. | Share the comprehension traversal with the free-name check and visit only expressions. R1 returns 1 EXHAUSTIVE. | t8_names_tests | T8.3 |
 | 62 | T8 T1–T3 | On ffd057e a range endpoint could bind true. An ODE could name its variable true or its function false. All three programs returned answers despite the language restriction. | Check original declarations, bounds and ODE syntax, including shared lines and individual readings. Each invalid binding gives ERROR. | t8_names_tests | T8.4 |
 | 63 | T8 A1, open | In 1.3.0 and ffd057e a true witness stops any before a later number is type checked. Reversing the input order gives ERROR. | Document both orders in Known Issues. No engine change. | t8_names_tests | T8.5 |
+| 64 | T9 N1–N7 | Reproduced on efe1457 and 3112ef0. Domain endpoints. | Search enclosures admitted excluded solutions and witnesses. Check membership separately, using exact values when available and refusing uncertain linear solutions. | tests/review/t9.quod | T9.1 |
 
 Caught before any commit (v0.2, step 4): the new areas by sections gave a false error bar where the boundary has a corner, `y <= abs(x - 1)`; Taylor's formula was used across it. The comparison of the paper answers found it (23 Jan shift 1, Q25: "no solution", right is 77). Tests ar7 and the suite `areas`.
 
