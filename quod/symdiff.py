@@ -731,7 +731,7 @@ def peval(e, closed_value, limit=400):
                     if agg == 'list':
                         return ('list', terms)
                     if not terms:
-                        return {'sum': ZERO, 'prod': ONE, 'all': ('name', 'true')}[agg]
+                        return {'sum': ZERO, 'prod': ONE, 'all': ('const', True)}[agg]
                     acc = terms[0]
                     for q in terms[1:]:
                         if agg == 'all':
