@@ -89,5 +89,27 @@ class Overrides(Review):
                     '1', 'EXHAUSTIVE')
 
 
+class Generators(Review):
+    def test_generator_named_comp(self):
+        row = self.answer(CASES['R1'], '1', 'EXHAUSTIVE')
+        self.assertEqual(row.get('k1_status'), 'ACCEPT', row)
+        self.assertTrue(row.get('k1_mark'))
+
+    def test_generator_shapes(self):
+        for name in ('comp', 'call', 'name', 'list'):
+            with self.subTest(name=name):
+                self.answer(CASES['R1'].replace('comp', name), '1', 'EXHAUSTIVE')
+        self.answer('question q\nanswer sum(comp+x for comp,x in [[1,2]])\nend', '3', 'EXHAUSTIVE')
+        self.reserved('question q\nanswer sum(comp for comp in [sum(pi for pi in [1])])\nend', 'pi')
+
+    def test_lint_before_running(self):
+        from run import lint_file
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'r1.quod'
+            path.write_text(CASES['R1'], encoding='utf8')
+            self.assertEqual(lint_file(str(path)), 0)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

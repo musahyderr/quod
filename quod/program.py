@@ -411,6 +411,12 @@ def warnings_of(q, *, citations_only=False):
     return out
 
 
+def comprehension_parts(e):
+    """Walk the body, filter and iterables. Generator pairs are not expression nodes."""
+    names = {n for v, _ in e[3] for n in (v if isinstance(v, list) else [v])}
+    return names, [e[2], e[4]] + [it for _, it in e[3]]
+
+
 def free_names(e, bound, defs, lets, seen, memo=None):
     """Names an expression needs from outside, through definitions. When a name might be bound
     (limit(.., x, ..), sum(.. for k in ..)) it counts as bound: a valid program is never refused."""
@@ -431,9 +437,8 @@ def free_names(e, bound, defs, lets, seen, memo=None):
             return memo[key]
         return {e[1]}
     if e[0] == 'comp':
-        for v, _ in e[3]:
-            bound = bound | set(v if isinstance(v, list) else [v])
-        return free_names([e[2], e[4]] + [it for _, it in e[3]], bound, defs, lets, seen, memo)
+        names, parts = comprehension_parts(e)
+        return free_names(parts, bound | names, defs, lets, seen, memo)
     out = set()
     if e[0] == 'call':
         f = e[1].rstrip("'")
@@ -499,9 +504,10 @@ def bound_in(e, out, defs=()):
         for x in e:
             bound_in(x, out, defs)
     elif isinstance(e, tuple) and e:
-        if e[0] == 'comp':
-            for names, _ in e[3]:
-                out.update(dict.fromkeys(names if isinstance(names, list) else [names], e[1]))
+        if e[0] == 'comp' and len(e) == 5 and isinstance(e[3], list):
+            names, parts = comprehension_parts(e)
+            out.update(dict.fromkeys(names, e[1]))
+            return bound_in(parts, out, defs)
         elif e[0] == 'call' and isinstance(e[1], str) and len(e) > 2 and isinstance(e[2], list):
             out.update((e[2][k][1], e[1]) for k in symdiff._binder_positions(e, defs) if e[2][k][0] == 'name')
         for x in e[1:]:
