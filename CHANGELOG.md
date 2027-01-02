@@ -34,6 +34,12 @@ What changes for you:
 - **Fixed: `true` turned into the number 1 when a sum or list was expanded (present in 1.3.0).** `cases` then
   took the wrong branch, giving proved wrong EXACT counts, none with the K1 mark. A related shortcut read a
   user-defined `true`. Found by independent review; see soundness ledger entries 54 and 55.
+- **Fixed: a wrong integral when its variable had the same name as a found value (present in 1.3.0).**
+  `[m=0, integral(cases(m=0,1,0), m, 1, 2)]` after `find m = min x` gave an enclosure of 1; it is 0.
+  Soundness ledger entry 57.
+- **Changed: `true` and `false` cannot be used as names, and `all` and filters need truth values.** Both were
+  ways to get a wrong labelled answer (ledger entries 56 and 58); such programs are now an ERROR, as `any`
+  already was. A sum, product or all over one item keeps its type check.
 - **Trade-off:** a question that really asks about real roots now needs the `real roots only` note, or it is
   refused. A refusal is never a wrong answer.
 

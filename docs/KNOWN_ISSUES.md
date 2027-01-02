@@ -54,6 +54,9 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Cached helper calls | two roots 1/10^17 apart reused one result | fixed in 1.4.0 |
 | Primed derivatives | `f'(a)` captured a user variable named `__p1` or `__p2` | fixed in 1.4.0 |
 | Truth values in expanded sums | `sum(cases(k, sqrt(2), 3) for k in [1=1])` counted as if k were 1, not true | fixed in 1.4.0 |
+| Integral variable named like a found value | `integral(cases(m=0,1,0), m, 1, 2)` used the outer m | fixed in 1.4.0 |
+| Redefined true or false | `true := false` changed shortcut results | now an ERROR (1.4.0) |
+| Numbers as truth values | `all(k for k in [0])`, `if k` with a number; single-item sums skipped type checks | now an ERROR (1.4.0) |
 
 ## Other issues
 
