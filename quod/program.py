@@ -201,8 +201,6 @@ def statement(q, line):
     m = DEF_RE.match(line)
     if m:
         params = [p.strip() for p in m.group(2).split(',') if p.strip()]
-        if m.group(1) in RULED_NAMES:  # E03: built-in names carry rules (signs, domains) by their spelling
-            raise FlkError("'%s' is a built-in function and cannot be redefined: choose another name" % m.group(1))
         q.parameters.update(params)
         q.defs[m.group(1)] = (params, expr(m.group(3)))
         return
@@ -305,6 +303,12 @@ def stdlib():
     return _stdlib_cache
 
 
+def domain_expr(text, defs):
+    node = parse_expr(text)
+    aliases = {n[4:]: n for n in defs if n.startswith('@fn_')}
+    return _calls_in_scope(node, aliases) if aliases else node
+
+
 def endpoint_value(ast, mk):
     ev = mk('exact')
     try:
@@ -344,7 +348,7 @@ def parse_domain(spec, mk, inner=None):
     if '..' in spec and spec[0] not in '[(':
         a, b = spec.split('..')
         ev = mk('exact')
-        return ('int', ev.as_int(ev.ev(parse_expr(a), {})), ev.as_int(ev.ev(parse_expr(b), {})))
+        return ('int', ev.as_int(ev.ev(domain_expr(a, ev.defs), {})), ev.as_int(ev.ev(domain_expr(b, ev.defs), {})))
     if spec[0] in '[(' and spec[-1] in '])':
         parts = split_top(spec[1:-1], ',')
         if len(parts) != 2:
@@ -357,10 +361,10 @@ def parse_domain(spec, mk, inner=None):
                 ends.append(-math.inf)
             else:
                 try:
-                    ast = parse_expr(s)
+                    ast = domain_expr(s, mk('exact').defs)
                     v = I.of(endpoint_value(ast, mk))
                 except (Inexact, TypeError):
-                    v = I.of(creal(mk('interval').ev(parse_expr(s), {})))
+                    v = I.of(creal(mk('interval').ev(ast, {})))
                 ends.append(v)
         lo = ends[0].lo if isinstance(ends[0], I) else ends[0]
         hi = ends[1].hi if isinstance(ends[1], I) else ends[1]
@@ -381,7 +385,7 @@ def exact_ends(spec, mk):
     out = []
     for s in split_top(spec[1:-1], ','):
         try:
-            v = endpoint_value(parse_expr(s), mk)
+            v = endpoint_value(domain_expr(s, mk('exact').defs), mk)
         except (Inexact, TypeError, ValueError, ZeroDivisionError, FlkError, FlkSyntaxError):
             v = None
         out.append(Fraction(v) if isinstance(v, (int, Fraction)) and not isinstance(v, bool) else None)
@@ -566,7 +570,7 @@ def bound_in(e, out, defs=(), lets=None):
     return out
 
 
-def domain_expressions(spec):
+def domain_expressions(spec, defs=()):
     """Read the endpoints as syntax only. parse_domain reports malformed domains."""
     if spec.startswith(('[', '(')) and spec.endswith((']', ')')):
         ends = split_top(spec[1:-1], ',')
@@ -575,7 +579,7 @@ def domain_expressions(spec):
     else:
         return []
     try:
-        return [parse_expr(end.strip()) for end in ends]
+        return [domain_expr(end.strip(), defs) for end in ends]
     except FlkSyntaxError:
         return []
 
@@ -590,7 +594,7 @@ def reserved_bindings(q, defs, lets, shared=None):
         names.update(dict.fromkeys(name for name, _, _ in part.finds))
         for name, spec in part.vars:
             names[name] = None
-            bound_in(domain_expressions(spec), names, defs, lets)
+            bound_in(domain_expressions(spec, defs), names, defs, lets)
         bound_in(part.expressions, names, defs, lets)
         for _, kind, target in part.expects:
             if isinstance(kind, tuple):
@@ -813,8 +817,56 @@ def weakest_check(runs):
     return min((r['check'] for _, r in runs), key=lambda c: (order.index(c['status']), c['exact']))
 
 
+def _calls_in_scope(e, aliases):
+    # A call is distinct from a value or an aggregate such as sum(... for ...).
+    if isinstance(e, list):
+        return [_calls_in_scope(x, aliases) for x in e]
+    if isinstance(e, tuple):
+        if len(e) == 3 and e[0] == 'call' and isinstance(e[2], list):
+            name, args = e[1:]
+            base = name.rstrip("'")
+            if name in ('localmaxima', 'localminima') and name not in aliases and args and args[0][0] == 'name':
+                f = args[0][1]
+                args = [('name', aliases.get(f, f)), *args[1:]]
+            return ('call', aliases.get(base, base) + name[len(base):], _calls_in_scope(args, aliases))
+        return tuple(_calls_in_scope(x, aliases) for x in e)
+    return e
+
+
+def _user_functions(q, shared):
+    """Hide built-in spellings from symbolic rules on a private copy of this reading.
+    Keep the original program intact for the independent checker and K1.
+    """
+    from copy import copy
+    names = q.defs.keys() | (shared.defs.keys() if shared else set())
+    aliases = {f: '@fn_' + f for f in names
+               if f in RULED_NAMES or f in Ev.SPECIAL or hasattr(Ev, 'b_' + f)}
+    if not aliases:
+        return q, shared
+
+    def rename(e):
+        return _calls_in_scope(e, aliases)
+
+    def scoped(part):
+        if part is None:
+            return None
+        out = copy(part)
+        out.defs = {aliases.get(f, f): (args, rename(body)) for f, (args, body) in part.defs.items()}
+        out.lets = {n: rename(e) for n, e in part.lets.items()}
+        out.derived = {n: rename(e) for n, e in part.derived.items()}
+        out.odes = {n: Ode(n, o.var, o.order, rename(o.rhs), rename(o.x0), rename(o.inits))
+                    for n, o in part.odes.items()}
+        for attr in ('expressions', 'givens', 'finds', 'answer', 'pick', 'options', 'expects', 'checks', 'windows'):
+            setattr(out, attr, rename(getattr(part, attr)))
+        return out
+    return scoped(q), scoped(shared)
+
+
 def run_single(q, shared=None, choices=None):
+    q, shared = _user_functions(q, shared)
     row = root_scope.run(q, _single, shared, choices)
+    if row.get('detail'):
+        row['detail'] = row['detail'].replace('@fn_', '')
     for warning in integer_window.warnings(q):
         row.setdefault('warnings', []).append(warning)
     return row
@@ -961,7 +1013,7 @@ def compute(q, shared, ctx):
                     vs[-1].exact = ends
                     if inner:
                         vs[-1].membership = (*inner, d[3], d[4])
-                        vs[-1].endpoints = domain_expressions(spec)
+                        vs[-1].endpoints = domain_expressions(spec, defs)
                     if d[3] and not math.isinf(d[1]):
                         extra.append(('cmp', ['>'], [('name', nme), ('num', declared[0] if declared[0] is not None else Fraction(d[1]))]))
                     if d[4] and not math.isinf(d[2]):
@@ -1180,7 +1232,7 @@ def _require_feasible(q, solver, evaluate):
         for text, op in zip(bounds, ('>' if spec[0] == '(' else '>=', '<' if spec[-1] == ')' else '<=')):
             if text.strip() in ('inf', '+inf', '-inf'):
                 continue
-            if evaluate(('cmp', [op], [('num', point[n]), parse_expr(text)]), {}) is not True:
+            if evaluate(('cmp', [op], [('num', point[n]), domain_expr(text, solver.mk('exact').defs)]), {}) is not True:
                 raise Inconclusive(fail)
     if not all(evaluate(g, point) is True for g in q.givens):
         raise Inconclusive(fail)

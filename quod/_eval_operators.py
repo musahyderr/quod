@@ -495,7 +495,8 @@ class _Operators:
         """localmaxima(f [, lo, hi]) / localminima(...): critical points of the one-variable
         function f where f' changes sign (+ to - for a maximum). TESTED."""
         if len(args) not in (1, 3) or args[0][0] != 'name' or args[0][1] not in self.defs:
-            raise FlkError('localmaxima(f [, lo, hi]) with f a defined function of one variable')
+            name = 'localmaxima' if kind == 1 else 'localminima'
+            raise FlkError(name + '(f [, lo, hi]) with f a defined function of one variable')
         f = args[0][1]
         if _jumps(symdiff.inline(('call', f, [('name', '__x')]), self.defs, self.lets)):
             raise Inconclusive('cannot find the extreme points: the function may jump')  # the slopes beside a jump say nothing

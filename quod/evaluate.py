@@ -414,7 +414,7 @@ class Ev(_Arithmetic, _Operators):
         if f.endswith("'") and f.rstrip("'") in self.defs and len(args) == 1:
             pc = symdiff.prime_call(('call', f, args))
             return self.call(pc[1], pc[2], env)
-        helper = f in self.defs and f in symdiff.BINDERS
+        helper = f in self.defs
         if self.poly and not helper:
             polys.check_call(self, f, args, env)
         if f in self.SPECIAL and not helper:
