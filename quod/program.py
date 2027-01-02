@@ -489,6 +489,7 @@ def wrong_call(f, n, defs):
 
 
 TRUTH = {'true', 'false'}
+CONSTANTS = {'e', 'pi', 'inf'}
 
 
 def bound_in(e, out):
@@ -500,22 +501,25 @@ def bound_in(e, out):
     elif isinstance(e, tuple) and e:
         if e[0] == 'comp':
             for names, _ in e[3]:
-                out.update(names if isinstance(names, list) else [names])
+                out.update(dict.fromkeys(names if isinstance(names, list) else [names], e[1]))
         elif e[0] == 'call' and isinstance(e[1], str) and len(e) > 2 and isinstance(e[2], list):
-            out.update(e[2][k][1] for k in symdiff._binder_positions(e))
+            out.update((e[2][k][1], e[1]) for k in symdiff._binder_positions(e) if e[2][k][0] == 'name')
         for x in e[1:]:
             bound_in(x, out)
     return out
 
 
-def rebinds_truth(q, defs, lets, exprs):
-    """true and false are the truth values: a program that binds either name would read differently in each part."""
-    names = set(lets) | set(defs) | {n for n, _ in q.vars} | {f[0] for f in q.finds} | set(q.derived)
+def reserved_bindings(q, defs, lets, exprs):
+    """Keep the binding operator for diagnostics, including nested calls."""
+    names = dict.fromkeys(set(lets) | set(defs) | {n for n, _ in q.vars} | {f[0] for f in q.finds} | set(q.derived))
     for params, body in defs.values():
-        names.update(params)
+        names.update(dict.fromkeys(params))
         bound_in(body, names)
     bound_in(list(lets.values()) + exprs, names)
-    return ['true and false cannot be used as names (%s)' % ', '.join(sorted(names & TRUTH))] if names & TRUTH else []
+    if names.keys() & TRUTH:
+        return ['true and false cannot be used as names (%s)' % ', '.join(sorted(names.keys() & TRUTH))]
+    return [('%s: ' % names[n] if names[n] else '') + 'e, pi and inf cannot be used as names (%s)' % n
+            for n in sorted(names.keys() & CONSTANTS)]
 
 
 def mistakes(q, defs, lets):
@@ -524,9 +528,9 @@ def mistakes(q, defs, lets):
     exprs = [e for e in [q.answer, q.pick] + (q.options or []) if e is not None]
     exprs += list(q.givens) + [b for _, _, b in q.finds if b is not None] + [g for _, g in q.checks] + [g for g in q.derived.values() if g is not None]
     known = NAMES | {n for n, _ in q.vars} | {f[0] for f in q.finds} | set(defs)
-    truth = rebinds_truth(q, defs, lets, exprs)
-    if truth:
-        return truth
+    reserved = reserved_bindings(q, defs, lets, exprs)
+    if reserved:
+        return reserved
     out = ['unknown name %r' % n for n in sorted(set().union(*[free_names(e, frozenset(), defs, lets, frozenset()) for e in exprs]) - known)]
     calls = set()
     calls_in(exprs, defs, lets, set(q.odes), set(), calls)
@@ -781,8 +785,8 @@ def compute(q, shared, ctx):
         lets.update(shared.lets)
     defs.update(q.defs)
     lets.update(q.lets)
-    # Before parameters are renamed below: a parameter named true or false is a mistake too.
-    truth = rebinds_truth(q, defs, lets, [])
+    # Before parameters are renamed below: a parameter may not shadow a reserved constant.
+    reserved = reserved_bindings(q, defs, lets, [])
     # A formal parameter is local even when a later symbolic pass inlines lets.
     from . import symdiff
     outer = NAMES | lets.keys() | {n for n, _ in q.vars}
@@ -823,7 +827,7 @@ def compute(q, shared, ctx):
         return finish(res, 'ERROR', None, None, flags, t0, 'syntax: ' + q.broken)
     try:
         integer_window.require(q)
-        wrong = truth or mistakes(q, defs, lets)
+        wrong = reserved or mistakes(q, defs, lets)
         if wrong:
             raise FlkError('; '.join(wrong))
         env = {}

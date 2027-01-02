@@ -1,0 +1,168 @@
+# PROBLEM
+# Quod 1.4.0 | Independent re-check of the final-review fixes
+# maths ffd057e765f2d2ab75e01b2ef0ef0f1e39eac7d9
+# Compared with T6 at 7a1e2c16c9ae64995f0badc4dc11321bd53f47ea
+# Every block stands alone. R1 crashes the initial run.py lint pass at
+# ffd057e, even when another ID is requested. To replay all blocks from
+# the repository root with this file there, use Quod's question runner
+# python -c "from quod.isolate import run_file; print(*run_file('Quod-T7-review.quod'), sep='\n')"
+# Running python run.py Quod-T7-review.quod reproduces the CLI crash.
+#
+# Release gate fails. Eight newly found programs give wrong mathematical
+# answers with proof labels. S1-S4, L2-L4 and D1 illustrate three causes.
+# All eight also reproduce on T6. All are engine-only. None received a K1
+# mark, independent confirmation or an option selected by elimination.
+# R1 and R2 are new false errors on valid inputs. T1-T3 concern the new name
+# restriction. A1 is a witness-policy question. These six are separate
+# from the eight wrong mathematical answers.
+#
+# The previous ten examples behaved as requested. All 69 T4-T7 unit tests
+# passed. The 47 T4-T6 examples retained their status, answer, level, warnings,
+# option, elimination and K1 mark. The K1 SHA256 is unchanged.
+# 388 checks passed across single-item sum, prod, all, any, list, set, min
+# and max, direct and in count conditions, plus any with a defined witness
+# and an undefined item. Fifteen nested integral and finite sum controls also
+# passed. This was a targeted review. I did not rerun the release benchmark.
+# S | The exponential series shortcut reads a user name
+# converge.terms passes the generated name e as the base of exp. expo then
+# evaluates that name in the current scope. A let, search variable or
+# integration variable can therefore change the base of the exponential.
+#
+# S1 | Wrong proved convergence and value
+# Observed ANSWERED 2 EXACT. Expected refusal for divergence.
+# exp(k) is at least 1 for every k >= 0, so the partial sums are unbounded.
+# The reported 2 is the sum of (1/2)^k instead.
+question S1
+e := 1/2
+answer suminf(exp(k),k,0)
+end
+# S2 | Wrong proved value
+# Observed ANSWERED 1 EXACT. Expected 1/(exp(1)-1), about 0.581976706869.
+# The first term and ratio are both exp(-1). The user-defined e is unused
+# in the written expression. Renaming it to a restores the correct enclosure.
+question S2
+e := 2
+answer suminf(exp(-k),k,1)
+end
+# S3 | Wrong proved count
+# Observed ANSWERED 1 EXHAUSTIVE. Expected 0.
+# The same series is strictly below 1 for both candidates since exp(1)>2.
+# Renaming the search variable to t gives 0.
+question S3
+var e in 2..3
+given suminf(exp(-k),k,1)=1
+find c = count e
+answer c
+end
+# S4 | Wrong proved enclosure
+# Observed ANSWERED 0.693116669498 (+/- 4.5e-13) BOUNDED.
+# Expected 1/(exp(1)-1), about 0.581976706869. The integrand is constant
+# and the integration interval has length 1. Renaming e to t gives
+# 0.581976706869 (+/- 3.4e-13).
+question S4
+answer integral(suminf(exp(-k),k,1),e,2,3)
+end
+# L | The other side of an extremum comparison can still be locally bound
+# bounds.settled checks whether the extremum name is hidden. Its closed()
+# test treats e and pi on the other side as constants even when they have
+# local meanings. The retry can change an already decided part of the answer.
+#
+# L2 | Wrong proved enclosure
+# Observed ANSWERED [true, 1 (+/- 2.9e-15)] BOUNDED. Expected [true, 0].
+# The minimum is exp(1)>0. Inside the integral e ranges from -2 to -1,
+# so m=e is always false. Renaming the integration variable to t gives 0.
+question L2
+var x in [0,2]
+find m = min x+exp(1)
+answer [m=exp(1),integral(cases(m=e,1,0),e,-2,-1)]
+end
+# L3 | Wrong proved enclosure
+# Observed ANSWERED [true, 1 (+/- 2.9e-15)] BOUNDED. Expected [true, 0].
+# The outer minimum is the positive constant pi. The inner pi is the
+# integration variable and is always negative. Renaming it to t gives 0.
+# As a scope check, integral(pi,pi,-2,-1) alone gives -1.5.
+question L3
+var x in [0,2]
+find m = min x+pi
+answer [m=pi,integral(cases(m=pi,1,0),pi,-2,-1)]
+end
+# L4 | Wrong proved truth value across two find results
+# Observed ANSWERED [true, true] BOUNDED. Expected [false, true].
+# The two values are m=exp(1)>2 and e=2. Replacing only the second
+# result name e with y gives [false, true].
+question L4
+var x in [0,2]
+find m = min x+exp(1)
+find e = max x
+answer [m=e,e=2]
+end
+# D1 | Wrong proved derivative
+# Observed ANSWERED [3, 0] EXACT. Expected [3, 1].
+# The user-defined classify returns its second argument. Therefore f(t)=t.
+# The evaluator respects this definition but symdiff.subst treats the second
+# argument as a binding position of the polynomial operator with that spelling.
+# The parameter t is left unsubstituted when differentiating. Renaming
+# classify to second restores [3, 1]. The same derivative failure occurs with
+# realroots and countroots as user-defined helper names.
+question D1
+classify(a,b) := b
+f(t) := classify(0,t)
+answer [f(3),f'(3)]
+end
+# R1 | New CLI crash and false error on valid input
+# Observed IndexError: tuple index out of range in program.bound_in.
+# run.py stops before any results. The question runner returns ERROR.
+# Expected 1 EXHAUSTIVE, as on T6 with a K1 mark. The only summand is 1.
+# program.bound_in mistakes the generator pair beginning with the name comp
+# for an entire comprehension node. Renaming comp to component works.
+question R1
+answer sum(comp for comp in [1])
+end
+# R2 | New false error on valid input
+# Observed ERROR, "true and false cannot be used as names (true)".
+# Expected 7 EXACT, as on T6 with independent confirmation.
+# true is an argument value, never a name being bound. The new check treats
+# classify as a built-in binder despite its user definition. Replacing true
+# with the equivalent comparison 1=1 gives 7.
+question R2
+classify(x,b) := cases(b,x,-x)
+answer classify(7,true)
+end
+# T | The new prohibition on binding true or false misses some positions
+# These are language-policy failures. The values agree with the old semantics.
+#
+# T1 | Missed name error in a domain expression
+# Observed ANSWERED 1 EXHAUSTIVE, independently confirmed.
+# Expected ERROR. The comprehension in the upper endpoint binds true.
+# The domain text is outside the expression list scanned for bindings.
+question T1
+var x in 1..sum(1 for true in [1])
+find c = count x
+answer c
+end
+# T2 | Missed name error in an ODE parameter
+# Observed ANSWERED 1 (+/- 1.1e-12) TESTED, independently confirmed.
+# Expected ERROR because the independent variable is named true.
+# The numerical solution of y'=1 with y(0)=0 is otherwise correct.
+question T2
+ode y(true): y' = 1, y(0) = 0
+answer y(1)
+end
+# T3 | Missed name error in an ODE function
+# Observed ANSWERED 1 (+/- 1.1e-12) TESTED, independently confirmed.
+# Expected ERROR because the dependent function is named false.
+# The ODE declarations are outside the new name check.
+question T3
+ode false(t): false' = 1, false(0) = 0
+answer false(1)
+end
+# A1 | Witness policy and type checking
+# Observed ANSWERED true EXHAUSTIVE, independently confirmed.
+# Under the whole-question type-error rule in LANGUAGE.md, expected ERROR
+# because 1 is not a truth value. Reversing the list produces that error.
+# The first true witness stops evaluation before the numeric item. If any
+# is meant to skip type errors as well as undefined values after a witness,
+# this is a wording issue only. I did not count it against the release gate.
+question A1
+answer any(k for k in [true,1])
+end

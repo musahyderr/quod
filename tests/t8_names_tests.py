@@ -1,0 +1,59 @@
+"""T8 review of reserved names, declarations and helper calls."""
+from pathlib import Path
+import re
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from quod import program
+
+source = (ROOT / 'tests/review/t8.quod').read_text(encoding='utf8')
+CASES = {block.split()[1]: block for block in re.findall(r'(?ms)^question .*?^end$', source)}
+
+
+def run(text):
+    shared, (q,) = program.parse_program(text)
+    return program.run_question(q, shared)
+
+
+class Review(unittest.TestCase):
+    def reserved(self, text, name):
+        row = run(text)
+        self.assertEqual(row['status'], 'ERROR', row)
+        self.assertIsNone(row['answer'])
+        self.assertFalse(row.get('k1_mark') or row.get('elimination'))
+        self.assertIn(name, row['detail'])
+        self.assertIn('cannot be used as names', row['detail'])
+
+    def answer(self, text, answer, level):
+        row = run(text)
+        self.assertEqual((row['status'], row['answer'], row['level']), ('ANSWERED', answer, level), row)
+        return row
+
+
+class Constants(Review):
+    def test_series_and_extrema(self):
+        for q in ('S1', 'S2', 'S3', 'S4', 'L2', 'L3', 'L4'):
+            with self.subTest(q=q):
+                self.reserved(CASES[q], 'pi' if q == 'L3' else 'e')
+
+    def test_declarations(self):
+        for name in ('e', 'pi', 'inf'):
+            for body in ('@ := 1', '@(x) := x', 'f(@) := 1', 'derived @ := 1',
+                         'var @ in R', 'find @ = value 1', 'a := sum(1 for @ in [1])',
+                         'a := sum(1 for x,@ in [[1,2]])', 'a := coeffs(1,@,2)',
+                         'a := integral(1,@,0,1)', 'a := identity(1,1,@)'):
+                with self.subTest(name=name, body=body):
+                    self.reserved('question q\n' + body.replace('@', name) + '\nanswer 1\nend', name)
+
+    def test_values_and_legal_names(self):
+        self.answer('question q\nanswer sum(i for i in 1..3)\nend', '6', 'EXHAUSTIVE')
+        self.answer('question q\nf(i) := i+1\nanswer f(2)\nend', '3', 'EXACT')
+        self.answer('question q\ne1 := 1\npie := 2\ninfinite := 4\nanswer e1+pie+infinite\nend', '7', 'EXACT')
+        r = run('question q\nanswer [e>2,pi>3,integral(1,t,0,pi)>3]\nend')
+        self.assertEqual(r['answer'], '[true, true, true]', r)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
