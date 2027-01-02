@@ -30,7 +30,7 @@ class _Search:
             if n in seen:
                 continue
             seen.add(n)
-            deps = _let_deps(n, e0.lets, e0.defs)
+            deps = _let_deps(n, e0.lets, e0.defs, freezing=True)
             if deps is None:
                 continue
             todo += [m for m in deps if m in lets]

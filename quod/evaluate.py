@@ -67,10 +67,10 @@ def _called(name, defs):
     return None
 
 
-def _let_deps(n, lets, defs):
+def _let_deps(n, lets, defs, *, freezing=False):
     """Every name the let may read, through other lets and function bodies (over-approximated).
     None means 'unknown' (do not cache)."""
-    key = (id(lets), id(defs), n)
+    key = (id(lets), id(defs), n, freezing)
     hit = _DEPS.get(key)
     if hit is not None and hit[0] is lets and hit[1] is lets.get(n):
         return hit[2]
@@ -87,6 +87,10 @@ def _let_deps(n, lets, defs):
         _names(body, found)
         for x in found:
             if x.startswith('()'):
+                # These calls can record a refusal or warning for the reading.
+                # A speculative solver probe must leave them to the live branch.
+                if freezing and x in ('()realroots', '()countroots', '()countroots_mult'):
+                    return None
                 called = _called(x[2:], defs)
                 if called is None:
                     return None
