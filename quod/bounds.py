@@ -29,22 +29,25 @@ def settled(e, equals, defs, lets, reaches=None):
     reaches: {m: (sign, c -> bool)}, where the test proves max >= c (sign 1) or min <= c (sign -1) by a point."""
     reaches = reaches or {}
 
-    def go(e):
+    def go(e, hidden=frozenset()):
         if isinstance(e, list):
-            return [go(q) for q in e]
+            return [go(q, hidden) for q in e]
         if not isinstance(e, tuple) or e[0] == 'comp':  # a comprehension may use the name for something else
             return e
+        if e[0] == 'call' and isinstance(e[1], str) and isinstance(e[2], list):
+            # integral(..., m, ...) and the like bind their own m: the outer m says nothing about it.
+            hidden = hidden | {e[2][k][1] for k in symdiff._binder_positions(e)}
         if e[0] == 'cmp' and len(e[1]) == 1 and e[1][0] in TRUE_IF_EQUAL:
             for m, c in (e[2], e[2][::-1]):
-                if m[0] == 'name' and m[1] in equals and m[1] not in lets and closed(c) and equals[m[1]](c):
-                    return ('name', 'true' if TRUE_IF_EQUAL[e[1][0]] else 'false')
+                if m[0] == 'name' and m[1] in equals and m[1] not in lets and m[1] not in hidden and closed(c) and equals[m[1]](c):
+                    return ('const', TRUE_IF_EQUAL[e[1][0]])
             for flip, (m, c) in ((False, e[2]), (True, e[2][::-1])):
                 op = FLIP[e[1][0]] if flip else e[1][0]
-                if m[0] == 'name' and m[1] in reaches and m[1] not in lets and closed(c):
+                if m[0] == 'name' and m[1] in reaches and m[1] not in lets and m[1] not in hidden and closed(c):
                     sign, test = reaches[m[1]]
                     if op in BY_WITNESS[sign] and test(c):
-                        return ('name', 'true' if BY_WITNESS[sign][op] else 'false')
-        return tuple(go(q) for q in e)
+                        return ('const', BY_WITNESS[sign][op])
+        return tuple(go(q, hidden) for q in e)
     try:
         return go(symdiff.inline(e, defs, lets))
     except symdiff.NotDifferentiable:

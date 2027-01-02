@@ -488,12 +488,45 @@ def wrong_call(f, n, defs):
     return None if least <= n <= len(ps) else '%s expects %s arguments, got %d' % (f, least if least == len(ps) else '%d to %d' % (least, len(ps)), n)
 
 
+TRUTH = {'true', 'false'}
+
+
+def bound_in(e, out):
+    """Every name that an expression binds: comprehension variables and the variables of integral, roots and the like."""
+    from . import symdiff
+    if isinstance(e, list):
+        for x in e:
+            bound_in(x, out)
+    elif isinstance(e, tuple) and e:
+        if e[0] == 'comp':
+            for names, _ in e[3]:
+                out.update(names if isinstance(names, list) else [names])
+        elif e[0] == 'call' and isinstance(e[1], str) and len(e) > 2 and isinstance(e[2], list):
+            out.update(e[2][k][1] for k in symdiff._binder_positions(e))
+        for x in e[1:]:
+            bound_in(x, out)
+    return out
+
+
+def rebinds_truth(q, defs, lets, exprs):
+    """true and false are the truth values: a program that binds either name would read differently in each part."""
+    names = set(lets) | set(defs) | {n for n, _ in q.vars} | {f[0] for f in q.finds} | set(q.derived)
+    for params, body in defs.values():
+        names.update(params)
+        bound_in(body, names)
+    bound_in(list(lets.values()) + exprs, names)
+    return ['true and false cannot be used as names (%s)' % ', '.join(sorted(names & TRUTH))] if names & TRUTH else []
+
+
 def mistakes(q, defs, lets):
     """Unknown names, unknown functions and wrong numbers of arguments anywhere in the question: found before it runs,
     because a condition that is never evaluated, or fails in silence, would hide them."""
     exprs = [e for e in [q.answer, q.pick] + (q.options or []) if e is not None]
     exprs += list(q.givens) + [b for _, _, b in q.finds if b is not None] + [g for _, g in q.checks] + [g for g in q.derived.values() if g is not None]
     known = NAMES | {n for n, _ in q.vars} | {f[0] for f in q.finds} | set(defs)
+    truth = rebinds_truth(q, defs, lets, exprs)
+    if truth:
+        return truth
     out = ['unknown name %r' % n for n in sorted(set().union(*[free_names(e, frozenset(), defs, lets, frozenset()) for e in exprs]) - known)]
     calls = set()
     calls_in(exprs, defs, lets, set(q.odes), set(), calls)
@@ -748,6 +781,8 @@ def compute(q, shared, ctx):
         lets.update(shared.lets)
     defs.update(q.defs)
     lets.update(q.lets)
+    # Before parameters are renamed below: a parameter named true or false is a mistake too.
+    truth = rebinds_truth(q, defs, lets, [])
     # A formal parameter is local even when a later symbolic pass inlines lets.
     from . import symdiff
     outer = NAMES | lets.keys() | {n for n, _ in q.vars}
@@ -788,7 +823,7 @@ def compute(q, shared, ctx):
         return finish(res, 'ERROR', None, None, flags, t0, 'syntax: ' + q.broken)
     try:
         integer_window.require(q)
-        wrong = mistakes(q, defs, lets)
+        wrong = truth or mistakes(q, defs, lets)
         if wrong:
             raise FlkError('; '.join(wrong))
         env = {}
