@@ -204,9 +204,14 @@ def second_check(r):
 
 
 def run(ev, name, args, env):
+    from .root_scope import current
     if len(args) - 2 not in OPERATORS[name] or args[1][0] != 'name':
         raise FlkError(' '.join((getattr(ev, 'sp_' + name).__doc__ or name).split('\n')[0].split(':')[0].split()))
     c = coefficients(ev, args[0], args[1][1], env)
+    scope = current.get()
+    if name == 'realroots' and scope is not None:
+        # Check the original polynomial even on a cache hit or a square-free retry.
+        scope.inspect(c)
     more = [rational(ev, a, env) for a in args[2:]]
     if name == 'powersums':
         more = [ev.as_int(more[0])] if isinstance(more[0], Fraction) else more
@@ -227,16 +232,12 @@ def run(ev, name, args, env):
     if r['level'] not in ('EXACT', 'BOUNDED'):
         raise Inconclusive('%s: %s' % (name, r['reason']))
     v = r['value']
-    if name in ('countroots', 'countroots_mult') and (not more or more == ['-inf', 'inf']):
-        from .root_scope import current
-        scope = current.get()
-        if scope is not None:
-            scope.inspect(c, dedicated=True)
+    if scope is not None and name in ('countroots', 'countroots_mult') and (not more or more == ['-inf', 'inf']):
+        scope.inspect(c, dedicated=True)
     if name == 'unitcircle':
         return [ev.num(Fraction(n)) for n in v]
     if name == 'realroots':
-        from .root_scope import Roots
-        return Roots((root(ev, c, lo, hi, *more) for lo, hi in v), {tuple(c)})
+        return [root(ev, c, lo, hi, *more) for lo, hi in v]
     if name == 'maxrealroot':
         return root(ev, c, *v, *more)
     if name == 'complexroots':  # the parts enclose the root itself: the centre of its disc is not the root

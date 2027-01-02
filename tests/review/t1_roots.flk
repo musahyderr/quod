@@ -73,6 +73,7 @@ answer cases(true,7,sum(r))
 end
 
 question raw
+note reading: real roots only
 answer realroots(x^2+1,x)
 end
 

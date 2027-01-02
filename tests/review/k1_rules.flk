@@ -44,6 +44,7 @@ question mixed
 answer realroots(x^3-2x, x)
 end
 question empty
+note reading: real roots only
 answer realroots(x^2+1,x)
 end
 question circle

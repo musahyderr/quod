@@ -1,4 +1,4 @@
-"""Track the domain of a root list up to its consumer, separately for each reading."""
+"""Check the scope of real-root computations separately for each reading."""
 from contextvars import ContextVar
 from . import polys
 from ._eval_values import FlkError, Inconclusive, Inexact
@@ -9,14 +9,6 @@ REFUSAL = ('This polynomial has non-real roots. State which roots are meant. '
            'For real roots only, add note reading: real roots only.')
 UNKNOWN = 'Could not check whether all roots are real.'
 current = ContextVar('root_scope', default=None)
-
-
-class Roots(list):
-    """The list can be empty. Keep the original polynomial even then."""
-
-    def __init__(self, items, sources):
-        super().__init__(items)
-        self.sources = sources
 
 
 class Scope:
@@ -48,22 +40,11 @@ class Scope:
             raise Inconclusive(message)
 
 
-def consume(row):
+def check_equation(x, g, mk):
+    """One inlined equality over the whole real line. Never clear denominators."""
     scope = current.get()
-    if scope is not None:
-        for c in row.sources:
-            scope.inspect(c)
-
-
-def solution_list(q, kind, value, mk):
-    """One polynomial equality over the whole real line. Never clear denominators."""
-    if len(q.vars) != 1 or len(q.givens) != 1:
-        return value
-    x, domain = q.vars[0]
-    g = q.givens[0]
-    if (domain.replace(' ', '') not in ('R', '(-inf,inf)', '[-inf,inf]')
-            or g[:2] != ('cmp', ['='])):
-        return value
+    if scope is None or scope.explicit or g[:2] != ('cmp', ['=']):
+        return
     try:
         probe = mk('exact')
         probe.flags, probe.letcache = set(), {}
@@ -72,11 +53,8 @@ def solution_list(q, kind, value, mk):
         # Non-polynomial operators can require a numeric point (e.g. the
         # smoothness test at a corner). Only a successful coefficient
         # extraction identifies a polynomial. Certificate checks stay outside.
-        return value
-    if kind == 'count':
-        current.get().inspect(c)
-        return value
-    return Roots(value, {tuple(c)})
+        return
+    scope.inspect(c)
 
 
 def run(q, fn, *args):

@@ -799,9 +799,12 @@ def compute(q, shared, ctx):
             from . import conicbox  # a proved box around an ellipse or circle that a given describes (quod/conicbox.py)
             reals = [nme for nme, spec in q.vars if parse_domain(spec, mk)[0] != 'int']
             proved = conicbox.box(q.givens, set(reals)) if len(reals) == len(q.vars) else {}
+            whole_line = None
             for nme, spec in q.vars:
                 inner = []
                 d = parse_domain(spec, mk, inner)
+                if len(q.vars) == 1 and d[:3] == ('real', -math.inf, math.inf):
+                    whole_line = nme  # declared domain, before any search narrowing
                 if d[0] == 'int':
                     vs.append(Var(nme, 'int', d[1], d[2]))
                 else:
@@ -825,8 +828,10 @@ def compute(q, shared, ctx):
                     if d[4] and not math.isinf(d[2]):
                         extra.append(('cmp', ['<'], [('name', nme), ('num', declared[1] if declared[1] is not None else Fraction(d[2]))]))
             from . import factorsplit, symdiff  # conditions that follow from the givens by factoring (quod/factorsplit.py)
+            expanded = q.givens
             try:
-                implied = factorsplit.implied([symdiff.inline(g, defs, lets) for g in q.givens], [v.name for v in vs])
+                expanded = [symdiff.inline(g, defs, lets) for g in q.givens]
+                implied = factorsplit.implied(expanded, [v.name for v in vs])
             except symdiff.NotDifferentiable:
                 implied = []
 
@@ -867,9 +872,9 @@ def compute(q, shared, ctx):
                 raise FlkError("'find' needs at least one 'var'")
             if ctx['finds']:
                 solver = new_search()
+            if whole_line and len(expanded) == 1 and name in used and kind in ('count', 'solutions'):
+                root_scope.check_equation(whole_line, expanded[0], mk)
             env[name] = run_find(solver, kind, body, mk)
-            if q.givens and name in used and kind in ('count', 'solutions'):
-                env[name] = root_scope.solution_list(q, kind, env[name], mk)
             if kind in ('max', 'min', 'sup', 'inf') and solver.spot:
                 own = getattr(solver, 'spot_owner', solver)  # the smaller problem, when an unknown was removed
                 equals[name] = lambda c, spot=solver.spot, own=own: own.equals(spot, c)

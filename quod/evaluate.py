@@ -12,7 +12,7 @@ from fractions import Fraction
 from . import interval as iv
 from .interval import I, EmptyDomain
 from . import linalg
-from . import symdiff, polys, root_scope
+from . import symdiff, polys
 from ._eval_arithmetic import _Arithmetic
 from ._eval_operators import _Operators, _jumps
 # Keep the traditional imports from quod.evaluate available to callers.
@@ -125,8 +125,6 @@ def _def_free(f, lets, defs):
 
 def _memo_key(v):
     """A hashable form of an argument, or None if it has none."""
-    if isinstance(v, root_scope.Roots):
-        return None  # Equal lists can represent different polynomial domains.
     if isinstance(v, bool):
         return ('b', v)
     if isinstance(v, (int, Fraction)):
@@ -188,8 +186,6 @@ class Ev(_Arithmetic, _Operators):
         if isinstance(v, QC):
             return CI(v.re, v.im)
         if isinstance(v, list):
-            if isinstance(v, root_scope.Roots):
-                return root_scope.Roots(map(self.to_mode, v), v.sources)
             return [self.to_mode(x) for x in v]
         return v
 
@@ -452,14 +448,7 @@ class Ev(_Arithmetic, _Operators):
         if fn is None:
             raise FlkError('unknown function %r' % f)
         try:
-            if f in ('sum', 'sumlist', 'prod', 'len') and len(vals) == 1 and isinstance(vals[0], root_scope.Roots):
-                root_scope.consume(vals[0])
-            result = fn(*vals)
-            if f in ('sort', 'concat') and isinstance(result, list):
-                sources = set().union(*(v.sources for v in vals if isinstance(v, root_scope.Roots)))
-                if sources:
-                    return root_scope.Roots(result, sources)
-            return result
+            return fn(*vals)
         except (TypeError, AttributeError):
             if self.mode == 'exact' and any(_has_enclosure(v) for v in vals):
                 raise Inexact(f)  # an enclosure from the solver: evaluate in interval mode instead

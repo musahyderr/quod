@@ -61,7 +61,7 @@ class RootPolicy(unittest.TestCase):
                 r = self.rows[name]
                 self.assertEqual(r["answer"], expected, r)
                 self.assertNotIn(WARNING, r.get("warnings", []))
-                self.assertEqual("\n".join(reader.lines(r)).count(NOTE), int(name in ("stated", "sharedanswer")))
+                self.assertEqual("\n".join(reader.lines(r)).count(NOTE), int(name in ("raw", "stated", "sharedanswer")))
 
     def test_warning(self):
         for name, expected in dict(caveat="0", multiple="2", agree="0").items():

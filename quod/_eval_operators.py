@@ -2,7 +2,7 @@
 import math
 from fractions import Fraction
 from . import interval as iv
-from . import polys, symdiff, root_scope
+from . import polys, symdiff
 from .interval import I, EmptyDomain
 from ._eval_values import (
     FlkError, Inconclusive, Inexact, NOWHERE, NoValue, creal, is_real_exact, _conjuncts,
@@ -78,7 +78,6 @@ class _Operators:
         if any(n in outer for v, _ in e[3] for n in (v if isinstance(v, list) else [v])):
             e = symdiff.subst_comp(e, {}, outer)
         _, agg, body, gens, cond = e
-        sources = set()
         out, met = [], []
         unknown = False
         # the parts of the filter: when nothing passes, one of them may be a mistake that another part hides
@@ -117,12 +116,7 @@ class _Operators:
                     raise
                 return
             names, it = gens[k]
-            items = self.iterate(self.ev(it, env2))
-            if isinstance(items, root_scope.Roots):
-                if agg in ('sum', 'prod', 'count'):
-                    root_scope.consume(items)
-                sources.update(items.sources)
-            for item in items:
+            for item in self.iterate(self.ev(it, env2)):
                 self.tick()
                 env3 = dict(env2)
                 if isinstance(names, list):
@@ -141,8 +135,7 @@ class _Operators:
                 self.lives(p, met)
         self.flags.add('EXHAUSTIVE')
         if agg in ('list', 'set'):
-            values = out if agg == 'list' else self.distinct(out)
-            return root_scope.Roots(values, sources) if sources else values
+            return out if agg == 'list' else self.distinct(out)
         if agg == 'sum':
             return self.sum_(out)
         if agg == 'prod':

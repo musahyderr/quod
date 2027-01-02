@@ -1,0 +1,95 @@
+question roots
+answer sum(set(realroots(x^2+2x+5,x)))
+end
+
+question unit
+answer len(1*realroots(x^3-1,x))
+end
+
+question perm
+answer prod(permutations(realroots(x^2+2x+5,x))[0])
+end
+
+question plus
+var x in (-inf,+inf)
+given x^2+1=0
+find c = count x
+answer c
+end
+
+question helper
+p(x) := x^2+1=0
+var x in R
+given p(x)
+find c = count x
+answer c
+end
+
+question bare
+answer realroots(x^2+1, x)
+end
+
+question allreal
+answer sum(realroots(x^2-5x+6,x))
+end
+
+question repeated
+answer len(realroots((x-2)^2,x))
+end
+
+question stated
+note reading: real roots only
+answer sum(set(realroots(x^2+2x+5,x)))
+end
+
+question dedicated
+answer countroots(x^2+1,x)
+end
+
+question skipped
+answer cases(true,7,len(realroots(x^2+1,x)))
+end
+
+question largest
+answer maxrealroot(x^3-1,x)
+end
+
+question rawsolutions
+var x in R
+given x^2+1=0
+find s = solutions x
+answer s
+end
+
+question mapped
+p(t) := t^2+1=0
+q(u) := p(u-3)
+var x in [ -inf, +inf )
+given q(x)
+find s = solutions x
+answer len(set(s))
+end
+
+question finite
+var x in [-2,2]
+given x^2+1=0
+find c = count x
+answer c
+end
+
+question onesided
+var x in (-inf,2]
+given x^2+1=0
+find c = count x
+answer c
+end
+
+question discard
+f(v) := 8
+answer f(realroots(x^2+1,x))
+end
+
+question untouched
+r := realroots(x^2+1,x)
+answer 7
+end

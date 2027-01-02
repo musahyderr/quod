@@ -17,7 +17,7 @@ If a phrase is not covered here and two readings are possible, write both with `
   For `p(x) := x^2 + 2x + 5` use `powersums(p(x), x, 1)[0]` for the sum and `sum(unitcircle(p(x), x))` for the count.
   The three counts inside, on and outside the unit circle include every root with its multiplicity.
   For known degree `d`, set `a := coeffs(p(x), x, d)` and use `(-1)^d*a[0]/a[d]` for the product.
-  When real-root aggregates omit non-real roots, Quod refuses unless the question includes exactly `note reading: real roots only`.
+  If the polynomial has non-real roots, evaluating `realroots` requires exactly `note reading: real roots only`, even for a bare list. This also applies to `solutions` and `count` for one polynomial equation over the whole real line. `maxrealroot` needs no note.
   The dedicated real counts keep their answer and display “Real roots only. This polynomial also has non-real roots.” without that note.
 - **C3. Greatest integer.** $[x]$ is the floor of $x$ when the question says "greatest integer" (`floor(x)`). $\{x\}$ is the fractional part (`frac(x)`). Otherwise square brackets are only brackets.
 - **C4. "Number of solutions", "number of elements".** Count distinct ones in the specified domain. A double root gives one solution. For "number of roots" of a polynomial, follow C2.

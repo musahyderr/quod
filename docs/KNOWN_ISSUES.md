@@ -60,5 +60,5 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 - macOS: since v1.0.3 a watchdog checks worker memory every 20 ms, so a fast allocation can overshoot the limit
   briefly. Windows (job object) and Linux (`prlimit`) limits are enforced by the system.
 - Quod is not isolated enough to run as a public online service.
-- A question about real roots of a polynomial that also has non-real roots is refused unless the program states `note reading: real roots only` (since 1.4.0). This trades some refusals for protection against a misread question.
+- If the polynomial has non-real roots, evaluating `realroots` requires exactly `note reading: real roots only`, even for a bare list. This also applies to `solutions` and `count` for one polynomial equation over the whole real line. `maxrealroot` needs no note. `countroots` and `countroots_mult` keep their whole-line results with a warning when the note is absent.
 - The reader (`--read`) can crash while rounding a very large enclosure such as `1e+30 (+/- 1.1e+21)` (tests/fartails.flk ft7). The answer and its label are correct; only the reader display fails.

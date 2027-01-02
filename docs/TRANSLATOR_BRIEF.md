@@ -49,7 +49,7 @@ Do not search the web for the questions.
      For `p(x) := x^2 + 2x + 5` use `powersums(p(x), x, 1)[0]` for the sum and `sum(unitcircle(p(x), x))` for the count.
      The three counts inside, on and outside the unit circle include every root with its multiplicity.
      For known degree `d`, set `a := coeffs(p(x), x, d)` and use `(-1)^d*a[0]/a[d]` for the product.
-     When real-root aggregates omit non-real roots, Quod refuses unless the question includes exactly `note reading: real roots only`.
+     If the polynomial has non-real roots, evaluating `realroots` requires exactly `note reading: real roots only`, even for a bare list. This also applies to `solutions` and `count` for one polynomial equation over the whole real line. `maxrealroot` needs no note.
      The dedicated real counts keep their answer and display “Real roots only. This polynomial also has non-real roots.” without that note.
    - `check ...` with the original condition whenever you solved a restated form of it.
 5. Before you finish, read your program back with `python -I -B tools/explain.py FILE.quod` and compare it with the question, line by line: every condition present, none added, the right thing asked.

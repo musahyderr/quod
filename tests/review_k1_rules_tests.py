@@ -29,7 +29,8 @@ excluded = {'different', 'domain', 'unsupported', 'promise', 'choice'}
 assert set(rows) == set(tags) | excluded
 for name, tag in tags.items():
     row = rows[name]
-    check(name + ' ' + tag, row.get('k1_mark') == k1status.MARK and row.get('k1_status') == 'ACCEPT'
+    mark = k1status.MARK + (' | reading: real roots only' if name == 'empty' else '')
+    check(name + ' ' + tag, row.get('k1_mark') == mark and row.get('k1_status') == 'ACCEPT'
           and json.loads(row['k1']['query'])[0] == tag)
 for name in sorted(excluded):
     check('no partial check ' + name, not rows[name].get('k1_mark'))

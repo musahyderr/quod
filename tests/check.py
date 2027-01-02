@@ -40,6 +40,8 @@ PAPERS = []  # the exam papers used during development are not part of this repo
 
 # suites that are not lists of questions: the files that they test directly ('*': any engine file)
 FILES = {
+    't3_roots': {'tests/review/t3_roots.quod', 'tests/t3_roots_tests.py', 'quod/root_scope.py',
+                 'quod/program.py', 'quod/polys.py', 'quod/evaluate.py', 'quod/_eval_operators.py'},
     't2_names': {'run.py', 'mcp_server.py', 'tools/agree.py', 'quod/checkpoint.py', 'quod/cppcheck.py',
                  'README.md', 'docs/LANGUAGE.md', 'quod/LANGUAGE.md', 'docs/TRANSLATOR_BRIEF.md',
                  'tests/t2_names_tests.py', 'examples/first.quod', '.github/workflows/tests.yml'},
