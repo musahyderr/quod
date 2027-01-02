@@ -98,7 +98,7 @@ def lint_file(path, ids=None, scope=False):
                     if part is not None:
                         defs.update(part.defs)
                         lets.update(part.lets)
-                found += [w + (' in reading %s' % label if label else '') for w in mistakes(v, defs, lets) if w not in found]
+                found += [w + (' in reading %s' % label if label else '') for w in mistakes(v, defs, lets, shared) if w not in found]
         if scope and not found and (not ids or q.qid in ids):
             from quod.root_scope import NOTE
             for warning in warnings_of(q, citations_only=True):

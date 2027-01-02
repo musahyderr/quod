@@ -23,6 +23,9 @@ class Question:
         self.qid, self.line = qid, line
         self.defs, self.lets, self.odes = {}, {}, {}
         self.vars, self.givens, self.finds = [], [], []
+        # Keep the original syntax for name checks, even if a later line
+        # replaces a definition or a reading supplies its own answer.
+        self.parameters, self.expressions = set(), []
         self.windows = []  # proof obligations, separate from the finite search domains
         self.answer = None
         self.options = None
@@ -183,6 +186,11 @@ def expect_items(text):
 
 
 def statement(q, line):
+    def expr(text):
+        node = parse_expr(text)
+        q.expressions.append(node)
+        return node
+
     m = DEFC_RE.match(line)
     if m:
         line = 'def %s(%s) = %s' % m.groups()
@@ -195,17 +203,18 @@ def statement(q, line):
         params = [p.strip() for p in m.group(2).split(',') if p.strip()]
         if m.group(1) in RULED_NAMES:  # E03: built-in names carry rules (signs, domains) by their spelling
             raise FlkError("'%s' is a built-in function and cannot be redefined: choose another name" % m.group(1))
-        q.defs[m.group(1)] = (params, parse_expr(m.group(3)))
+        q.parameters.update(params)
+        q.defs[m.group(1)] = (params, expr(m.group(3)))
         return
     m = LET_RE.match(line)
     if m:
-        q.lets[m.group(1)] = parse_expr(m.group(2))
+        q.lets[m.group(1)] = expr(m.group(2))
         q.derived.pop(m.group(1), None)
         return
     m = DERIVED_RE.match(line)
     if m:
-        q.lets[m.group(1)] = parse_expr(m.group(2))
-        q.derived[m.group(1)] = parse_expr(m.group(3)) if m.group(3) else None
+        q.lets[m.group(1)] = expr(m.group(2))
+        q.derived[m.group(1)] = expr(m.group(3)) if m.group(3) else None
         return
     if line.startswith('bound '):
         integer_window.declare(q, line)
@@ -227,41 +236,42 @@ def statement(q, line):
             raise FlkError('no domain for %s' % ', '.join(pending))
         return
     if line.startswith('given '):
-        q.givens.append(parse_expr(line[6:]))
+        q.givens.append(expr(line[6:]))
         return
     m = FIND_RE.match(line)
     if m:
         body = m.group(3).strip()
-        q.finds.append((m.group(1), m.group(2), parse_expr(body) if body else None))
+        q.finds.append((m.group(1), m.group(2), expr(body) if body else None))
         return
     m = ODE_RE.match(line)
     if m:
         name, var, primes, rest = m.groups()
         parts = split_top(rest, ',')
-        rhs = parse_expr(parts[0])
+        rhs = expr(parts[0])
         inits, x0, points = [], None, []
         for p in parts[1:]:
             lhs, val = [s.strip() for s in p.split('=', 1)]
             mm = re.match(r"^" + name + r"('*)\s*\((.+)\)$", lhs)
             if not mm:
                 raise FlkError('bad initial condition %r' % p)
-            x0 = parse_expr(mm.group(2))
+            x0 = expr(mm.group(2))
             points.append(x0)
-            inits.append((len(mm.group(1)), parse_expr(val)))
+            inits.append((len(mm.group(1)), expr(val)))
         inits.sort(key=lambda t: t[0])
         if [k for k, _ in inits] != list(range(len(primes))) or any(p != x0 for p in points):
             raise FlkError('an ode of order %d needs %s, all at one point' % (len(primes), ' and '.join(
                 name + "'" * k + '(x0)' for k in range(len(primes)))))
+        q.parameters.add(var)
         q.odes[name] = Ode(name, var, len(primes), rhs, x0, [v for _, v in inits])
         return
     if line.startswith('answer '):
-        q.answer = parse_expr(line[7:])
+        q.answer = expr(line[7:])
         return
     if line.startswith('options '):
-        q.options = [parse_expr(x) for x in split_top(line[8:], '|')]
+        q.options = [expr(x) for x in split_top(line[8:], '|')]
         return
     if line.startswith('pick '):
-        q.pick = parse_expr(line[5:])
+        q.pick = expr(line[5:])
         return
     if line == 'integer':
         q.integer = True
@@ -276,7 +286,7 @@ def statement(q, line):
         q.expects += expect_items(line[7:])
         return
     if line.startswith('check '):
-        q.checks.append((line[6:].strip(), parse_expr(line[6:])))
+        q.checks.append((line[6:].strip(), expr(line[6:])))
         return
     if line.startswith('defect '):
         q.defects.append(line[7:])
@@ -497,44 +507,80 @@ TRUTH = {'true', 'false'}
 CONSTANTS = {'e', 'pi', 'inf'}
 
 
-def bound_in(e, out, defs=()):
+def bound_in(e, out, defs=(), lets=None):
     """Every name that an expression binds: comprehension variables and the variables of integral, roots and the like."""
     from . import symdiff
     if isinstance(e, list):
         for x in e:
-            bound_in(x, out, defs)
+            bound_in(x, out, defs, lets)
     elif isinstance(e, tuple) and e:
         if e[0] == 'comp' and len(e) == 5 and isinstance(e[3], list):
             names, parts = comprehension_parts(e)
             out.update(dict.fromkeys(names, e[1]))
-            return bound_in(parts, out, defs)
+            return bound_in(parts, out, defs, lets)
         elif e[0] == 'call' and isinstance(e[1], str) and len(e) > 2 and isinstance(e[2], list):
-            out.update((e[2][k][1], e[1]) for k in symdiff._binder_positions(e, defs) if e[2][k][0] == 'name')
+            pos = symdiff._binder_positions(e, defs)
+            if e[1] == 'identity' and len(pos) > 1 and len(e[2]) in (3, 5):
+                # Match the evaluator's distinction between identity(cond, x, y)
+                # and identity(lhs, rhs, x), where rhs may be the value pi.
+                from . import claims
+                try:
+                    if claims.two_sides(e[2], {}, defs, lets or {}):
+                        pos = [2]
+                except NotDifferentiable:
+                    pass
+            out.update((e[2][k][1], e[1]) for k in pos if e[2][k][0] == 'name')
         for x in e[1:]:
-            bound_in(x, out, defs)
+            bound_in(x, out, defs, lets)
     return out
 
 
-def reserved_bindings(q, defs, lets, exprs):
-    """Keep the binding operator for diagnostics, including nested calls."""
-    names = dict.fromkeys(set(lets) | set(defs) | {n for n, _ in q.vars} | {f[0] for f in q.finds} | set(q.derived))
-    for params, body in defs.values():
-        names.update(dict.fromkeys(params))
-        bound_in(body, names, defs)
-    bound_in(list(lets.values()) + exprs, names, defs)
+def domain_expressions(spec):
+    """Read the endpoints as syntax only. parse_domain reports malformed domains."""
+    if spec.startswith(('[', '(')) and spec.endswith((']', ')')):
+        ends = split_top(spec[1:-1], ',')
+    elif '..' in spec:
+        ends = [spec]  # parse the range node, including nested ranges in either endpoint
+    else:
+        return []
+    try:
+        return [parse_expr(end.strip()) for end in ends]
+    except FlkSyntaxError:
+        return []
+
+
+def reserved_bindings(q, defs, lets, shared=None):
+    """Check all declaration sites using the definitions visible in this reading."""
+    names = {}
+    for part in (shared, q):
+        if part is None:
+            continue
+        names.update(dict.fromkeys(part.parameters | part.lets.keys() | part.defs.keys() | part.odes.keys()))
+        names.update(dict.fromkeys(name for name, _, _ in part.finds))
+        for name, spec in part.vars:
+            names[name] = None
+            bound_in(domain_expressions(spec), names, defs, lets)
+        bound_in(part.expressions, names, defs, lets)
+        for _, kind, target in part.expects:
+            if isinstance(kind, tuple):
+                bound_in(list(kind[1:3]), names, defs, lets)
+            bound_in(target, names, defs, lets)
+        for window in part.windows:
+            if window:
+                bound_in(window[3], names, defs, lets)
     if names.keys() & TRUTH:
         return ['true and false cannot be used as names (%s)' % ', '.join(sorted(names.keys() & TRUTH))]
     return [('%s: ' % names[n] if names[n] else '') + 'e, pi and inf cannot be used as names (%s)' % n
             for n in sorted(names.keys() & CONSTANTS)]
 
 
-def mistakes(q, defs, lets):
+def mistakes(q, defs, lets, shared=None):
     """Unknown names, unknown functions and wrong numbers of arguments anywhere in the question: found before it runs,
     because a condition that is never evaluated, or fails in silence, would hide them."""
     exprs = [e for e in [q.answer, q.pick] + (q.options or []) if e is not None]
     exprs += list(q.givens) + [b for _, _, b in q.finds if b is not None] + [g for _, g in q.checks] + [g for g in q.derived.values() if g is not None]
     known = NAMES | {n for n, _ in q.vars} | {f[0] for f in q.finds} | set(defs)
-    reserved = reserved_bindings(q, defs, lets, exprs)
+    reserved = reserved_bindings(q, defs, lets, shared)
     if reserved:
         return reserved
     out = ['unknown name %r' % n for n in sorted(set().union(*[free_names(e, frozenset(), defs, lets, frozenset()) for e in exprs]) - known)]
@@ -634,13 +680,31 @@ def run_question(q, shared=None):
     return res
 
 
+def binding_error(q, shared):
+    """A forbidden declaration invalidates the whole question, including all readings."""
+    for label in q.readings or [None]:
+        v = variant(q, label) if label else q
+        defs, lets = dict(stdlib().defs), dict(stdlib().lets)
+        for part in (shared, v):
+            if part is not None:
+                defs.update(part.defs)
+                lets.update(part.lets)
+        bad = reserved_bindings(v, defs, lets, shared)
+        if bad:
+            return 'FlkError: ' + '; '.join(bad) + (' in reading ' + label if label else '')
+
+
 def _run_question(q, shared=None):
     """Run a question. Warnings about its notes are attached; they never change the answer.
     An exception nobody foresaw costs this question only: the rest of the file still runs."""
     t0 = time.time()
     try:
-        slips = [] if getattr(q, 'broken', None) else slips_of(q, shared)
-        if slips:
+        broken = getattr(q, 'broken', None)
+        bad = None if broken else binding_error(q, shared)
+        slips = [] if broken or bad else slips_of(q, shared)
+        if bad:
+            res = finish({'q': q.qid, 'defects': q.defects}, 'ERROR', None, None, set(), t0, bad)
+        elif slips:
             res = finish({'q': q.qid, 'defects': q.defects}, 'PROGRAM_ERROR', None, None, set(), t0, 'question %s: %s' % (q.qid, '; '.join(slips)))
         else:
             res = run_readings(q, shared)
@@ -791,8 +855,6 @@ def compute(q, shared, ctx):
         lets.update(shared.lets)
     defs.update(q.defs)
     lets.update(q.lets)
-    # Before parameters are renamed below: a parameter may not shadow a reserved constant.
-    reserved = reserved_bindings(q, defs, lets, [])
     # A formal parameter is local even when a later symbolic pass inlines lets.
     from . import symdiff
     outer = NAMES | lets.keys() | {n for n, _ in q.vars}
@@ -833,7 +895,7 @@ def compute(q, shared, ctx):
         return finish(res, 'ERROR', None, None, flags, t0, 'syntax: ' + q.broken)
     try:
         integer_window.require(q)
-        wrong = reserved or mistakes(q, defs, lets)
+        wrong = mistakes(q, defs, lets, shared)
         if wrong:
             raise FlkError('; '.join(wrong))
         env = {}

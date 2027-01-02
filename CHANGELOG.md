@@ -8,6 +8,7 @@ Translation checking: Quod now guards against the ways an AI was seen to transla
 program. Quod is still **beta**.
 
 What changes for you:
+- **Name checks.** The same restrictions apply inside range endpoints, ODEs, derived statements, shared declarations and each reading.
 - **Comprehensions.** An index named `comp` no longer stops the file during lint.
 - **Helper calls.** A user-defined helper such as `classify(a,b)` takes ordinary arguments, including inside a derivative.
 - **Reserved constants.** Binding `e`, `pi` or `inf` is now an error. This prevents a local name from changing an exponential series or an extremum comparison. The name `i` remains available.

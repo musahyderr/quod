@@ -111,5 +111,54 @@ class Generators(Review):
             self.assertEqual(lint_file(str(path)), 0)
 
 
+class BindingSites(Review):
+    def test_review(self):
+        for q, name in [('T1', 'true'), ('T2', 'true'), ('T3', 'false')]:
+            with self.subTest(q=q):
+                self.reserved(CASES[q], name)
+
+    def test_other_positions(self):
+        for name in ('true', 'false', 'e', 'pi', 'inf'):
+            for body in ('var x in sum(1 for @ in [1])..2', 'var x in [0,sum(1 for @ in [1])]',
+                         'var x in (sum(@ for @ in [1]),inf)', "ode @(t): @' = 1, @(0) = 0",
+                         "ode y(@): y' = 1, y(0) = 0", "ode y(t): y' = sum(1 for @ in [1]), y(0) = 0",
+                         "ode y(t): y' = 1, y(sum(1 for @ in [0])) = 0",
+                         "ode y(t): y' = 1, y(0) = sum(1 for @ in [0])",
+                         'derived a := 1 because sum(1 for @ in [1])=1',
+                         'expect in [0,sum(1 for @ in [1])]', 'expect positive of sum(1 for @ in [1])',
+                         'bound @ in -2..2 because not (@^2<=4)',
+                         'bound n in -2..2 because not (sum(1 for @ in [1])=1)'):
+                with self.subTest(name=name, body=body):
+                    self.reserved('question q\n' + body.replace('@', name) + '\nanswer 1\nend', name)
+
+    def test_readings_and_shared(self):
+        for name, body in [('e', 'reading A: e := 1'), ('pi', 'reading A: f(pi) := 1'),
+                           ('inf', 'reading B: var x in 1..sum(1 for inf in [1])'),
+                           ('true', 'reading B: derived a := 1 because sum(1 for true in [1])=1')]:
+            with self.subTest(body=body):
+                self.reserved('question q\n' + body + '\nreading A: answer 1\nreading B: answer 1\nend', name)
+        for line in ('f(pi) := 1', 'derived a := 1 because sum(1 for pi in [1])=1',
+                     'ode y(pi): y\' = 1, y(0) = 0', 'var x in 1..sum(1 for pi in [1])'):
+            with self.subTest(line=line):
+                self.reserved(line + '\nquestion q\nanswer 1\nend', 'pi')
+
+    def test_overwritten_bindings(self):
+        for src in ('question q\nf(e) := 2\nf(x) := x\nanswer 1\nend',
+                    'f(e) := 1\nquestion q\nf(x) := x\nanswer 1\nend',
+                    'question q\na := integral(1,e,0,1)\na := 2\nanswer 1\nend'):
+            with self.subTest(src=src):
+                self.reserved(src, 'e')
+
+    def test_controls(self):
+        self.answer('question q\nvar x in 1..sum(1 for i in [1])\nfind c = count x\nanswer c\nend',
+                    '1', 'EXHAUSTIVE')
+        self.answer('question q\nnote reading: e := 0\nanswer 1\nend', '1', 'EXACT')
+        row = run('question q\nanswer identity(sin(x),pi,x)\nend')
+        self.assertEqual(row['answer'], 'false', row)
+        self.reserved('question q\nanswer identity(x=0,pi,x)\nend', 'pi')
+        self.answer('question q\nreading A: classify(x,y) := x\nreading A: answer classify(7,true)\n'
+                    'reading B: answer 7\nend', '7', 'EXACT')
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
