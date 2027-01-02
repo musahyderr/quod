@@ -74,11 +74,16 @@ def lint_hint(message):
     return ''
 
 
+def _read_text(path):
+    with open(path, encoding='utf-8') as source:
+        return source.read()
+
+
 def lint_file(path, ids=None, scope=False):
     """Print every fault of writing on the error stream; return how many questions have one. Unknown names and
     functions and wrong numbers of arguments are found here too, so a program that fails at once never runs."""
     from quod.program import mistakes, parse_program, slips_of, stdlib, variant, warnings_of
-    shared, qs = parse_program(open(path, encoding='utf-8').read(), os.path.basename(path))
+    shared, qs = parse_program(_read_text(path), os.path.basename(path))
     n = 0
     counts = set()
     for q in qs:
@@ -128,9 +133,9 @@ def numbers_by_hand(path, text_path, ids, lint):
     """{question id: numbers that neither the question nor a `derived` line gives}; ranges are only mentioned."""
     from quod.derived import hand_numbers, question_texts
     from quod.program import parse_program
-    texts = question_texts(open(text_path, encoding='utf-8').read())
+    texts = question_texts(_read_text(text_path))
     out = {}
-    shared, qs = parse_program(open(path, encoding='utf-8').read(), os.path.basename(path))
+    shared, qs = parse_program(_read_text(path), os.path.basename(path))
     for q in qs:
         if ids and q.qid not in ids:
             continue
@@ -150,8 +155,8 @@ def wide_ranges(path, ids, text_path=None):
     """Mention every finite range of an unknown that is wide and that the question's text does not give."""
     from quod.derived import NUMBER, question_texts
     from quod.program import parse_program
-    texts = question_texts(open(text_path, encoding='utf-8').read()) if text_path else {}
-    for q in parse_program(open(path, encoding='utf-8').read(), os.path.basename(path))[1]:
+    texts = question_texts(_read_text(text_path)) if text_path else {}
+    for q in parse_program(_read_text(path), os.path.basename(path))[1]:
         if ids and q.qid not in ids:
             continue
         for name, spec in q.vars:
@@ -170,7 +175,7 @@ def restatements(path, ids=None):
     """{question id: what the parsed program asks, in plain words} (tools/explain.py)."""
     from quod.program import parse_program
     from quod.explain import restate
-    shared, qs = parse_program(open(path, encoding='utf-8').read(), os.path.basename(path))
+    shared, qs = parse_program(_read_text(path), os.path.basename(path))
     return {q.qid: restate(q, shared) for q in qs if not ids or q.qid in ids}
 
 
