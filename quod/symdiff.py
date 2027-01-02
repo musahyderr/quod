@@ -74,10 +74,10 @@ def call(f, *a):
 
 
 def prime_call(e):
-    """f''(a) -> deriv(f(__p), __p, a, 2)"""
+    """Expand a primed call with a fresh variable that cannot capture a user name."""
     base = e[1].rstrip("'")
     n = len(e[1]) - len(base)
-    v = ('name', '__p%d' % n)
+    v = _local()
     return ('call', 'deriv', [('call', base, [v]), v, e[2][0], ('num', Fraction(n))])
 
 
