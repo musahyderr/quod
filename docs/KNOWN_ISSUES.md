@@ -60,6 +60,10 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 
 ## Other issues
 
+| Area | Example | Status |
+|---|---|---|
+| Type errors after a witness in `any` | `any(k for k in [true,1])` returns true because evaluation stops at the first true witness. Reversing the list to `any(k for k in [1,true])` gives ERROR because 1 is reached and is not a truth value. | Open. Use a Boolean body for every item. |
+
 - Some interval results can be labelled EXACT.
 - The integer guard and the probability guard use a tolerance.
 - The translator brief asks for a dummy `answer 0` on unsupported questions; that answer can be confirmed.

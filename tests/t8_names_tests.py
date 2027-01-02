@@ -160,5 +160,14 @@ class BindingSites(Review):
                     'reading B: answer 7\nend', '7', 'EXACT')
 
 
+class WitnessPolicy(Review):
+    def test_short_circuit_documented(self):
+        self.answer(CASES['A1'], 'true', 'EXHAUSTIVE')
+        self.assertEqual(run(CASES['A1'].replace('[true,1]', '[1,true]'))['status'], 'ERROR')
+        issues = (ROOT / 'docs/KNOWN_ISSUES.md').read_text(encoding='utf8')
+        self.assertIn('any(k for k in [true,1])', issues)
+        self.assertIn('any(k for k in [1,true])', issues)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
