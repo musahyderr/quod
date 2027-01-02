@@ -1,0 +1,6 @@
+question pilot
+p(x) := 2*x^2 - 6*x + 3
+a := coeffs(p(x), x, 2)
+reciprocal(t) := a[0]*t^2 + a[1]*t + a[2]
+answer powersums(reciprocal(t), t, 1)[0]
+end

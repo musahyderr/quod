@@ -349,8 +349,14 @@ class _Operators:
         EXACT for a polynomial with rational coefficients; else TESTED, by interpolation at deg+1 points and checked at 3 more points."""
         if len(args) not in (3, 5) or args[1][0] != 'name':
             raise FlkError('coeffs(expr, x, deg [, x0, step])')
-        if not self.poly:
-            c = self.coeffs_exact(args, env, self.as_int(self.ev(args[2], env)))
+        # In polynomial mode check_call has excluded references to each
+        # outer Poly. If those are the only bindings, the inner polynomial
+        # can be evaluated in isolation. Never mix two formal variables.
+        nested = (self.poly and self.mode == 'exact' and len(args) == 3
+                  and all(isinstance(v, polys.Poly) for v in env.values()))
+        if not self.poly or nested:
+            scope = {} if nested else env
+            c = self.coeffs_exact(args, scope, self.as_int(self.ev(args[2], scope)))
             if c is not None:
                 return c if self.mode == 'exact' else [I.of(q) for q in c]
         return self.coeffs_by_points(args, env)
