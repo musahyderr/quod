@@ -1,0 +1,150 @@
+question C1
+f(z) := z*x^2
+a := f'(0)
+h(x) := a
+answer coeffs(t+coeffs(h(x),x,2)[1]+h(2),t,2)
+end
+
+question C1order
+f(z) := z*x^2
+a := f'(0)
+h(x) := a
+answer coeffs(t+h(2)+coeffs(h(x),x,2)[1],t,2)
+end
+
+question C2
+f(z) := z*i^2
+a := f'(0)
+answer coeffs(t+coeffs(a,i,2)[1]+a,t,2)
+end
+
+question C3
+f(z) := z*sqrt(x)
+a := f'(0)
+h(x) := a
+answer coeffs(t+h(1)+coeffs(y+h(2),y,1)[0],t,1)
+end
+
+question C4
+f(z) := z/(x+1)
+a := f'(0)
+h(x) := a
+answer coeffs(t+h(0)+coeffs(h(x),x,1)[1],t,1)
+end
+
+question C5
+f(z) := z*x^2
+a := f'(0)
+h(x) := a
+answer realroots(t^2+coeffs(h(x),x,2)[1]+h(2),t)
+end
+
+question C6
+f(z) := z*pi^2
+a := f'(0)
+answer coeffs(t+coeffs(a,pi,2)[1]+a,t,2)
+end
+
+question R1
+f(z) := z*x^2
+a := f'(0)
+h(x) := realroots(t^2+a,t)
+answer [countroots(a-1,x,-2,2),h(2)]
+end
+
+question R2
+f(z) := z*x^2
+a := f'(0)
+h(x) := realroots(t^2+a,t)
+answer [countroots(a-1,x,-2,2),count(v for v in h(2))]
+end
+
+question R3
+f(z) := z*x^2
+a := f'(0)
+h(x) := realroots(t^2-2*a+10,t)
+answer [countroots(a-1,x,-2,2),h(2)]
+end
+
+question R4
+f(z) := z*x^2
+a := f'(0)
+h(x) := realroots(t^2-2*a+10,t)
+answer countroots(a-1,x,-2,2)+h(2)[1]
+options 0 | 2+sqrt(10)
+end
+
+question R5
+f(z) := z*x^2
+a := f'(0)
+h(x) := realroots(t^2+a,t)
+note reading: real roots only
+answer [countroots(a-1,x,-2,2),h(2)]
+end
+
+question F1
+r := realroots(z^2+1,z)
+var x in 1..1
+given x=cases(true,1,len(r))
+find c = count x
+answer c
+end
+
+question N1
+var x in R
+given x^2+1=0
+given x^2+1=0
+find c = count x
+answer c
+end
+
+question N2
+p(t,k) := cases(k=0,t^2+1=0,p(t,k-1))
+var x in R
+given p(x,1)
+find c = count x
+answer c
+end
+
+question N3
+var x in R, y in 1..1
+given x^2+1=0
+find c = count x
+answer c
+end
+
+question N4
+var x in R
+given x^3+x=0
+find c = count x
+answer cases(true,7,c)
+end
+
+question N5
+var x in R
+given x^2+1=0
+given 1=1
+find c = count x
+answer c
+end
+
+question Rcontrol
+f(z) := z*x^2
+a := deriv(f(z),z,0)
+h(x) := realroots(t^2+a,t)
+answer [countroots(a-1,x,-2,2),h(2)]
+end
+
+question Ccontrol
+f(z) := z*x^2
+a := deriv(f(z),z,0)
+h(x) := a
+answer coeffs(t+coeffs(h(x),x,2)[1]+h(2),t,2)
+end
+
+question Fcontrol
+var x in 1..1
+given x=cases(true,1,len(realroots(z^2+1,z)))
+find c = count x
+answer c
+end

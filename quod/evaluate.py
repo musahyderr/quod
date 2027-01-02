@@ -57,6 +57,16 @@ def checked(fn, *args):
 _DEPS = {}
 
 
+def _called(name, defs):
+    """A user body to scan, '' for a built-in, None for an unresolved call."""
+    base = name.rstrip("'")
+    if base in defs:
+        return base
+    if name == base and (name in Ev.SPECIAL or hasattr(Ev, 'b_' + name)):
+        return ''
+    return None
+
+
 def _let_deps(n, lets, defs):
     """Every name the let may read, through other lets and function bodies (over-approximated).
     None means 'unknown' (do not cache)."""
@@ -72,12 +82,16 @@ def _let_deps(n, lets, defs):
         seen.add((kind, m))
         body = lets.get(m) if kind == 'let' else (defs.get(m) or (None, None))[1]
         if body is None:
-            continue
+            return None
         found = set()
         _names(body, found)
         for x in found:
             if x.startswith('()'):
-                todo.append(('def', x[2:]))
+                called = _called(x[2:], defs)
+                if called is None:
+                    return None
+                if called:
+                    todo.append(('def', called))
             else:
                 out.add(x)
                 if x in lets:
@@ -103,13 +117,17 @@ def _def_free(f, lets, defs):
         seen.add(g)
         d = defs.get(g)
         if d is None:
-            continue
+            return None
         params, body = d
         found = set()
         _names(body, found)
         for x in found:
             if x.startswith('()'):
-                todo.append(x[2:])
+                called = _called(x[2:], defs)
+                if called is None:
+                    return None
+                if called:
+                    todo.append(called)
             elif x not in params:
                 out.add(x)
                 if x in lets:

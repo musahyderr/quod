@@ -1171,10 +1171,13 @@ def _on_integral(ast, defs, lets, seen=None):
         if len(ast) == 2 and ast[0] == 'name' and ast[1] not in seen:
             seen.add(ast[1])
             return _on_integral(lets.get(ast[1]), defs, lets, seen) or _on_integral(defs.get(ast[1]), defs, lets, seen)
-        if len(ast) > 1 and ast[0] == 'call' and ast[1] not in seen:
-            seen.add(ast[1])
-            if _on_integral(defs.get(ast[1]), defs, lets, seen):
-                return True
+        if len(ast) > 1 and ast[0] == 'call':
+            base = ast[1].rstrip("'")
+            key = ('call', base)
+            if key not in seen:
+                seen.add(key)
+                if _on_integral(defs.get(base), defs, lets, seen):
+                    return True
         return any(_on_integral(a, defs, lets, seen) for a in ast)
     return False
 
