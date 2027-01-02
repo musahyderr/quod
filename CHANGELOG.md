@@ -8,6 +8,7 @@ Translation checking: Quod now guards against the ways an AI was seen to transla
 program. Quod is still **beta**.
 
 What changes for you:
+- **Helper calls.** A user-defined helper such as `classify(a,b)` takes ordinary arguments, including inside a derivative.
 - **Reserved constants.** Binding `e`, `pi` or `inf` is now an error. This prevents a local name from changing an exponential series or an extremum comparison. The name `i` remains available.
 - **Sums, products and counts of polynomial roots.** The conventions now say that "the roots" of a polynomial
   means all complex roots with multiplicity unless the question says real. If a polynomial also has non-real

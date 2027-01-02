@@ -76,7 +76,7 @@ class _Operators:
         # evaluated inside the loop, including the imaginary unit i.
         outer = {'i', 'pi', 'e', 'inf', 'true', 'false'} | env.keys()
         if any(n in outer for v, _ in e[3] for n in (v if isinstance(v, list) else [v])):
-            e = symdiff.subst_comp(e, {}, outer)
+            e = symdiff.subst_comp(e, {}, outer, self.defs)
         _, agg, body, gens, cond = e
         out, met = [], []
         unknown = False

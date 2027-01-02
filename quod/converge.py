@@ -32,7 +32,7 @@ def inlined(ev, body):
                     raise
                 except Exception:
                     return None
-            e = symdiff.peval(e, closed)
+            e = symdiff.peval(e, closed, defs=ev.defs)
         _BODY[key] = (e, body)
     return _BODY[key][0]
 

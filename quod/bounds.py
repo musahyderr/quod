@@ -36,7 +36,7 @@ def settled(e, equals, defs, lets, reaches=None):
             return e
         if e[0] == 'call' and isinstance(e[1], str) and isinstance(e[2], list):
             # integral(..., m, ...) and the like bind their own m: the outer m says nothing about it.
-            hidden = hidden | {e[2][k][1] for k in symdiff._binder_positions(e)}
+            hidden = hidden | {e[2][k][1] for k in symdiff._binder_positions(e, defs)}
         if e[0] == 'cmp' and len(e[1]) == 1 and e[1][0] in TRUE_IF_EQUAL:
             for m, c in (e[2], e[2][::-1]):
                 if m[0] == 'name' and m[1] in equals and m[1] not in lets and m[1] not in hidden and closed(c) and equals[m[1]](c):

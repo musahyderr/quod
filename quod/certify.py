@@ -227,7 +227,7 @@ def _at_rational(s, point):
     replacements = {n: ('num', Fraction(v)) for n, v in point.items()}
     for g in s.givens:
         if g[0] == 'cmp' and g[1] == ['=']:
-            g = ('cmp', ['='], [side(symdiff.subst(t, replacements)) for t in g[2]])
+            g = ('cmp', ['='], [side(symdiff.subst(t, replacements, ev.defs)) for t in g[2]])
         if ev.ev(g, dict(point)) is not True:
             return False
     return 'TESTED' not in ev.flags

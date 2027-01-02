@@ -154,7 +154,7 @@ def inline(e, defs, lets, depth=0):
             params, body = defs[e[1]]
             if len(params) != len(args):
                 raise NotDifferentiable('wrong arity for %s' % e[1])
-            return inline(subst(body, dict(zip(params, args))), defs, lets, depth + 1)
+            return inline(subst(body, dict(zip(params, args)), defs), defs, lets, depth + 1)
         return ('call', e[1], args)
     if t == 'list':
         return ('list', [inline(a, defs, lets, depth) for a in e[1]])
@@ -183,7 +183,10 @@ def two_sides(args):
         any(a[0] != 'name' for a in args[1:]) or len({a[1] for a in args[1:]}) < len(args) - 1 or args[0][0] in ('num', 'name', 'neg', 'bin'))
 
 
-def _binder_positions(e):
+def _binder_positions(e, defs=()):
+    # A user helper takes ordinary arguments even when a built-in binds here.
+    if e[1] in defs:
+        return []
     if e[1] == 'identity':
         if two_sides(e[2]):
             return [2]
@@ -197,19 +200,19 @@ def _local():
     return ('name', '@bound_%d' % _fresh[0])
 
 
-def local_params(params, body, globals_):
+def local_params(params, body, globals_, defs=()):
     rename = {n: _local() for n in params if n in globals_}
     if not rename:
         return params, body
-    return [rename[n][1] if n in rename else n for n in params], subst(body, rename)
+    return [rename[n][1] if n in rename else n for n in params], subst(body, rename, defs)
 
 
-def subst_comp(e, m, avoid=()):
+def subst_comp(e, m, avoid=(), defs=()):
     # A generator binds in later iterables, the filter and the body, never
     # in its own iterable. Inserted expressions keep their free variables.
     gens, scope = [], dict(m)
     for v, it in e[3]:
-        source = subst(it, scope)
+        source = subst(it, scope, defs)
         names = v if isinstance(v, list) else [v]
         for name in names:
             scope.pop(name, None)
@@ -220,15 +223,15 @@ def subst_comp(e, m, avoid=()):
                 name = scope[name][1]
             bound.append(name)
         gens.append((bound if isinstance(v, list) else bound[0], source))
-    return ('comp', e[1], subst(e[2], scope), gens, subst(e[4], scope) if e[4] else None)
+    return ('comp', e[1], subst(e[2], scope, defs), gens, subst(e[4], scope, defs) if e[4] else None)
 
 
-def subst(e, m):
+def subst(e, m, defs=()):
     t = e[0]
     if t == 'name':
         return m.get(e[1], e)
     if t == 'call' and (e[1] in BINDERS or e[1] == 'identity'):
-        pos = _binder_positions(e)
+        pos = _binder_positions(e, defs)
         if pos:
             args = list(e[2])
             names = [args[k][1] for k in pos]
@@ -240,7 +243,7 @@ def subst(e, m):
                     ren[nme] = _local()
             bodies = (0, 1) if e[1] == 'identity' and pos == [2] else BODIES.get(e[1], (0,))
             if ren:
-                args = [subst(a, ren) if k in bodies else a for k, a in enumerate(args)]
+                args = [subst(a, ren, defs) if k in bodies else a for k, a in enumerate(args)]
                 for k in pos:
                     if args[k][1] in ren:
                         args[k] = ren[args[k][1]]
@@ -249,20 +252,20 @@ def subst(e, m):
                 if k in pos:
                     out.append(a)
                 elif k in bodies:
-                    out.append(subst(a, m2))
+                    out.append(subst(a, m2, defs))
                 else:
-                    out.append(subst(a, m))  # limits, points: outer scope
+                    out.append(subst(a, m, defs))  # limits, points: outer scope
             return ('call', e[1], out)
     if t in ('num', 'str'):
         return e
     if t == 'comp':
-        return subst_comp(e, m)
+        return subst_comp(e, m, defs=defs)
     out = [t]
     for part in e[1:]:
         if isinstance(part, tuple):
-            out.append(subst(part, m))
+            out.append(subst(part, m, defs))
         elif isinstance(part, list):
-            out.append([subst(q, m) if isinstance(q, tuple) else q for q in part])
+            out.append([subst(q, m, defs) if isinstance(q, tuple) else q for q in part])
         else:
             out.append(part)
     return tuple(out)
@@ -698,7 +701,7 @@ def rational_condition(e):
             and all(_case_number(a) is not None for a in e[2]))
 
 
-def peval(e, closed_value, limit=400):
+def peval(e, closed_value, limit=400, defs=()):
     """Partial evaluation: unroll sum/list/prod comprehensions over closed finite ranges,
     resolve cases(...) whose conditions are closed, and index list literals by closed indices.
     closed_value(expr) returns ('ok', value) for a closed expression, else None."""
@@ -711,7 +714,7 @@ def peval(e, closed_value, limit=400):
         # would discard that witness if a different item were undefined.
         if agg in ('sum', 'list', 'prod', 'all') and len(gens) == 1 and not isinstance(gens[0][0], list):
             v, it = gens[0]
-            items = closed_value(peval(it, closed_value, limit))
+            items = closed_value(peval(it, closed_value, limit, defs))
             if items is not None and isinstance(items[1], list) and len(items[1]) <= limit:
                 literals = [scalar_literal(val) for val in items[1]]
                 if None in literals:
@@ -720,13 +723,13 @@ def peval(e, closed_value, limit=400):
                 for literal in literals:
                     m = {v: literal}
                     if cond is not None:
-                        c = closed_value(peval(subst(cond, m), closed_value, limit))
+                        c = closed_value(peval(subst(cond, m, defs), closed_value, limit, defs))
                         if c is None or not isinstance(c[1], bool):
                             terms = None
                             break
                         if not c[1]:
                             continue
-                    terms.append(peval(subst(body, m), closed_value, limit))
+                    terms.append(peval(subst(body, m, defs), closed_value, limit, defs))
                 if terms is not None:
                     if agg == 'list':
                         return ('list', terms)
@@ -754,26 +757,26 @@ def peval(e, closed_value, limit=400):
             if c is None or type(c[1]) is not bool:
                 return e
             if c[1]:
-                return peval(args[k + 1], closed_value, limit)
-        return peval(args[-1], closed_value, limit)
+                return peval(args[k + 1], closed_value, limit, defs)
+        return peval(args[-1], closed_value, limit, defs)
     if t == 'call' and e[1] == 'det' and len(e[2]) == 1:
-        a = peval(e[2][0], closed_value, limit)
+        a = peval(e[2][0], closed_value, limit, defs)
         rows = a[1] if a[0] == 'list' else None
         if rows and all(r[0] == 'list' and len(r[1]) == len(rows) for r in rows) and len(rows) <= 4:
             return _det_expand([r[1] for r in rows])  # explicit polynomial: differentiable
         return ('call', 'det', [a])
     if t == 'call' and e[1] == 'linsolve' and len(e[2]) == 2:
-        a, b = (peval(x, closed_value, limit) for x in e[2])
+        a, b = (peval(x, closed_value, limit, defs) for x in e[2])
         out = _linsolve_expand(a, b, closed_value)
         return out if out is not None else ('call', 'linsolve', [a, b])
     if t == 'call' and e[1] == 'len' and len(e[2]) == 1:
-        a = peval(e[2][0], closed_value, limit)
+        a = peval(e[2][0], closed_value, limit, defs)
         if a[0] == 'list':
             return ('num', Fraction(len(a[1])))  # the length of a literal list is known
         return ('call', 'len', [a])
     if t == 'index':
-        base = peval(e[1], closed_value, limit)
-        idx = peval(e[2], closed_value, limit)
+        base = peval(e[1], closed_value, limit, defs)
+        idx = peval(e[2], closed_value, limit, defs)
         if base[0] == 'list':
             k = closed_value(idx)
             if k is not None and type(k[1]) in (int, Fraction) and Fraction(k[1]).denominator == 1:
@@ -784,9 +787,9 @@ def peval(e, closed_value, limit=400):
     out = [t]
     for part in e[1:]:
         if isinstance(part, tuple):
-            out.append(peval(part, closed_value, limit))
+            out.append(peval(part, closed_value, limit, defs))
         elif isinstance(part, list):
-            out.append([peval(q, closed_value, limit) if isinstance(q, tuple) else q for q in part])
+            out.append([peval(q, closed_value, limit, defs) if isinstance(q, tuple) else q for q in part])
         else:
             out.append(part)
     return tuple(out)

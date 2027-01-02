@@ -55,5 +55,39 @@ class Constants(Review):
         self.assertEqual(r['answer'], '[true, true, true]', r)
 
 
+class Overrides(Review):
+    def test_derivative(self):
+        for name in ('classify', 'realroots', 'countroots', 'coeffs', 'roots'):
+            with self.subTest(name=name):
+                self.answer(CASES['D1'].replace('classify', name), '[3, 1]', 'EXACT')
+
+    def test_ordinary_arguments(self):
+        for name in ('classify', 'realroots', 'countroots', 'coeffs', 'roots'):
+            with self.subTest(name=name):
+                self.answer(CASES['R2'].replace('classify', name), '7', 'EXACT')
+        self.answer('classify(a,b) := a\nquestion q\nanswer classify(7,true)\nend', '7', 'EXACT')
+        r = run('question q\nclassify(a,b) := b\nanswer classify(7,pi)>3\nend')
+        self.assertEqual((r['status'], r['answer']), ('ANSWERED', 'true'), r)
+        self.reserved('question q\nanswer classify(1,pi)\nend', 'pi')
+
+    def test_nested_scope(self):
+        from quod import bounds, symdiff
+        from quod.parse import parse_expr
+        defs = {'classify': (['a', 'b'], parse_expr('b'))}
+        call = parse_expr('classify(0,t)')
+        self.assertEqual(symdiff._binder_positions(call, defs), [])
+        self.assertEqual(symdiff._binder_positions(call), [1])
+        self.assertEqual(symdiff.subst(call, {'t': symdiff.ONE}, defs), parse_expr('classify(0,1)'))
+        self.assertEqual(symdiff.subst(call, {'t': symdiff.ONE}), call)
+        defs['f'] = (['t'], call)
+        self.assertEqual(symdiff.inline(parse_expr('f(1)'), defs, {}), symdiff.ONE)
+        self.assertEqual(bounds.settled(parse_expr('f(m)=0'), {'m': lambda c: True}, defs, {}), ('const', True))
+        self.answer("question q\nclassify(a,b) := b\nf(i) := classify(0,i)\nanswer [f(3),f'(3)]\nend",
+                    '[3, 1]', 'EXACT')
+        self.answer('question q\nclassify(a,b) := b\nvar x in 3..3\n'
+                    'given x=sum(classify(0,k) for k in [1,2])\nfind n = count x\nanswer n\nend',
+                    '1', 'EXHAUSTIVE')
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

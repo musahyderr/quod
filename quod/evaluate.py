@@ -395,7 +395,7 @@ class Ev(_Arithmetic, _Operators):
     def _local_binders(self, f, args):
         # Inline routines expand global lets. Give colliding local coordinates
         # unspellable names first, without changing evaluation points or limits.
-        pos = symdiff._binder_positions(('call', f, args))
+        pos = symdiff._binder_positions(('call', f, args), self.defs)
         rename = {}
         for k in pos:
             if args[k][0] == 'name' and args[k][1] in self.lets:
@@ -405,7 +405,7 @@ class Ev(_Arithmetic, _Operators):
         out = list(args)
         bodies = (0, 1) if f == 'identity' and pos == [2] else symdiff.BODIES.get(f, (0,))
         for k in bodies:
-            out[k] = symdiff.subst(args[k], rename)
+            out[k] = symdiff.subst(args[k], rename, self.defs)
         for k in pos:
             out[k] = rename.get(args[k][1], args[k])
         return out
@@ -414,9 +414,10 @@ class Ev(_Arithmetic, _Operators):
         if f.endswith("'") and f.rstrip("'") in self.defs and len(args) == 1:
             pc = symdiff.prime_call(('call', f, args))
             return self.call(pc[1], pc[2], env)
-        if self.poly:
+        helper = f in self.defs and f in symdiff.BINDERS
+        if self.poly and not helper:
             polys.check_call(self, f, args, env)
-        if f in self.SPECIAL and not (f in polys.OPERATORS and f in self.defs):
+        if f in self.SPECIAL and not helper:
             if self.lets and (f in symdiff.BINDERS or f == 'identity'):
                 args = self._local_binders(f, args)
             fn = getattr(self, 'sp_' + f)

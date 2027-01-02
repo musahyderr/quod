@@ -114,7 +114,7 @@ def conjuncts(g, defs=None):
         params, body = defs[g[1]]
         if body[0] in ('and', 'cmp', 'call'):
             rest = {k: v for k, v in defs.items() if k != g[1]}
-            return conjuncts(symdiff.subst(body, dict(zip(params, g[2]))), rest)
+            return conjuncts(symdiff.subst(body, dict(zip(params, g[2])), defs), rest)
     return [g]
 
 

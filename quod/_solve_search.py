@@ -76,15 +76,15 @@ class _Search:
             m = {k: node for k, v in asg.items() if (node := symdiff.scalar_literal(v)) is not None}
             gs = []
             for g in self.givens0:
-                h = symdiff.subst(g, m) if m else g
+                h = symdiff.subst(g, m, ex.defs) if m else g
                 for _ in range(4):  # inline and partially evaluate until nothing changes
                     try:
-                        h2 = symdiff.peval(symdiff.expand_deriv(symdiff.inline(h, ex.defs, self.inl_lets)), closed)
+                        h2 = symdiff.peval(symdiff.expand_deriv(symdiff.inline(h, ex.defs, self.inl_lets)), closed, defs=ex.defs)
                     except MemoryError:
                         raise
                     except Exception:
                         try:
-                            h2 = symdiff.peval(h, closed)
+                            h2 = symdiff.peval(h, closed, defs=ex.defs)
                         except MemoryError:
                             raise
                         except Exception:
@@ -127,7 +127,7 @@ class _Search:
                 names = [a[1] for a in g[2][1:]]
                 for k, sv in enumerate(samples):
                     m = {nme: ('num', samples[(k + j) % 3]) for j, nme in enumerate(names)}
-                    eqs.append(symdiff.subst(g[2][0], m))
+                    eqs.append(symdiff.subst(g[2][0], m, ev.defs))
             else:
                 eqs.append(g)
         for g in eqs:

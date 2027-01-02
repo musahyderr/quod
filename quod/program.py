@@ -437,7 +437,7 @@ def free_names(e, bound, defs, lets, seen, memo=None):
     out = set()
     if e[0] == 'call':
         f = e[1].rstrip("'")
-        if f in Ev.SPECIAL and f != 'cases':
+        if f in Ev.SPECIAL and f != 'cases' and f not in defs:
             bound = bound | {a[1] for a in e[2] if a[0] == 'name'}
             if f == 'substitution':  # u is written in the letter of one of the two integrals
                 inner = [lets.get(a[1], a) if a[0] == 'name' else a for a in e[2][1:]]
@@ -492,20 +492,20 @@ TRUTH = {'true', 'false'}
 CONSTANTS = {'e', 'pi', 'inf'}
 
 
-def bound_in(e, out):
+def bound_in(e, out, defs=()):
     """Every name that an expression binds: comprehension variables and the variables of integral, roots and the like."""
     from . import symdiff
     if isinstance(e, list):
         for x in e:
-            bound_in(x, out)
+            bound_in(x, out, defs)
     elif isinstance(e, tuple) and e:
         if e[0] == 'comp':
             for names, _ in e[3]:
                 out.update(dict.fromkeys(names if isinstance(names, list) else [names], e[1]))
         elif e[0] == 'call' and isinstance(e[1], str) and len(e) > 2 and isinstance(e[2], list):
-            out.update((e[2][k][1], e[1]) for k in symdiff._binder_positions(e) if e[2][k][0] == 'name')
+            out.update((e[2][k][1], e[1]) for k in symdiff._binder_positions(e, defs) if e[2][k][0] == 'name')
         for x in e[1:]:
-            bound_in(x, out)
+            bound_in(x, out, defs)
     return out
 
 
@@ -514,8 +514,8 @@ def reserved_bindings(q, defs, lets, exprs):
     names = dict.fromkeys(set(lets) | set(defs) | {n for n, _ in q.vars} | {f[0] for f in q.finds} | set(q.derived))
     for params, body in defs.values():
         names.update(dict.fromkeys(params))
-        bound_in(body, names)
-    bound_in(list(lets.values()) + exprs, names)
+        bound_in(body, names, defs)
+    bound_in(list(lets.values()) + exprs, names, defs)
     if names.keys() & TRUTH:
         return ['true and false cannot be used as names (%s)' % ', '.join(sorted(names.keys() & TRUTH))]
     return [('%s: ' % names[n] if names[n] else '') + 'e, pi and inf cannot be used as names (%s)' % n
@@ -792,7 +792,7 @@ def compute(q, shared, ctx):
     outer = NAMES | lets.keys() | {n for n, _ in q.vars}
     for f, (params, body) in defs.items():
         if not outer.isdisjoint(params):
-            defs[f] = symdiff.local_params(params, body, outer)
+            defs[f] = symdiff.local_params(params, body, outer, defs)
     flags = set()
 
     letcache = {}
