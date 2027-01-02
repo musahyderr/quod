@@ -957,6 +957,9 @@ class Ev(_Arithmetic, _Operators):
                         raise symdiff.NotDifferentiable('cannot establish the original derivative domain')
                     continue
                 U = creal(self.ev(u, env))
+                if isinstance(U, polys.Poly):
+                    # A formal variable has no point value for a domain check.
+                    raise FlkError('the derivative domain depends on the polynomial variable')
                 if isinstance(U, I):
                     lo, hi = U.lo, U.hi
                     ok = lo > 0 or hi < 0 if kind != 2 else math.ceil(lo) > hi if math.isfinite(lo) else False
