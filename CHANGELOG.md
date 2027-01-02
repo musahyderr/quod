@@ -23,6 +23,10 @@ What changes for you:
   C42) now carries a warning suggesting two readings.
 - **New names.** Programs use the `.quod` extension and the MCP tools are `check_quod`, `restate_quod`,
   `lint_quod` and `quod_language_help`. `.flk` files, the old tool names and `FLK_` settings keep working.
+- **Fixed: wrong answers from a reused derivative (present in 1.3.0).** A value such as `a := f'(0)`, where `f`
+  reads an outer variable, could be reused after that variable changed. In 1.3.0 this gave proved wrong EXACT,
+  EXHAUSTIVE and BOUNDED answers and one option chosen by elimination, none with the K1 mark. An independent review
+  found it; see soundness ledger entry 51.
 - **Trade-off:** a question that really asks about real roots now needs the `real roots only` note, or it is
   refused. A refusal is never a wrong answer.
 
