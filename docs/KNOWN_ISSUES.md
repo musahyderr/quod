@@ -50,6 +50,9 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
 | Q110–Q612 (integer extrema) | a later find or attainment check reused the last integer case and its narrowed bounds | fixed in 1.1.0 (patch 31): isolate each find and restore each candidate group before testing attainment |
 | Q4006 | rank on complex matrices could raise TypeError | fixed in 1.1.1 (patch 33). Exact Gaussian rational rank and clean refusal for complex enclosures |
 | Square root inside = or != | `sqrt(x) != 1` over x in -2..0 counted 3 (true 1) | fixed in 1.3.0 |
+| Reused derivative | a cached `f'(0)` kept an outer variable's old value | fixed in 1.4.0 |
+| Cached helper calls | two roots 1/10^17 apart reused one result | fixed in 1.4.0 |
+| Primed derivatives | `f'(a)` captured a user variable named `__p1` or `__p2` | fixed in 1.4.0 |
 
 ## Other issues
 
@@ -61,4 +64,7 @@ Each issue gets a failing test before it is fixed. Fixed issues name the release
   briefly. Windows (job object) and Linux (`prlimit`) limits are enforced by the system.
 - Quod is not isolated enough to run as a public online service.
 - If the polynomial has non-real roots, evaluating `realroots` requires exactly `note reading: real roots only`, even for a bare list. This also applies to `solutions` and `count` for one polynomial equation over the whole real line. `maxrealroot` needs no note. `countroots` and `countroots_mult` keep their whole-line results with a warning when the note is absent.
+- A `realroots` list that is never used, for example the argument of a helper that ignores it or an item
+  whose value is dropped by `len`, does not ask for the real-roots note. The answer is unaffected.
+- `tools/explain.py` crashes on `roots` called with one argument (trap sw10). Quod itself refuses that question.
 - The reader (`--read`) can crash while rounding a very large enclosure such as `1e+30 (+/- 1.1e+21)` (tests/fartails.flk ft7). The answer and its label are correct; only the reader display fails.

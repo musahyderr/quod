@@ -27,6 +27,10 @@ What changes for you:
   reads an outer variable, could be reused after that variable changed. In 1.3.0 this gave proved wrong EXACT,
   EXHAUSTIVE and BOUNDED answers and one option chosen by elimination, none with the K1 mark. An independent review
   found it; see soundness ledger entry 51.
+- **Fixed: wrong answers from a cached helper call and from primed derivatives (present in 1.3.0).** Two
+  rational roots closer than the float precision could share one cached result, and `f'(a)` could capture a
+  user variable named `__p1` or `__p2`. In 1.3.0 both gave proved wrong EXACT, EXHAUSTIVE or BOUNDED answers,
+  none with the K1 mark. An independent review found them; see soundness ledger entries 52 and 53.
 - **Trade-off:** a question that really asks about real roots now needs the `real roots only` note, or it is
   refused. A refusal is never a wrong answer.
 
