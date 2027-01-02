@@ -1,0 +1,153 @@
+# PROBLEM
+# Quod 1.4.0 pre-release | Independent final review
+# maths 7a1e2c16c9ae64995f0badc4dc11321bd53f47ea
+# Compared with 39e5a183ba8ee3dc3334df3d6857f3471e958c83 (T5)
+# Run the file with python run.py Quod-T6-review.quod. Every block stands alone.
+#
+# Release gate fails. E1, E2, E3 and L1 give false mathematical answers
+# with BOUNDED. E4 gives a number for a comparison. All five also fail
+# on T5. L1 needs no redefinition of true or false.
+# U1 and U2 are regressions from T5 errors to labelled answers on invalid
+# arithmetic. U3, N1 and N2 are older type errors or inconsistencies.
+# These ten examples are related variants, not ten independent causes.
+# All ten T6 outputs were engine-only. None carried K1, independent
+# confirmation or an elimination flag. E2 selected the wrong option directly.
+#
+# Checks that passed
+# The 12 prior examples and the supplied shadow question matched the reported
+# outcomes. All 21 T4 and 14 T5 examples matched their earlier status, answer,
+# level, warnings, option, elimination and K1 mark. All 58 T4-T6 unit tests passed.
+# 5,624 eligible conditions agreed with a separate rational calculation in
+# exact mode, interval cases and partial evaluation. These included comparisons
+# near the power limits, negative exponents, chains, != and nested Boolean operators.
+# 33 excluded conditions stayed outside the exact probe. I saw no wrong arm
+# from rational_condition, _case_number or the interval exact probe.
+# 576 Boolean comprehension controls matched their expected counts. I also
+# checked typed and nested helper keys, 112 derivative and recursion controls,
+# and derivative lets with alternating truth values. No new memo or fresh-name
+# failure appeared. This is a targeted review. I did not rerun the release bench.
+#
+# E | Generated truth values resolve to user names
+# On an undecided comparison program.py retries the answer with bounds.settled.
+# In bounds.py lines 40 and 46 the result is a name, true or false, which the
+# evaluator looks up again. Tracing confirmed line 40 for E1, E2 and E4 and
+# line 46 for E3. The fix for empty all does not cover these other paths.
+
+# E1 | Wrong proved truth value | Also on T5
+# Observed ANSWERED false BOUNDED. Expected true.
+# The minimum of x on [0,2] is attained at 0. The question never uses the
+# user's true in its answer. Only the generated result reads that definition.
+question E1
+true := false
+var x in [0,2]
+find m = min x
+answer m=0
+end
+
+# E2 | Wrong proved option | Also on T5
+# Observed ANSWERED 1 BOUNDED, option 1, computed value true.
+# Expected option 2, value false. Since m=0, m!=0 is false. The options
+# are comparisons so their meanings do not depend on the name false.
+question E2
+false := true
+var x in [0,2]
+find m = min x
+answer m!=0
+options 1=1 | 1=0
+end
+
+# E3 | Wrong proved inequality via the witness path | Also on T5
+# Observed ANSWERED false BOUNDED. Expected true.
+# At x=0 the objective is 1, below 1+10^(-25). This feasible point alone
+# proves the inequality. In fact the objective simplifies to x^2+1.
+question E3
+true := false
+var x in [-1,1]
+find m = min (x+1)^2-2*x
+answer m<=1+1/10^25
+end
+
+# E4 | Wrong result type with a proof label | Also on T5
+# Observed ANSWERED 1.45519152284e-11 (+/- 1.5e-11) BOUNDED.
+# Expected the Boolean true, or a refusal if the name is disallowed.
+# The comparison is true. The program resolves its result back to the
+# numeric minimum called true. The enclosure is valid for the minimum only.
+question E4
+var x in [0,2]
+find true = min x
+answer true=0
+end
+
+# L1 | Wrong proved numerical enclosure | Also on T5
+# Observed ANSWERED [true, 1 (+/- 2.9e-15)] BOUNDED. Expected [true, 0].
+# The outer m is 0. Within the integral, m ranges from 1 to 2. Its equality
+# to 0 is always false, so the integral is 0, outside the reported enclosure.
+# bounds.settled visited line 40 twice, replacing even the locally bound
+# comparison with the result of the outer comparison. Renaming just the
+# integral's m to t gave [true, 0 (+/- 3.2e-322)] BOUNDED.
+question L1
+var x in [0,2]
+find m = min x
+answer [m=0,integral(cases(m=0,1,0),m,1,2)]
+end
+
+# U | Unrolling a single item removes the aggregate's type checks
+# symdiff.peval starts its result with the first term. With only one term,
+# no operation remains to check the type. Direct evaluation rejects all
+# three given expressions below. See docs/LANGUAGE.md, line 239.
+#
+# U1 | Invalid arithmetic accepted with proof label | T6 regression
+# Observed ANSWERED 1 EXHAUSTIVE. T5 gave ERROR. Expected ERROR or refusal.
+# A sum cannot add a truth value to zero. Direct evaluation reports
+# "arithmetic on a truth value". Unrolling leaves true=true.
+question U1
+var x in 1..1
+given sum(k for k in [true])=true
+find c = count x
+answer c
+end
+
+# U2 | Invalid arithmetic accepted with proof label | T6 regression
+# Observed ANSWERED 0 EXACT. T5 gave ERROR. Expected ERROR or refusal.
+# A product cannot multiply one by a truth value. Unrolling leaves
+# false=true, turning the type error into an empty solution set.
+question U2
+var x in 1..1
+given prod(k for k in [false])=true
+find c = count x
+answer c
+end
+
+# U3 | Invalid comparison accepted with proof label | Also on T5
+# Observed ANSWERED 1 EXHAUSTIVE. Expected ERROR or refusal.
+# A successful all must return a truth value. Direct comparison to 1 reports
+# "a truth value is compared with a number". Unrolling leaves 1=1.
+question U3
+var x in 1..1
+given all(k for k in [1])=1
+find c = count x
+answer c
+end
+
+# N | Numeric predicates behave differently on an interval retry
+# These are type-consistency findings. Neither is needed for the release
+# verdict. Both give numbers where a predicate is expected as input.
+#
+# N1 | Numeric input to all | Also on T5
+# Observed ANSWERED [1.41421356237 (+/- 3.1e-12), true] BOUNDED.
+# Expected a type error or refusal. If numeric truthiness is intended, the
+# second result must be false, as it is for all(k for k in [0]) alone.
+# sqrt(2) forces interval evaluation. Python all treats the interval object
+# [0,0] as true even though exact zero tests false.
+question N1
+answer [sqrt(2),all(k for k in [0])]
+end
+
+# N2 | Numeric filter | Also on T5
+# Observed ANSWERED [1.41421356237 (+/- 3.1e-12), 1] BOUNDED.
+# Expected a type error or refusal. If numeric truthiness is intended, the
+# second result must be 0, as it is for this sum alone. On the interval retry
+# the filter treats the object enclosing 0 as true and includes the term.
+question N2
+answer [sqrt(2),sum(1 for k in [0] if k)]
+end

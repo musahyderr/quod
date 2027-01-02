@@ -22,11 +22,13 @@ class BooleanUnrolling(unittest.TestCase):
         # An empty 'all' is the truth value true, never the user's name 'true'.
         self.assertEqual(reduce(parse_expr('all(j=0 for j in [1] if j=0)')), ('const', True))
         body = 'var x in [0,2]\ngiven x=sum(cases(k,sqrt(2),3) for k in [all(j=0 for j in [1] if j=0)])\nfind c = count x\nanswer c\nend'
-        for head in ('question shadow\ntrue := false\n', 'question plain\n'):
-            with self.subTest(head=head):
-                shared, (q,) = program.parse_program(head + body)
-                row = program.run_question(q, shared)
-                self.assertEqual((row['status'], row['answer']), ('ANSWERED', '1'), row)
+        shared, (q,) = program.parse_program('question plain\n' + body)
+        row = program.run_question(q, shared)
+        self.assertEqual((row['status'], row['answer']), ('ANSWERED', '1'), row)
+        # Since ledger entry 56, redefining true is itself an error.
+        shared, (q,) = program.parse_program('question shadow\ntrue := false\n' + body)
+        row = program.run_question(q, shared)
+        self.assertEqual((row['status'], row['answer']), ('ERROR', None), row)
 
     def test_live_refusal(self):
         row = run('B1')
