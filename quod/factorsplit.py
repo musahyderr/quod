@@ -70,7 +70,7 @@ def solved_for(p, names):
     out = []
     for i in range(len(names)):
         degs = [m[i] for m in p.to_dict()]
-        if max(degs) != 1:
+        if max(degs, default=0) != 1:
             continue
         lin = {m: c for m, c in p.to_dict().items() if m[i] == 1}
         if len(lin) != 1 or any(e for j, e in enumerate(next(iter(lin))) if j != i):

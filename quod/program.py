@@ -872,8 +872,12 @@ def compute(q, shared, ctx):
                 raise FlkError("'find' needs at least one 'var'")
             if ctx['finds']:
                 solver = new_search()
-            if whole_line and len(expanded) == 1 and name in used and kind in ('count', 'solutions'):
-                root_scope.check_equation(whole_line, expanded[0], mk)
+            if whole_line and q.givens and kind in ('count', 'solutions') and name in used:
+                # Ignore literal identities only for the root guard. The solver keeps every given.
+                equations = [e for g, e in zip(q.givens, expanded)
+                             if not (g[:2] == ('cmp', ['=']) and g[2][0][0] == 'num' and g[2][0] == g[2][1])]
+                if len(equations) == 1:
+                    root_scope.check_equation(whole_line, equations[0], mk)
             env[name] = run_find(solver, kind, body, mk)
             if kind in ('max', 'min', 'sup', 'inf') and solver.spot:
                 own = getattr(solver, 'spot_owner', solver)  # the smaller problem, when an unknown was removed
